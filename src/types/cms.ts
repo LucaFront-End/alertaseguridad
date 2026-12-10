@@ -1,0 +1,119 @@
+export interface SecurityVertical {
+  id: string;
+  index: string;
+  code: string;
+  title: string;
+  thesis: string;
+  tag: string;
+  imageUrl: string;
+  imageAlt: string;
+  whatsappHref: string;
+}
+
+export interface OperationalProtocol {
+  id: string;
+  roman: string;
+  code: string;
+  title: string;
+  shortTitle: string;
+  thesis: string;
+  metric: string;
+  imageUrl: string;
+  imageAlt: string;
+  wixSlug: string;
+}
+
+export interface TerritoryNode {
+  id: string;
+  name: string;
+  code: string;
+  sectorTag: string;
+  coordinates: string;
+  responseTime: string;
+  activeUnits: string;
+  readout: string;
+  previewImage: string;
+  lng: number;
+  lat: number;
+  zoom: number;
+  bearing: number;
+  isPrimary?: boolean;
+}
+
+export interface ClientEndorsement {
+  id: string;
+  index: string;
+  company: string;
+  sector: string;
+  initials: string;
+  imageUrl: string;
+  quote: string;
+  author: string;
+  role: string;
+}
+
+export interface ClientLogo {
+  id: string;
+  name: string;
+  url: string;
+}
+
+export interface NavigationItem {
+  index: string;
+  label: string;
+  targetId: string;
+  previewImage: string;
+}
+
+export interface HomePageData {
+  brand: {
+    name: string;
+    legalName: string;
+    tagline: string;
+    yearsCount: string;
+    emblemUrl: string;
+    sealUrl: string;
+    faviconUrl: string;
+    whatsappUrl: string;
+    phoneDisplay: string;
+    email: string;
+    address: string;
+    mapsUrl: string;
+    coordinates: string;
+  };
+  hero: {
+    leftWord: string;
+    rightWord: string;
+    hudTag: string;
+    statement: string;
+    ctaLabel: string;
+    imageUrl: string;
+  };
+  manifesto: {
+    axisLabel: string;
+    statement: string;
+    plateA: {
+      url: string;
+      code: string;
+      caption: string;
+    };
+    plateB: {
+      url: string;
+      code: string;
+      caption: string;
+    };
+    counters: Array<{
+      value: string;
+      label: string;
+    }>;
+  };
+  verticals: SecurityVertical[];
+  protocols: OperationalProtocol[];
+  territory: {
+    title: string;
+    nodes: TerritoryNode[];
+  };
+  clientLogos: ClientLogo[];
+  endorsements: ClientEndorsement[];
+  navigation: NavigationItem[];
+}

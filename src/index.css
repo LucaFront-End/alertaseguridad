@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+:root {
+  --color-obsidian: #170204;
+  --color-obsidian-elevated: #220609;
+  --color-ivory: #F7F5E4;
+  --color-crimson: #C22F29;
+  --color-crimson-vivid: #DF3733;
+  --color-crimson-deep: #701B18;
+  --color-umber: #4F3F3C;
+  --color-stone: #877C74;
+  --color-sand: #BFB8AC;
+
+  --font-display: 'Roboto Slab', Georgia, serif;
+  --font-sans: 'Montserrat', sans-serif;
+  --font-hud: 'Barlow', sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--color-obsidian);
+    color: var(--color-ivory);
+    font-family: var(--font-sans);
+    /* CRITICAL: Never use overflow-x: hidden, which breaks position: sticky */
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--color-crimson);
+    color: var(--color-ivory);
+  }
+
+  * {
+    border-radius: 0px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-sans-editorial {
+  font-family: var(--font-sans);
+}
+
+.font-hud {
+  font-family: var(--font-hud);
+}
+
+/* Architectural grain texture */
+.film-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+/* Frameless infinite marquee */
+@keyframes marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 34s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Tactical vertical spine text */
+.writing-vertical {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-obsidian);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-umber);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-crimson);
+}
