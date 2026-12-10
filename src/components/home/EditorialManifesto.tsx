@@ -92,13 +92,13 @@ export function EditorialManifesto({
             data-cursor="CAMPO"
             className="pointer-events-auto absolute top-[6%] right-[4%] z-20 hidden w-[26vw] max-w-[340px] md:block lg:right-[23%]"
           >
-            <div className="relative aspect-[4/5] w-full overflow-hidden">
+            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-t-full rounded-b-[32px] shadow-[0_24px_60px_-15px_rgba(23,2,4,0.18)]">
               <img
                 src={manifesto.plateA.url}
                 alt={manifesto.plateA.caption}
                 className="h-full w-full object-cover grayscale contrast-115 transition-all duration-700 hover:scale-105 hover:grayscale-0"
               />
-              <span className="absolute top-2 left-2 font-hud text-[9px] tracking-[0.24em] text-[#F7F5E4] uppercase mix-blend-difference">
+              <span className="absolute top-8 left-1/2 -translate-x-1/2 font-hud text-[9px] tracking-[0.24em] text-[#F7F5E4] uppercase mix-blend-difference">
                 {manifesto.plateA.code}
               </span>
             </div>
@@ -113,13 +113,12 @@ export function EditorialManifesto({
             data-cursor="EQUIPO"
             className="pointer-events-auto absolute right-0 bottom-[4%] z-10 w-[56vw] max-w-[360px] md:w-[24vw]"
           >
-            <div className="relative aspect-[16/10] w-full overflow-hidden">
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[28px] shadow-[0_24px_60px_-15px_rgba(23,2,4,0.15)]">
               <img
                 src={manifesto.plateB.url}
                 alt={manifesto.plateB.caption}
                 className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
               />
-              <div className="pointer-events-none absolute inset-0 border border-[#170204]/15" />
             </div>
             <figcaption className="font-hud mt-2 flex items-center justify-between text-[10px] tracking-[0.18em] text-[#4F3F3C] uppercase">
               <span>{manifesto.plateB.caption}</span>

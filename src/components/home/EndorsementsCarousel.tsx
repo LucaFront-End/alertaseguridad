@@ -88,7 +88,7 @@ export function EndorsementsCarousel({
                   initial={false}
                   animate={{ x, y, scale, opacity }}
                   transition={{ type: 'spring', stiffness: 230, damping: 26 }}
-                  className="absolute inset-0 overflow-hidden bg-[#170204]"
+                  className="absolute inset-0 overflow-hidden rounded-[28px] bg-[#170204] shadow-[0_22px_55px_-12px_rgba(23,2,4,0.22)]"
                 >
                   <img
                     src={item.imageUrl}
@@ -99,7 +99,7 @@ export function EndorsementsCarousel({
                   {offset === 0 && (
                     <>
                       <div className="absolute inset-0 bg-gradient-to-t from-[#170204]/70 via-transparent to-transparent" />
-                      <div className="absolute bottom-4 left-4 bg-[#170204]/90 px-3 py-1.5 font-hud text-[10px] tracking-[0.24em] text-[#F7F5E4] uppercase">
+                      <div className="absolute bottom-4 left-4 rounded-full bg-[#170204]/85 px-3.5 py-1.5 font-hud text-[10px] tracking-[0.24em] text-[#F7F5E4] uppercase backdrop-blur-md">
                         {item.index} / 0{total} · {item.sector}
                       </div>
                     </>
@@ -143,7 +143,7 @@ export function EndorsementsCarousel({
                 </blockquote>
 
                 <div className="mt-8 flex items-center gap-4">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-[#170204] font-display text-xs font-bold tracking-wider text-[#F7F5E4]">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#170204] font-display text-xs font-bold tracking-wider text-[#F7F5E4]">
                     {active.initials}
                   </div>
                   <div>
@@ -174,7 +174,7 @@ export function EndorsementsCarousel({
                     className="py-2 focus:outline-none"
                   >
                     <span
-                      className={`block h-[3px] transition-all duration-300 ${
+                      className={`block h-[3px] rounded-full transition-all duration-300 ${
                         isCurrent
                           ? 'w-10 bg-[#C22F29]'
                           : 'w-3 bg-[#170204]/20 hover:bg-[#170204]/45'
@@ -191,7 +191,7 @@ export function EndorsementsCarousel({
                 onClick={prev}
                 aria-label="Reseña anterior"
                 data-cursor="ANT"
-                className="flex h-10 w-10 items-center justify-center border border-[#170204]/20 text-[#170204] transition-colors hover:border-[#C22F29] hover:bg-[#C22F29] hover:text-[#F7F5E4]"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#170204]/20 text-[#170204] transition-colors hover:border-[#C22F29] hover:bg-[#C22F29] hover:text-[#F7F5E4]"
               >
                 <ArrowLeft className="h-4 w-4" />
               </button>
@@ -200,7 +200,7 @@ export function EndorsementsCarousel({
                 onClick={next}
                 aria-label="Siguiente reseña"
                 data-cursor="SIG"
-                className="flex h-10 w-10 items-center justify-center border border-[#170204]/20 text-[#170204] transition-colors hover:border-[#C22F29] hover:bg-[#C22F29] hover:text-[#F7F5E4]"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#170204]/20 text-[#170204] transition-colors hover:border-[#C22F29] hover:bg-[#C22F29] hover:text-[#F7F5E4]"
               >
                 <ArrowRight className="h-4 w-4" />
               </button>

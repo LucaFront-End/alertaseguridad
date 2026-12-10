@@ -117,7 +117,7 @@ export function ProtocolMonoliths({
                 <article className="flex w-[56vw] shrink-0 translate-y-4 items-center gap-10">
                   <div
                     data-cursor="DIAGNÓSTICO"
-                    className="group relative h-[48vh] w-[28vw] shrink-0 overflow-hidden"
+                    className="group relative h-[48vh] w-[28vw] shrink-0 overflow-hidden rounded-[32px] shadow-[0_24px_60px_-16px_rgba(23,2,4,0.16)]"
                   >
                     <img
                       src={p1.imageUrl}
@@ -159,7 +159,7 @@ export function ProtocolMonoliths({
                 <article className="flex w-[54vw] shrink-0 -translate-y-6 items-center gap-10">
                   <div
                     data-cursor="FILTRO"
-                    className="group relative h-[54vh] w-[23vw] shrink-0 overflow-hidden"
+                    className="group relative h-[54vh] w-[23vw] shrink-0 overflow-hidden rounded-full shadow-[0_24px_60px_-16px_rgba(23,2,4,0.16)]"
                   >
                     <img
                       src={p2.imageUrl}
@@ -227,10 +227,7 @@ export function ProtocolMonoliths({
                       <circle cx="150" cy="4" r="3.5" fill="#C22F29" />
                     </motion.svg>
 
-                    <div
-                      className="h-[40vh] w-[40vh] overflow-hidden"
-                      style={{ clipPath: 'circle(48% at 50% 50%)' }}
-                    >
+                    <div className="h-[40vh] w-[40vh] overflow-hidden rounded-full shadow-[0_24px_60px_-16px_rgba(23,2,4,0.16)]">
                       <img
                         src={p3.imageUrl}
                         alt={p3.imageAlt}
@@ -324,7 +321,7 @@ export function ProtocolMonoliths({
               <img
                 src={p1.imageUrl}
                 alt={p1.imageAlt}
-                className="aspect-[4/3] w-full object-cover"
+                className="aspect-[4/3] w-full rounded-[28px] object-cover shadow-[0_18px_45px_-12px_rgba(23,2,4,0.15)]"
               />
               <div className="mt-5">
                 <span className="font-hud text-[10px] tracking-[0.24em] text-[#C22F29] uppercase">
@@ -353,7 +350,7 @@ export function ProtocolMonoliths({
               <img
                 src={p2.imageUrl}
                 alt={p2.imageAlt}
-                className="aspect-[3/4] w-full object-cover object-top"
+                className="aspect-[3/4] w-full rounded-[36px] object-cover object-top shadow-[0_18px_45px_-12px_rgba(23,2,4,0.15)]"
               />
               <div className="mt-5">
                 <span className="font-hud text-[10px] tracking-[0.24em] text-[#C22F29] uppercase">
@@ -380,10 +377,7 @@ export function ProtocolMonoliths({
           {p3 && (
             <article>
               <div className="mx-auto flex h-68 w-68 items-center justify-center">
-                <div
-                  className="h-64 w-64 overflow-hidden"
-                  style={{ clipPath: 'circle(48% at 50% 50%)' }}
-                >
+                <div className="h-64 w-64 overflow-hidden rounded-full shadow-[0_18px_45px_-12px_rgba(23,2,4,0.15)]">
                   <img
                     src={p3.imageUrl}
                     alt={p3.imageAlt}

@@ -90,7 +90,7 @@ export function ContactDrawer({
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col justify-between overflow-y-auto border-l border-[#4F3F3C] bg-[#170204] p-6 text-[#F7F5E4] md:p-10"
+            className="fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col justify-between overflow-y-auto border-l border-[#4F3F3C] bg-[#170204] p-6 text-[#F7F5E4] md:rounded-l-[32px] md:p-10"
           >
             <div>
               <div className="flex items-center justify-between border-b border-[#4F3F3C]/50 pb-5">
@@ -106,15 +106,15 @@ export function ContactDrawer({
                   type="button"
                   onClick={resetAndClose}
                   aria-label="Cerrar panel"
-                  className="border border-[#4F3F3C] p-2.5 text-[#F7F5E4] transition-colors hover:border-[#DF3733] hover:text-[#DF3733]"
+                  className="rounded-full border border-[#4F3F3C] p-2.5 text-[#F7F5E4] transition-colors hover:border-[#DF3733] hover:text-[#DF3733]"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
               {referenceCode ? (
-                <div className="mt-12 border border-[#C22F29] bg-[#220609] p-8">
-                  <div className="flex h-10 w-10 items-center justify-center bg-[#C22F29] text-[#F7F5E4]">
+                <div className="mt-12 rounded-3xl border border-[#C22F29] bg-[#220609] p-8">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#C22F29] text-[#F7F5E4]">
                     <Check className="h-5 w-5" />
                   </div>
                   <p className="font-hud mt-5 text-[10px] tracking-[0.26em] text-[#DF3733] uppercase">
@@ -131,7 +131,7 @@ export function ContactDrawer({
                       href={whatsappUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 bg-[#C22F29] px-5 py-3 font-hud text-[11px] tracking-[0.22em] text-[#F7F5E4] uppercase hover:bg-[#DF3733]"
+                      className="inline-flex items-center gap-2 rounded-full bg-[#C22F29] px-5 py-3 font-hud text-[11px] tracking-[0.22em] text-[#F7F5E4] uppercase hover:bg-[#DF3733]"
                     >
                       <span>ACELERAR POR WHATSAPP</span>
                       <ArrowUpRight className="h-4 w-4" />
@@ -139,7 +139,7 @@ export function ContactDrawer({
                     <button
                       type="button"
                       onClick={resetAndClose}
-                      className="border border-[#4F3F3C] px-5 py-3 font-hud text-[11px] tracking-[0.22em] text-[#F7F5E4] uppercase hover:border-[#F7F5E4]"
+                      className="rounded-full border border-[#4F3F3C] px-5 py-3 font-hud text-[11px] tracking-[0.22em] text-[#F7F5E4] uppercase hover:border-[#F7F5E4]"
                     >
                       VOLVER AL SITIO
                     </button>
@@ -160,7 +160,7 @@ export function ContactDrawer({
                             key={opt}
                             type="button"
                             onClick={() => setVertical(opt)}
-                            className={`border px-3 py-2.5 text-left font-hud text-[10px] tracking-[0.18em] uppercase transition-colors ${
+                            className={`rounded-full border px-3.5 py-2.5 text-center font-hud text-[10px] tracking-[0.18em] uppercase transition-colors ${
                               active
                                 ? 'border-[#C22F29] bg-[#C22F29] text-[#F7F5E4]'
                                 : 'border-[#4F3F3C] text-[#BFB8AC] hover:border-[#F7F5E4]'
@@ -186,7 +186,7 @@ export function ContactDrawer({
                             key={c}
                             type="button"
                             onClick={() => setCity(c)}
-                            className={`border px-3 py-2 font-hud text-[10px] tracking-[0.18em] uppercase transition-colors ${
+                            className={`rounded-full border px-3.5 py-2 font-hud text-[10px] tracking-[0.18em] uppercase transition-colors ${
                               active
                                 ? 'border-[#DF3733] bg-[#220609] text-[#F7F5E4]'
                                 : 'border-[#4F3F3C]/70 text-[#877C74] hover:border-[#BFB8AC]'
@@ -241,7 +241,7 @@ export function ContactDrawer({
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="flex w-full items-center justify-center gap-3 bg-[#C22F29] py-4 font-hud text-xs font-medium tracking-[0.24em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733] disabled:opacity-50"
+                    className="flex w-full items-center justify-center gap-3 rounded-full bg-[#C22F29] py-4 font-hud text-xs font-medium tracking-[0.24em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733] disabled:opacity-50"
                   >
                     <span>
                       {submitting

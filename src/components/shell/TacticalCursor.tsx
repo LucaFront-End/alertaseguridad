@@ -61,26 +61,23 @@ export function TacticalCursor() {
         }}
         className="fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2"
       >
-        <div className="h-1.5 w-1.5 bg-[#DF3733]" />
+        <div className="h-1.5 w-1.5 rounded-full bg-[#DF3733]" />
       </motion.div>
 
-      {/* Lagged architectural reticle bracket */}
+      {/* Fluid circular / pill reticle */}
       <motion.div
         style={{ x: springX, y: springY }}
         animate={{
           opacity: isVisible ? 1 : 0,
-          width: hasLabel ? 92 : 34,
-          height: hasLabel ? 34 : 34,
+          width: hasLabel ? 96 : 32,
+          height: 32,
           scale: isPressed ? 0.9 : 1,
           borderColor: hasLabel ? '#DF3733' : 'rgba(247, 245, 228, 0.45)',
-          backgroundColor: hasLabel ? 'rgba(23, 2, 4, 0.85)' : 'rgba(23, 2, 4, 0)',
+          backgroundColor: hasLabel ? 'rgba(23, 2, 4, 0.86)' : 'rgba(23, 2, 4, 0)',
         }}
         transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-        className="fixed top-0 left-0 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center border backdrop-blur-[1px]"
+        className="fixed top-0 left-0 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border backdrop-blur-[2px]"
       >
-        {/* Corner ticks */}
-        <span className="absolute -top-0.5 -left-0.5 h-1.5 w-1.5 border-t border-l border-[#DF3733]" />
-        <span className="absolute -right-0.5 -bottom-0.5 h-1.5 w-1.5 border-r border-b border-[#DF3733]" />
         {hasLabel && (
           <span className="font-hud text-[10px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase">
             {cursorLabel}

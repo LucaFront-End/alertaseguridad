@@ -25,7 +25,11 @@ export function FinalCtaSection({ brand, onOpenContact }: FinalCtaSectionProps) 
   });
 
   const clipSide = useTransform(smooth, [0, 1], [3.5, 0]);
-  const clipPath = useTransform(clipSide, (s) => `inset(0% ${s}% 0% ${s}%)`);
+  const clipRadius = useTransform(smooth, [0, 1], [36, 0]);
+  const clipPath = useTransform(
+    [clipSide, clipRadius],
+    ([s, r]) => `inset(0% ${s}% 0% ${s}% round ${r}px)`
+  );
   const imgScale = useTransform(smooth, [0, 1], [1.08, 1]);
 
   return (
@@ -56,21 +60,13 @@ export function FinalCtaSection({ brand, onOpenContact }: FinalCtaSectionProps) 
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#170204] via-transparent to-[#170204]/40" />
 
-        {/* Subtle Architectural Registration Marks */}
-        <span className="pointer-events-none absolute top-6 left-6 font-hud text-xs text-[#DF3733]/80">
-          +
-        </span>
-        <span className="pointer-events-none absolute top-6 right-6 font-hud text-xs text-[#DF3733]/80">
-          +
-        </span>
-
         {/* Main CTA Stage Content */}
         <div className="relative z-10 mx-auto flex min-h-[76vh] max-w-[1440px] flex-col justify-between px-6 py-20 md:min-h-[82vh] md:px-14 md:py-28">
           {/* Top Eyebrow */}
           <div className="flex items-center gap-3">
             <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping bg-[#DF3733] opacity-75" />
-              <span className="relative inline-flex h-2 w-2 bg-[#DF3733]" />
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#DF3733] opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#DF3733]" />
             </span>
             <span className="font-hud text-[11px] font-medium tracking-[0.26em] text-[#DF3733] uppercase">
               06 · DESPLIEGUE INMEDIATO · MONTERREY, N.L.
@@ -92,7 +88,7 @@ export function FinalCtaSection({ brand, onOpenContact }: FinalCtaSectionProps) 
                 type="button"
                 onClick={onOpenContact}
                 data-cursor="COTIZAR"
-                className="group inline-flex items-center gap-3 bg-[#C22F29] px-7 py-4 font-hud text-xs font-medium tracking-[0.24em] text-[#F7F5E4] uppercase transition-colors duration-300 hover:bg-[#DF3733]"
+                className="group inline-flex items-center gap-3 rounded-full bg-[#C22F29] px-7 py-4 font-hud text-xs font-medium tracking-[0.24em] text-[#F7F5E4] uppercase transition-colors duration-300 hover:bg-[#DF3733]"
               >
                 <span>SOLICITAR DIAGNÓSTICO</span>
                 <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -103,7 +99,7 @@ export function FinalCtaSection({ brand, onOpenContact }: FinalCtaSectionProps) 
                 target="_blank"
                 rel="noopener noreferrer"
                 data-cursor="WHATSAPP"
-                className="inline-flex items-center gap-2.5 border border-[#F7F5E4]/35 px-7 py-4 font-hud text-xs font-medium tracking-[0.24em] text-[#F7F5E4] uppercase transition-colors duration-300 hover:border-[#F7F5E4] hover:bg-[#F7F5E4] hover:text-[#170204]"
+                className="inline-flex items-center gap-2.5 rounded-full border border-[#F7F5E4]/35 px-7 py-4 font-hud text-xs font-medium tracking-[0.24em] text-[#F7F5E4] uppercase transition-colors duration-300 hover:border-[#F7F5E4] hover:bg-[#F7F5E4] hover:text-[#170204]"
               >
                 <span>WHATSAPP DIRECTO · 24/7</span>
               </a>

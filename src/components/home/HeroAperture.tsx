@@ -22,12 +22,13 @@ export function HeroAperture({ hero, onOpenContact }: HeroApertureProps) {
     mass: 0.35,
   });
 
-  // Expand central slit from focused optical window to full-bleed viewport
+  // Expand central slit from curved cinema portal to full-bleed viewport
   const clipTop = useTransform(smooth, [0, 0.62], [32, 0]);
   const clipSide = useTransform(smooth, [0, 0.62], [22, 0]);
+  const clipRadius = useTransform(smooth, [0, 0.62], [36, 0]);
   const clipPath = useTransform(
-    [clipTop, clipSide],
-    ([t, s]) => `inset(${t}% ${s}% ${t}% ${s}%)`
+    [clipTop, clipSide, clipRadius],
+    ([t, s, r]) => `inset(${t}% ${s}% ${t}% ${s}% round ${r}px)`
   );
 
   // Monumental split typography glides outward as vault opens
@@ -53,14 +54,6 @@ export function HeroAperture({ hero, onOpenContact }: HeroApertureProps) {
       className="relative h-[240vh] w-full bg-[#170204]"
     >
       <div className="sticky top-0 h-dvh w-full overflow-hidden bg-[#170204]">
-        {/* Architectural Hairline Grid Backdrop */}
-        <div className="pointer-events-none absolute inset-0">
-          <div className="absolute top-0 bottom-0 left-[22%] hidden w-[1px] bg-[#4F3F3C]/25 md:block" />
-          <div className="absolute top-0 right-[22%] bottom-0 hidden w-[1px] bg-[#4F3F3C]/25 md:block" />
-          <div className="absolute inset-x-0 top-[32%] hidden h-[1px] bg-[#4F3F3C]/25 md:block" />
-          <div className="absolute inset-x-0 bottom-[32%] hidden h-[1px] bg-[#4F3F3C]/25 md:block" />
-        </div>
-
         {/* Expanding Optical Slit Viewport */}
         <motion.div
           style={{ clipPath }}
@@ -90,24 +83,12 @@ export function HeroAperture({ hero, onOpenContact }: HeroApertureProps) {
           />
         </motion.div>
 
-        {/* Corner Registration Reticles around initial aperture */}
+        {/* Minimal HUD Readout around initial aperture */}
         <motion.div
           style={{ opacity: reticleOpacity }}
           className="pointer-events-none absolute top-[32%] right-[22%] bottom-[32%] left-[22%] hidden md:block"
         >
-          <span className="absolute -top-2 -left-2 font-hud text-xs text-[#DF3733]">
-            +
-          </span>
-          <span className="absolute -top-2 -right-2 font-hud text-xs text-[#DF3733]">
-            +
-          </span>
-          <span className="absolute -bottom-2 -left-2 font-hud text-xs text-[#DF3733]">
-            +
-          </span>
-          <span className="absolute -right-2 -bottom-2 font-hud text-xs text-[#DF3733]">
-            +
-          </span>
-          <div className="absolute top-3 left-3 font-hud text-[9px] tracking-[0.26em] text-[#F7F5E4]/80 uppercase">
+          <div className="absolute top-4 left-5 font-hud text-[9px] tracking-[0.26em] text-[#F7F5E4]/80 uppercase">
             CAM-01 · MONTERREY · EN LÍNEA
           </div>
         </motion.div>
@@ -159,7 +140,7 @@ export function HeroAperture({ hero, onOpenContact }: HeroApertureProps) {
               type="button"
               onClick={onOpenContact}
               data-cursor="PROTOCOLO"
-              className="group flex shrink-0 items-center gap-3 bg-[#C22F29] px-7 py-4 font-hud text-xs font-medium tracking-[0.24em] text-[#F7F5E4] uppercase transition-colors duration-300 hover:bg-[#DF3733]"
+              className="group flex shrink-0 items-center gap-3 rounded-full bg-[#C22F29] px-7 py-4 font-hud text-xs font-medium tracking-[0.24em] text-[#F7F5E4] uppercase transition-colors duration-300 hover:bg-[#DF3733]"
             >
               <span>{hero.ctaLabel}</span>
               <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

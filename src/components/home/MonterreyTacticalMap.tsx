@@ -486,9 +486,9 @@ export function MonterreyTacticalMap({
         el.type = 'button';
         el.setAttribute('data-cursor', 'VOLAR');
         el.className =
-          'flex items-center gap-2 border px-2.5 py-1 text-left transition-all duration-300 shadow-sm cursor-pointer';
+          'flex items-center gap-2 rounded-full border px-3 py-1 text-left transition-all duration-300 shadow-sm cursor-pointer';
         el.innerHTML = `
-          <span class="h-1.5 w-1.5 bg-[#DF3733] inline-block shrink-0"></span>
+          <span class="h-1.5 w-1.5 rounded-full bg-[#DF3733] inline-block shrink-0"></span>
           <span style="font-family:Barlow,sans-serif;font-size:9px;letter-spacing:0.2em;text-transform:uppercase;white-space:nowrap;">${node.name}</span>
         `;
         el.addEventListener('click', () => {
@@ -609,7 +609,7 @@ export function MonterreyTacticalMap({
   return (
     <div ref={stageRef} className="relative mt-8 border-b border-[#170204]/15 pb-10">
       {/* 3D Isometric WebGL Maquette Stage */}
-      <div className="relative h-[500px] w-full overflow-hidden bg-[#F7F5E4] md:h-[620px]">
+      <div className="relative h-[500px] w-full overflow-hidden rounded-[32px] bg-[#F7F5E4] md:h-[620px]">
         {webglError ? (
           <div className="flex h-full w-full items-center justify-center border border-[#170204]/15 bg-[#ECE8D5] p-8 text-center">
             <p className="font-sans-editorial text-sm text-[#4F3F3C]">
@@ -631,8 +631,8 @@ export function MonterreyTacticalMap({
         <div className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[#F7F5E4] to-transparent" />
 
         {/* Top-Left Floating Sector Lens Vignette */}
-        <div className="pointer-events-none absolute top-4 left-4 z-20 hidden w-56 bg-[#F7F5E4]/88 p-2.5 backdrop-blur-sm md:block">
-          <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#170204]">
+        <div className="pointer-events-none absolute top-4 left-4 z-20 hidden w-56 rounded-2xl bg-[#F7F5E4]/90 p-2.5 shadow-[0_14px_40px_rgba(23,2,4,0.12)] backdrop-blur-sm md:block">
+          <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-[#170204]">
             <AnimatePresence mode="wait">
               <motion.img
                 key={selectedNode.id}
@@ -647,7 +647,7 @@ export function MonterreyTacticalMap({
             </AnimatePresence>
             <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#170204]/85 to-transparent" />
             <div className="absolute bottom-2 left-2.5 flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 animate-pulse bg-[#DF3733]" />
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#DF3733]" />
               <span className="font-hud text-[9px] tracking-[0.22em] text-[#F7F5E4] uppercase">
                 ENLACE 3D EN VIVO
               </span>
@@ -680,7 +680,7 @@ export function MonterreyTacticalMap({
             type="button"
             onClick={() => setIsOrbiting((prev) => !prev)}
             data-cursor="ÓRBITA"
-            className="flex items-center gap-2 border border-[#170204]/25 bg-[#F7F5E4]/90 px-3 py-2 font-hud text-[10px] font-medium tracking-[0.2em] text-[#170204] uppercase backdrop-blur-sm transition-colors hover:border-[#C22F29] hover:text-[#C22F29]"
+            className="flex items-center gap-2 rounded-full border border-[#170204]/25 bg-[#F7F5E4]/90 px-3.5 py-2 font-hud text-[10px] font-medium tracking-[0.2em] text-[#170204] uppercase backdrop-blur-sm transition-colors hover:border-[#C22F29] hover:text-[#C22F29]"
           >
             {isOrbiting ? (
               <Pause className="h-3 w-3 text-[#C22F29]" />
@@ -698,7 +698,7 @@ export function MonterreyTacticalMap({
               )
             }
             data-cursor="CÁMARA"
-            className="flex items-center gap-2 border border-[#170204]/25 bg-[#F7F5E4]/90 px-3 py-2 font-hud text-[10px] font-medium tracking-[0.2em] text-[#170204] uppercase backdrop-blur-sm transition-colors hover:border-[#C22F29] hover:text-[#C22F29]"
+            className="flex items-center gap-2 rounded-full border border-[#170204]/25 bg-[#F7F5E4]/90 px-3.5 py-2 font-hud text-[10px] font-medium tracking-[0.2em] text-[#170204] uppercase backdrop-blur-sm transition-colors hover:border-[#C22F29] hover:text-[#C22F29]"
           >
             {viewMode === 'isometric' ? (
               <>
@@ -713,7 +713,7 @@ export function MonterreyTacticalMap({
             )}
           </button>
 
-          <div className="flex border border-[#170204]/25 bg-[#F7F5E4]/90 backdrop-blur-sm">
+          <div className="flex overflow-hidden rounded-full border border-[#170204]/25 bg-[#F7F5E4]/90 backdrop-blur-sm">
             <button
               type="button"
               onClick={() => handleZoom(0.75)}
@@ -744,7 +744,7 @@ export function MonterreyTacticalMap({
         <img
           src={selectedNode.previewImage}
           alt={selectedNode.name}
-          className="h-16 w-24 shrink-0 object-cover"
+          className="h-16 w-24 shrink-0 rounded-xl object-cover"
         />
         <div className="flex flex-1 items-center justify-between gap-2">
           <div>

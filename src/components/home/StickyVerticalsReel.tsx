@@ -103,8 +103,8 @@ export function StickyVerticalsReel({
       className="relative h-[460vh] w-full bg-[#170204] text-[#F7F5E4]"
     >
       <div className="sticky top-0 h-dvh w-full overflow-hidden">
-        {/* Right 66% Photographic Shutter Canvas (Full-bleed on Mobile) */}
-        <div className="absolute inset-y-0 right-0 left-0 lg:left-[32%]">
+        {/* Right 66% Sculpted Cinema Window (Full-bleed on Mobile) */}
+        <div className="absolute inset-y-0 right-0 left-0 overflow-hidden lg:inset-y-5 lg:right-6 lg:left-[33%] lg:rounded-[36px] lg:shadow-[0_30px_80px_rgba(0,0,0,0.55)]">
           {verticals.map((item, idx) => (
             <PhotoSlide
               key={item.id}
@@ -116,11 +116,11 @@ export function StickyVerticalsReel({
           ))}
 
           {/* Corner Tactical Reticles on Photo Stage */}
-          <div className="pointer-events-none absolute top-24 right-8 z-20 hidden items-center gap-3 lg:flex">
+          <div className="pointer-events-none absolute top-20 right-8 z-20 hidden items-center gap-3 lg:flex">
             <span className="font-hud text-[10px] tracking-[0.26em] text-[#F7F5E4]/80 uppercase">
               {active.tag}
             </span>
-            <span className="h-1.5 w-1.5 bg-[#DF3733]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#DF3733]" />
           </div>
         </div>
 
@@ -173,7 +173,7 @@ export function StickyVerticalsReel({
                 type="button"
                 onClick={() => onSelectVertical(active.title)}
                 data-cursor="COTIZAR"
-                className="group inline-flex items-center gap-3 border border-[#C22F29] bg-[#C22F29] px-6 py-3.5 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors duration-300 hover:bg-[#DF3733]"
+                className="group inline-flex items-center gap-3 rounded-full border border-[#C22F29] bg-[#C22F29] px-6 py-3.5 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors duration-300 hover:bg-[#DF3733]"
               >
                 <span>SOLICITAR COBERTURA</span>
                 <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -204,9 +204,9 @@ export function StickyVerticalsReel({
                     data-cursor={item.index}
                     className="group flex flex-col items-start gap-2 text-left focus:outline-none"
                   >
-                    <div className="relative h-[2px] w-full bg-[#4F3F3C]/70">
+                    <div className="relative h-[2px] w-full overflow-hidden rounded-full bg-[#4F3F3C]/70">
                       <div
-                        className={`h-full transition-all duration-500 ${
+                        className={`h-full rounded-full transition-all duration-500 ${
                           isCurrent
                             ? 'w-full bg-[#DF3733]'
                             : idx < activeIdx

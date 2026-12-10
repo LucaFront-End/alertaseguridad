@@ -52,7 +52,7 @@ export function FullscreenMenu({
               type="button"
               onClick={onClose}
               data-cursor="CERRAR"
-              className="flex items-center gap-2 border border-[#4F3F3C] px-4 py-2 font-hud text-[11px] tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:border-[#DF3733] hover:text-[#DF3733]"
+              className="flex items-center gap-2 rounded-full border border-[#4F3F3C] px-4 py-2 font-hud text-[11px] tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:border-[#DF3733] hover:text-[#DF3733]"
             >
               <span>CERRAR</span>
               <X className="h-4 w-4" />
@@ -103,7 +103,7 @@ export function FullscreenMenu({
             </nav>
 
             {/* Right Preview Frame (Desktop) */}
-            <div className="relative hidden overflow-hidden border-l border-[#4F3F3C]/45 lg:col-span-5 lg:block">
+            <div className="relative hidden overflow-hidden lg:col-span-5 lg:m-6 lg:block lg:rounded-[32px]">
               {items.map((item, idx) => (
                 <motion.img
                   key={item.index}
@@ -150,7 +150,7 @@ export function FullscreenMenu({
                 onClose();
                 onOpenContact();
               }}
-              className="bg-[#C22F29] px-5 py-2.5 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733]"
+              className="rounded-full bg-[#C22F29] px-5 py-2.5 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733]"
             >
               SOLICITAR DIAGNÓSTICO
             </button>
