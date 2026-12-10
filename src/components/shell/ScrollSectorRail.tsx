@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { motion, useScroll, useSpring } from 'framer-motion';
 
 const SECTORS = [
@@ -12,6 +13,9 @@ const SECTORS = [
 
 export function ScrollSectorRail() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const { pathname } = useLocation();
+  const isHome = pathname === '/';
+
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 140,
@@ -19,6 +23,7 @@ export function ScrollSectorRail() {
   });
 
   useEffect(() => {
+    if (!isHome) return;
     const onScroll = () => {
       const mid = window.innerHeight * 0.45;
       for (let i = SECTORS.length - 1; i >= 0; i--) {
@@ -35,7 +40,7 @@ export function ScrollSectorRail() {
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [isHome]);
 
   const jumpTo = (id: string) => {
     const el = document.getElementById(id);
@@ -43,6 +48,38 @@ export function ScrollSectorRail() {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
+
+  if (!isHome) {
+    return (
+      <aside
+        aria-label="Progreso de lectura"
+        className="fixed top-1/2 right-5 z-30 hidden -translate-y-1/2 flex-col items-end gap-4 mix-blend-difference xl:flex"
+      >
+        <Link
+          to="/servicios"
+          data-cursor="SERVICIOS"
+          className="font-hud text-[9px] tracking-[0.24em] text-[#F7F5E4]/80 uppercase transition-colors hover:text-[#DF3733]"
+        >
+          SERVICIOS
+        </Link>
+
+        <div className="relative h-28 w-[1px] bg-[#F7F5E4]/25">
+          <motion.div
+            style={{ scaleY: smoothProgress, transformOrigin: 'top' }}
+            className="h-full w-full bg-[#DF3733]"
+          />
+        </div>
+
+        <Link
+          to="/"
+          data-cursor="INICIO"
+          className="font-hud text-[9px] tracking-[0.24em] text-[#F7F5E4]/65 uppercase transition-colors hover:text-[#F7F5E4]"
+        >
+          ← INICIO
+        </Link>
+      </aside>
+    );
+  }
 
   return (
     <aside

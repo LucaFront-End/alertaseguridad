@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { HOME_DATA } from './data/homeData';
 import { fetchHomeContent } from './lib/wixHeadless';
@@ -6,20 +7,18 @@ import type { HomePageData } from './types/cms';
 import { SmoothScrollProvider } from './components/shell/SmoothScrollProvider';
 import { TacticalCursor } from './components/shell/TacticalCursor';
 import { FloatingHeader } from './components/shell/FloatingHeader';
-import { FullscreenMenu } from './components/shell/FullscreenMenu';
 import { ScrollSectorRail } from './components/shell/ScrollSectorRail';
-import { HeroAperture } from './components/home/HeroAperture';
-import { EditorialManifesto } from './components/home/EditorialManifesto';
-import { StickyVerticalsReel } from './components/home/StickyVerticalsReel';
-import { ProtocolMonoliths } from './components/home/ProtocolMonoliths';
-import { TerritoryAndTrust } from './components/home/TerritoryAndTrust';
-import { FinalCtaSection } from './components/home/FinalCtaSection';
 import { CommandFinale } from './components/home/CommandFinale';
 import { ContactDrawer } from './components/home/ContactDrawer';
+import { HomePage } from './pages/HomePage';
+import { ServicesOverviewPage } from './pages/ServicesOverviewPage';
+import { ServiceSeguridadPrivadaPage } from './pages/ServiceSeguridadPrivadaPage';
+import { ServicePrevencionRiesgosPage } from './pages/ServicePrevencionRiesgosPage';
+import { ServiceRevisionPersonalPage } from './pages/ServiceRevisionPersonalPage';
+import { ServiceSupervisionOperacionesPage } from './pages/ServiceSupervisionOperacionesPage';
 
 export default function App() {
   const [content, setContent] = useState<HomePageData>(HOME_DATA);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedVertical, setSelectedVertical] = useState<string>('Industrial');
 
@@ -42,83 +41,83 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <SmoothScrollProvider>
-        <div className="relative min-h-screen bg-[#170204] text-[#F7F5E4]">
-          {/* Subtle architectural film grain */}
-          <div className="film-grain fixed inset-0 z-30" />
+      <BrowserRouter>
+        <SmoothScrollProvider>
+          <div className="relative min-h-screen bg-[#170204] text-[#F7F5E4]">
+            {/* Subtle architectural film grain */}
+            <div className="film-grain fixed inset-0 z-30" />
 
-          <TacticalCursor />
+            <TacticalCursor />
 
-          <FloatingHeader
-            emblemUrl={content.brand.emblemUrl}
-            coordinates={content.brand.coordinates}
-            onOpenMenu={() => setMenuOpen(true)}
-            onOpenContact={() => openContact()}
-          />
-
-          <ScrollSectorRail />
-
-          <main>
-            <HeroAperture
-              hero={content.hero}
+            <FloatingHeader
+              emblemUrl={content.brand.emblemUrl}
               onOpenContact={() => openContact()}
             />
 
-            <EditorialManifesto
-              yearsCount={content.brand.yearsCount}
-              manifesto={content.manifesto}
-            />
+            <ScrollSectorRail />
 
-            <StickyVerticalsReel
-              verticals={content.verticals}
-              onSelectVertical={(title) => openContact(title)}
-            />
+            <main>
+              <Routes>
+                <Route
+                  path="/"
+                  element={
+                    <HomePage content={content} onOpenContact={openContact} />
+                  }
+                />
+                <Route
+                  path="/servicios"
+                  element={<ServicesOverviewPage onOpenContact={openContact} />}
+                />
+                <Route
+                  path="/servicios/seguridad-privada"
+                  element={
+                    <ServiceSeguridadPrivadaPage onOpenContact={openContact} />
+                  }
+                />
+                <Route
+                  path="/servicios/estudio-de-prevencion-y-riesgos"
+                  element={
+                    <ServicePrevencionRiesgosPage onOpenContact={openContact} />
+                  }
+                />
+                <Route
+                  path="/servicios/revision-de-personal"
+                  element={
+                    <ServiceRevisionPersonalPage onOpenContact={openContact} />
+                  }
+                />
+                <Route
+                  path="/servicios/supervision-en-operaciones"
+                  element={
+                    <ServiceSupervisionOperacionesPage
+                      onOpenContact={openContact}
+                    />
+                  }
+                />
+                <Route
+                  path="*"
+                  element={
+                    <HomePage content={content} onOpenContact={openContact} />
+                  }
+                />
+              </Routes>
+            </main>
 
-            <ProtocolMonoliths
-              protocols={content.protocols}
-              onSelectProtocol={(title) => openContact(title)}
-            />
-
-            <TerritoryAndTrust
-              title={content.territory.title}
-              nodes={content.territory.nodes}
-              clientLogos={content.clientLogos}
-              endorsements={content.endorsements}
-            />
-
-            <FinalCtaSection
+            <CommandFinale
               brand={content.brand}
               onOpenContact={() => openContact()}
             />
-          </main>
 
-          <CommandFinale
-            brand={content.brand}
-            onOpenContact={() => openContact()}
-          />
-
-          <FullscreenMenu
-            isOpen={menuOpen}
-            onClose={() => setMenuOpen(false)}
-            items={content.navigation}
-            brandInfo={{
-              phoneDisplay: content.brand.phoneDisplay,
-              email: content.brand.email,
-              address: content.brand.address,
-              whatsappUrl: content.brand.whatsappUrl,
-            }}
-            onOpenContact={() => openContact()}
-          />
-
-          <ContactDrawer
-            isOpen={drawerOpen}
-            initialVertical={selectedVertical}
-            onClose={() => setDrawerOpen(false)}
-            whatsappUrl={content.brand.whatsappUrl}
-            phoneDisplay={content.brand.phoneDisplay}
-          />
-        </div>
-      </SmoothScrollProvider>
+            <ContactDrawer
+              isOpen={drawerOpen}
+              initialVertical={selectedVertical}
+              onClose={() => setDrawerOpen(false)}
+              whatsappUrl={content.brand.whatsappUrl}
+              phoneDisplay={content.brand.phoneDisplay}
+            />
+          </div>
+        </SmoothScrollProvider>
+      </BrowserRouter>
     </MotionConfig>
   );
 }

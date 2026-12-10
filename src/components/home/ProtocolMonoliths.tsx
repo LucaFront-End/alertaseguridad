@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   motion,
   useMotionValueEvent,
@@ -141,15 +142,24 @@ export function ProtocolMonoliths({
                     <p className="font-sans-editorial mt-3 text-sm leading-relaxed text-[#4F3F3C] md:text-base">
                       {p1.thesis}
                     </p>
-                    <button
-                      type="button"
-                      onClick={() => onSelectProtocol(p1.shortTitle)}
-                      data-cursor="SOLICITAR"
-                      className="group/btn font-hud mt-6 inline-flex items-center gap-2 border-b border-[#170204]/30 pb-1 text-[11px] font-medium tracking-[0.22em] text-[#170204] uppercase transition-colors hover:border-[#C22F29] hover:text-[#C22F29]"
-                    >
-                      <span>SOLICITAR PROTOCOLO</span>
-                      <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
-                    </button>
+                    <div className="mt-6 flex flex-wrap items-center gap-5">
+                      <button
+                        type="button"
+                        onClick={() => onSelectProtocol(p1.shortTitle)}
+                        data-cursor="SOLICITAR"
+                        className="group/btn font-hud inline-flex items-center gap-2 border-b border-[#170204]/30 pb-1 text-[11px] font-medium tracking-[0.22em] text-[#170204] uppercase transition-colors hover:border-[#C22F29] hover:text-[#C22F29]"
+                      >
+                        <span>SOLICITAR PROTOCOLO</span>
+                        <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
+                      </button>
+                      <Link
+                        to={p1.wixSlug}
+                        data-cursor="VER"
+                        className="font-hud text-[10px] tracking-[0.22em] text-[#877C74] uppercase transition-colors hover:text-[#C22F29]"
+                      >
+                        VER PÁGINA →
+                      </Link>
+                    </div>
                   </div>
                 </article>
               )}
@@ -183,15 +193,24 @@ export function ProtocolMonoliths({
                     <p className="font-sans-editorial mt-3 text-sm leading-relaxed text-[#4F3F3C] md:text-base">
                       {p2.thesis}
                     </p>
-                    <button
-                      type="button"
-                      onClick={() => onSelectProtocol(p2.shortTitle)}
-                      data-cursor="SOLICITAR"
-                      className="group/btn font-hud mt-6 inline-flex items-center gap-2 border-b border-[#170204]/30 pb-1 text-[11px] font-medium tracking-[0.22em] text-[#170204] uppercase transition-colors hover:border-[#C22F29] hover:text-[#C22F29]"
-                    >
-                      <span>SOLICITAR PROTOCOLO</span>
-                      <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
-                    </button>
+                    <div className="mt-6 flex flex-wrap items-center gap-5">
+                      <button
+                        type="button"
+                        onClick={() => onSelectProtocol(p2.shortTitle)}
+                        data-cursor="SOLICITAR"
+                        className="group/btn font-hud inline-flex items-center gap-2 border-b border-[#170204]/30 pb-1 text-[11px] font-medium tracking-[0.22em] text-[#170204] uppercase transition-colors hover:border-[#C22F29] hover:text-[#C22F29]"
+                      >
+                        <span>SOLICITAR PROTOCOLO</span>
+                        <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
+                      </button>
+                      <Link
+                        to={p2.wixSlug}
+                        data-cursor="VER"
+                        className="font-hud text-[10px] tracking-[0.22em] text-[#877C74] uppercase transition-colors hover:text-[#C22F29]"
+                      >
+                        VER PÁGINA →
+                      </Link>
+                    </div>
                   </div>
                 </article>
               )}
@@ -251,15 +270,24 @@ export function ProtocolMonoliths({
                     <p className="font-sans-editorial mt-3 text-sm leading-relaxed text-[#4F3F3C] md:text-base">
                       {p3.thesis}
                     </p>
-                    <button
-                      type="button"
-                      onClick={() => onSelectProtocol(p3.shortTitle)}
-                      data-cursor="SOLICITAR"
-                      className="group/btn font-hud mt-6 inline-flex items-center gap-2 border-b border-[#170204]/30 pb-1 text-[11px] font-medium tracking-[0.22em] text-[#170204] uppercase transition-colors hover:border-[#C22F29] hover:text-[#C22F29]"
-                    >
-                      <span>SOLICITAR PROTOCOLO</span>
-                      <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
-                    </button>
+                    <div className="mt-6 flex flex-wrap items-center gap-5">
+                      <button
+                        type="button"
+                        onClick={() => onSelectProtocol(p3.shortTitle)}
+                        data-cursor="SOLICITAR"
+                        className="group/btn font-hud inline-flex items-center gap-2 border-b border-[#170204]/30 pb-1 text-[11px] font-medium tracking-[0.22em] text-[#170204] uppercase transition-colors hover:border-[#C22F29] hover:text-[#C22F29]"
+                      >
+                        <span>DESPLEGAR PROTOCOLO</span>
+                        <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
+                      </button>
+                      <Link
+                        to={p3.wixSlug}
+                        data-cursor="VER"
+                        className="font-hud text-[10px] tracking-[0.22em] text-[#877C74] uppercase transition-colors hover:text-[#C22F29]"
+                      >
+                        VER PÁGINA →
+                      </Link>
+                    </div>
                   </div>
                 </article>
               )}

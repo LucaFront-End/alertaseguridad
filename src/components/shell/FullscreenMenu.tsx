@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, X } from 'lucide-react';
 import type { NavigationItem } from '../../types/cms';
@@ -24,10 +25,20 @@ export function FullscreenMenu({
   onOpenContact,
 }: FullscreenMenuProps) {
   const [hoveredIndex, setHoveredIndex] = useState(0);
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
 
-  const navigateTo = (targetId: string) => {
+  const navigateTo = (item: NavigationItem) => {
     onClose();
-    const el = document.getElementById(targetId);
+    if (item.route) {
+      if (pathname === item.route) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        navigate(item.route);
+      }
+      return;
+    }
+    const el = document.getElementById(item.targetId);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -60,17 +71,18 @@ export function FullscreenMenu({
           </div>
 
           {/* Center Split: Monumental Numbered List + Live Hover Photography */}
-          <div className="grid flex-1 grid-cols-1 lg:grid-cols-12">
+          <div className="grid flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-12">
             <nav className="flex flex-col justify-center px-6 py-8 md:px-12 lg:col-span-7">
               <ul className="divide-y divide-[#4F3F3C]/40 border-y border-[#4F3F3C]/40">
                 {items.map((item, idx) => {
-                  const isActive = hoveredIndex === idx;
+                  const isHovered = hoveredIndex === idx;
+                  const isCurrentRoute = item.route === pathname;
                   return (
                     <li key={item.index}>
                       <button
                         type="button"
                         onMouseEnter={() => setHoveredIndex(idx)}
-                        onClick={() => navigateTo(item.targetId)}
+                        onClick={() => navigateTo(item)}
                         data-cursor="IR"
                         className="group flex w-full items-baseline justify-between py-4 text-left transition-colors md:py-5"
                       >
@@ -79,8 +91,8 @@ export function FullscreenMenu({
                             {item.index}
                           </span>
                           <span
-                            className={`font-display text-3xl font-bold tracking-tight transition-all duration-300 md:text-5xl ${
-                              isActive
+                            className={`font-display text-2xl font-bold tracking-tight transition-all duration-300 md:text-4xl lg:text-[2.6rem] ${
+                              isHovered || isCurrentRoute
                                 ? 'translate-x-3 text-[#F7F5E4]'
                                 : 'text-[#BFB8AC]/70 group-hover:text-[#F7F5E4]'
                             }`}
@@ -89,8 +101,8 @@ export function FullscreenMenu({
                           </span>
                         </div>
                         <ArrowUpRight
-                          className={`h-5 w-5 transition-all duration-300 ${
-                            isActive
+                          className={`h-5 w-5 shrink-0 transition-all duration-300 ${
+                            isHovered || isCurrentRoute
                               ? 'translate-x-0 text-[#DF3733] opacity-100'
                               : '-translate-x-2 text-[#877C74] opacity-0 group-hover:translate-x-0 group-hover:opacity-100'
                           }`}
@@ -111,7 +123,7 @@ export function FullscreenMenu({
                   alt={item.label}
                   initial={false}
                   animate={{
-                    opacity: hoveredIndex === idx ? 0.72 : 0,
+                    opacity: hoveredIndex === idx ? 0.78 : 0,
                     scale: hoveredIndex === idx ? 1 : 1.08,
                   }}
                   transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
@@ -122,14 +134,14 @@ export function FullscreenMenu({
               <div className="absolute inset-x-8 bottom-8 flex items-end justify-between border-t border-[#4F3F3C]/70 pt-4">
                 <div>
                   <p className="font-hud text-[10px] tracking-[0.26em] text-[#C22F29] uppercase">
-                    VISTA DE SECTOR
+                    EXPLORAR PÁGINA
                   </p>
                   <p className="font-display mt-1 text-2xl font-bold text-[#F7F5E4]">
                     {items[hoveredIndex]?.label}
                   </p>
                 </div>
                 <span className="font-hud text-xs tracking-[0.24em] text-[#BFB8AC]">
-                  {items[hoveredIndex]?.index} / 06
+                  {items[hoveredIndex]?.index} / 0{items.length}
                 </span>
               </div>
             </div>

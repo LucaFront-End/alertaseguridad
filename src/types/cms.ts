@@ -62,7 +62,40 @@ export interface NavigationItem {
   index: string;
   label: string;
   targetId: string;
+  route?: string;
   previewImage: string;
+}
+
+export interface ServiceCatalogEntry {
+  id: string;
+  index: string;
+  slug: string;
+  route: string;
+  title: string;
+  shortTitle: string;
+  hook: string;
+  summary: string;
+  pillars: string[];
+  theme: 'obsidian' | 'ivory' | 'umber' | 'crimson';
+  heroImage: string;
+  secondaryImage: string;
+  contactTopic: string;
+}
+
+export interface ServicesCatalogData {
+  overview: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    satellites: Array<{
+      id: string;
+      index: string;
+      label: string;
+      route: string;
+      imageUrl: string;
+    }>;
+  };
+  services: ServiceCatalogEntry[];
 }
 
 export interface HomePageData {

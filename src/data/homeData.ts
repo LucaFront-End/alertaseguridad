@@ -121,7 +121,7 @@ export const HOME_DATA: HomePageData = {
       imageUrl:
         'https://static.wixstatic.com/media/45119e_ae9fbb09835d4e9aaa6a780ebed37667~mv2.jpg/v1/fill/w_1400,h_1000,al_c,q_85/file.jpg',
       imageAlt: 'Evaluación táctica de riesgos en sitio',
-      wixSlug: '/servicios/estudio-de-áreas-de-prevención-y-de-riesgos',
+      wixSlug: '/servicios/estudio-de-prevencion-y-riesgos',
     },
     {
       id: 'revision-personal',
@@ -134,7 +134,7 @@ export const HOME_DATA: HomePageData = {
       imageUrl:
         'https://static.wixstatic.com/media/45119e_73162d8f17f44b9396febf847f290fae~mv2.jpg/v1/fill/w_1200,h_1600,al_c,q_85/file.jpg',
       imageAlt: 'Inspección y control de acceso de personal',
-      wixSlug: '/servicios/revisión-de-personal',
+      wixSlug: '/servicios/revision-de-personal',
     },
     {
       id: 'supervision-operaciones',
@@ -147,7 +147,7 @@ export const HOME_DATA: HomePageData = {
       imageUrl:
         'https://static.wixstatic.com/media/45119e_679fccd28ccb4ce1b355c7d8c7b9d868~mv2.jpg/v1/fill/w_1600,h_1066,al_c,q_85/file.jpg',
       imageAlt: 'Supervisión operativa en campo',
-      wixSlug: '/servicios/supervisión-de-personal-en-operaciones',
+      wixSlug: '/servicios/supervision-en-operaciones',
     },
   ],
   territory: {
@@ -360,43 +360,49 @@ export const HOME_DATA: HomePageData = {
       index: '01',
       label: 'Inicio',
       targetId: 'acto-inicio',
+      route: '/',
       previewImage:
         'https://static.wixstatic.com/media/45119e_01e89456470b46038f8d74448fb26f3c~mv2.jpg/v1/fill/w_1920,h_1280,al_c,q_85/file.jpg',
     },
     {
       index: '02',
-      label: 'Trayectoria',
-      targetId: 'acto-manifiesto',
+      label: 'Servicios · Vista General',
+      targetId: 'servicios',
+      route: '/servicios',
       previewImage:
-        'https://static.wixstatic.com/media/45119e_c94d39498e1d41f287ec33e752281fee~mv2.jpg/v1/fill/w_1600,h_900,al_c,q_85/file.jpg',
+        'https://static.wixstatic.com/media/45119e_782bb93c20fe4a98bff2aa4172a8f7c9~mv2.jpg/v1/fill/w_1600,h_1066,al_c,q_85/file.jpg',
     },
     {
       index: '03',
-      label: 'Escenarios',
-      targetId: 'acto-escenarios',
-      previewImage:
-        'https://static.wixstatic.com/media/45119e_bd53401fc625480aa1e152dbfbdcb821~mv2.jpg/v1/fill/w_1800,h_1200,al_c,q_85/file.jpg',
-    },
-    {
-      index: '04',
-      label: 'Protocolos',
-      targetId: 'acto-protocolos',
-      previewImage:
-        'https://static.wixstatic.com/media/45119e_d3e8cebfbe944eddb10d362705a6a2c3~mv2.avif',
-    },
-    {
-      index: '05',
-      label: 'Territorio',
-      targetId: 'acto-territorio',
+      label: 'Seguridad Privada',
+      targetId: 'seguridad-privada',
+      route: '/servicios/seguridad-privada',
       previewImage:
         'https://static.wixstatic.com/media/45119e_5246095ad17d475ba0f9e2b06eed7680~mv2.jpg/v1/fill/w_1800,h_1200,al_c,q_85/file.jpg',
     },
     {
-      index: '06',
-      label: 'Contacto',
-      targetId: 'acto-cierre',
+      index: '04',
+      label: 'Prevención y Riesgos',
+      targetId: 'prevencion-riesgos',
+      route: '/servicios/estudio-de-prevencion-y-riesgos',
       previewImage:
-        'https://static.wixstatic.com/media/45119e_46d902e7a50c4b86976cc625a87211be~mv2.jpg/v1/fill/w_1800,h_1000,al_c,q_85/file.jpg',
+        'https://static.wixstatic.com/media/45119e_c01ab9d71ede4bee920327d6d3e0030f~mv2.jpg/v1/fill/w_1400,h_1000,al_c,q_85/file.jpg',
+    },
+    {
+      index: '05',
+      label: 'Revisión de Personal',
+      targetId: 'revision-personal',
+      route: '/servicios/revision-de-personal',
+      previewImage:
+        'https://static.wixstatic.com/media/45119e_2c03582b47a2460ca15b3f9ae19d05ae~mv2.jpg/v1/fill/w_1200,h_1600,al_c,q_85/file.jpg',
+    },
+    {
+      index: '06',
+      label: 'Supervisión en Operaciones',
+      targetId: 'supervision-operaciones',
+      route: '/servicios/supervision-en-operaciones',
+      previewImage:
+        'https://static.wixstatic.com/media/45119e_679fccd28ccb4ce1b355c7d8c7b9d868~mv2.jpg/v1/fill/w_1600,h_1066,al_c,q_85/file.jpg',
     },
   ],
 };

@@ -1,5 +1,6 @@
 import { HOME_DATA } from '../data/homeData';
-import type { HomePageData } from '../types/cms';
+import { SERVICES_CATALOG } from '../data/servicesData';
+import type { HomePageData, ServicesCatalogData } from '../types/cms';
 
 /**
  * Wix Headless Adapter (Phase 2 Ready)
@@ -34,6 +35,11 @@ export async function fetchHomeContent(): Promise<HomePageData> {
   //   ...map Wix CMS fields onto HomePageData
   // }
   return HOME_DATA;
+}
+
+export async function fetchServicesCatalog(): Promise<ServicesCatalogData> {
+  // Phase 2 hook: query Wix Data `Servicios` & `ServiciosDetalle` collections
+  return SERVICES_CATALOG;
 }
 
 export async function submitSecurityInquiry(

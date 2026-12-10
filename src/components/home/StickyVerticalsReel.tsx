@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   motion,
   useMotionValueEvent,
@@ -179,15 +180,13 @@ export function StickyVerticalsReel({
                 <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </button>
 
-              <a
-                href={active.whatsappHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-cursor="WHATSAPP"
+              <Link
+                to="/servicios/seguridad-privada"
+                data-cursor="SERVICIO"
                 className="font-hud border-b border-[#F7F5E4]/40 pb-1 text-[11px] tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:border-[#DF3733] hover:text-[#DF3733]"
               >
-                ENLACE DIRECTO ↗
-              </a>
+                EXPLORAR SERVICIO →
+              </Link>
             </div>
           </div>
 
