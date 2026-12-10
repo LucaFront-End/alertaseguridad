@@ -7,8 +7,9 @@ const SECTORS = [
   { id: 'acto-manifiesto', code: '02', label: 'TRAYECTORIA' },
   { id: 'acto-escenarios', code: '03', label: 'ESCENARIOS' },
   { id: 'acto-protocolos', code: '04', label: 'PROTOCOLOS' },
-  { id: 'acto-territorio', code: '05', label: 'TERRITORIO' },
-  { id: 'acto-cierre', code: '06', label: 'HABLEMOS' },
+  { id: 'acto-modalidades', code: '05', label: 'MODALIDADES' },
+  { id: 'acto-territorio', code: '06', label: 'TERRITORIO' },
+  { id: 'acto-cierre', code: '07', label: 'HABLEMOS' },
 ];
 
 export function ScrollSectorRail() {
@@ -50,17 +51,18 @@ export function ScrollSectorRail() {
   };
 
   if (!isHome) {
+    const isIndustries = pathname.startsWith('/industrias');
     return (
       <aside
         aria-label="Progreso de lectura"
         className="fixed top-1/2 right-5 z-30 hidden -translate-y-1/2 flex-col items-end gap-4 mix-blend-difference xl:flex"
       >
         <Link
-          to="/servicios"
-          data-cursor="SERVICIOS"
+          to={isIndustries ? '/industrias' : '/servicios'}
+          data-cursor={isIndustries ? 'INDUSTRIAS' : 'SERVICIOS'}
           className="font-hud text-[9px] tracking-[0.24em] text-[#F7F5E4]/80 uppercase transition-colors hover:text-[#DF3733]"
         >
-          SERVICIOS
+          {isIndustries ? 'INDUSTRIAS' : 'SERVICIOS'}
         </Link>
 
         <div className="relative h-28 w-[1px] bg-[#F7F5E4]/25">

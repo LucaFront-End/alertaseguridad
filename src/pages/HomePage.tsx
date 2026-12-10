@@ -3,6 +3,7 @@ import { HeroAperture } from '../components/home/HeroAperture';
 import { EditorialManifesto } from '../components/home/EditorialManifesto';
 import { StickyVerticalsReel } from '../components/home/StickyVerticalsReel';
 import { ProtocolMonoliths } from '../components/home/ProtocolMonoliths';
+import { DeploymentModalitiesStage } from '../components/home/DeploymentModalitiesStage';
 import { TerritoryAndTrust } from '../components/home/TerritoryAndTrust';
 import { FinalCtaSection } from '../components/home/FinalCtaSection';
 
@@ -29,6 +30,10 @@ export function HomePage({ content, onOpenContact }: HomePageProps) {
       <ProtocolMonoliths
         protocols={content.protocols}
         onSelectProtocol={(title) => onOpenContact(title)}
+      />
+
+      <DeploymentModalitiesStage
+        onOpenContact={(topic) => onOpenContact(topic)}
       />
 
       <TerritoryAndTrust

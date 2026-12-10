@@ -69,7 +69,7 @@ export function FinalCtaSection({ brand, onOpenContact }: FinalCtaSectionProps) 
               <span className="relative inline-flex h-2 w-2 rounded-full bg-[#DF3733]" />
             </span>
             <span className="font-hud text-[11px] font-medium tracking-[0.26em] text-[#DF3733] uppercase">
-              06 · DESPLIEGUE INMEDIATO · MONTERREY, N.L.
+              07 · DESPLIEGUE INMEDIATO · MONTERREY, N.L.
             </span>
           </div>
 
@@ -108,9 +108,9 @@ export function FinalCtaSection({ brand, onOpenContact }: FinalCtaSectionProps) 
 
           {/* Bottom Hairline Guarantees */}
           <div className="grid grid-cols-1 gap-4 border-t border-[#F7F5E4]/15 pt-6 font-hud text-[10px] tracking-[0.24em] text-[#BFB8AC] uppercase sm:grid-cols-3">
-            <span>01 · EVALUACIÓN EN SITIO SIN COSTO</span>
-            <span className="sm:text-center">02 · COBERTURA METROPOLITANA 24/7</span>
-            <span className="sm:text-right">03 · +25 AÑOS DE EXPERIENCIA</span>
+            <span>01 · UNIFORME TÁCTICO O TRAJE EJECUTIVO</span>
+            <span className="sm:text-center">02 · PROYECTOS TEMPORALES Y DE URGENCIA</span>
+            <span className="sm:text-right">03 · SEGURIDAD CONTINUA 24/7 · +25 AÑOS</span>
           </div>
         </div>
       </motion.div>

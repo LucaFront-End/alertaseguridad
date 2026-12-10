@@ -8,7 +8,7 @@ import {
   useTransform,
 } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
-import { SERVICES_CATALOG } from '../data/servicesData';
+import { SERVICES_CATALOG, SERVICES_MEDIA } from '../data/servicesData';
 import { InfiniteReviewsMarquee } from '../components/services/InfiniteReviewsMarquee';
 import type { ServiceCatalogEntry } from '../types/cms';
 
@@ -65,11 +65,60 @@ function getCardStyles(theme: ServiceCatalogEntry['theme']) {
   }
 }
 
+interface OverviewModalityBlade {
+  index: string;
+  tag: string;
+  title: string;
+  subtitle: string;
+  imageUrl: string;
+  topic: string;
+}
+
+const DEPLOYMENT_BLADES: OverviewModalityBlade[] = [
+  {
+    index: '01',
+    tag: 'IMAGEN Y PORTE',
+    title: 'Uniforme Táctico o Traje Ejecutivo',
+    subtitle:
+      'Guardias con uniforme operativo para industria y logística, o porte formal en traje para sedes corporativas, hoteles y eventos VIP.',
+    imageUrl: '/images/reviews/review-evento-ejecutivo.jpg',
+    topic: 'Uniforme o Traje',
+  },
+  {
+    index: '02',
+    tag: 'FLEXIBILIDAD TOTAL',
+    title: 'Proyectos Temporales',
+    subtitle:
+      'Cobertura acotada por días, semanas o temporadas para obras, inventarios, exposiciones y refuerzos operativos.',
+    imageUrl: '/images/reviews/review-parque-logistico.jpg',
+    topic: 'Proyecto Temporal',
+  },
+  {
+    index: '03',
+    tag: 'RESPUESTA EXPRESS',
+    title: 'Proyectos con Urgencia',
+    subtitle:
+      'Despliegue prioritario para contingencias, relevos inmediatos o protección emergente sin comprometer certificación.',
+    imageUrl: '/images/services/service-supervision-campo.jpg',
+    topic: 'Urgencia Inmediata',
+  },
+  {
+    index: '04',
+    tag: 'TURNO CONTINUO',
+    title: 'Seguridad Continua 24/7',
+    subtitle:
+      'Turnos ininterrumpidos de día y noche los 365 días del año con rondines activos y supervisión aleatoria en campo.',
+    imageUrl: SERVICES_MEDIA.cctvCommand,
+    topic: 'Permanente 24/7',
+  },
+];
+
 export function ServicesOverviewPage({
   onOpenContact,
 }: ServicesOverviewPageProps) {
   const heroRef = useRef<HTMLElement>(null);
   const [hoveredIdx, setHoveredIdx] = useState(0);
+  const [activeBlade, setActiveBlade] = useState(0);
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -239,7 +288,7 @@ export function ServicesOverviewPage({
           <div className="mb-12 flex flex-col justify-between gap-4 border-b border-[#4F3F3C]/45 pb-6 md:flex-row md:items-end">
             <div>
               <span className="font-hud text-[10px] tracking-[0.26em] text-[#DF3733] uppercase">
-                ARQUITECTURA MODULAR
+                DISCIPLINAS DE PROTECCIÓN
               </span>
               <h2 className="font-display mt-2 text-3xl font-bold text-[#F7F5E4] md:text-5xl">
                 Cada disciplina en profundidad
@@ -344,7 +393,149 @@ export function ServicesOverviewPage({
         </div>
       </section>
 
-      {/* ACT 3: Interactive Floating Lens Index on Warm Ivory */}
+      {/* ACT 3: Interactive 4-Curtain Expanding Deployment Gallery */}
+      <section className="relative bg-[#170204] px-6 pb-28 text-[#F7F5E4] md:px-14 md:pb-36">
+        <div className="mx-auto max-w-[1440px]">
+          <div className="mb-10 flex flex-col justify-between gap-4 border-b border-[#F7F5E4]/15 pb-6 md:flex-row md:items-end">
+            <div>
+              <span className="font-hud text-[10px] tracking-[0.26em] text-[#DF3733] uppercase">
+                ESQUEMAS DE DESPLIEGUE
+              </span>
+              <h2 className="font-display mt-2 text-3xl font-bold text-[#F7F5E4] md:text-5xl">
+                A la medida de tu operación
+                <span className="text-[#C22F29]">.</span>
+              </h2>
+            </div>
+            <span className="font-hud text-[10px] tracking-[0.22em] text-[#BFB8AC] uppercase">
+              UNIFORME O TRAJE · TEMPORAL · URGENCIA · 24/7
+            </span>
+          </div>
+
+          {/* Desktop 4-Curtain Expanding Panoramic Strip */}
+          <div className="hidden h-[500px] gap-3 lg:flex">
+            {DEPLOYMENT_BLADES.map((blade, idx) => {
+              const expanded = activeBlade === idx;
+              return (
+                <div
+                  key={blade.index}
+                  role="button"
+                  tabIndex={0}
+                  onMouseEnter={() => setActiveBlade(idx)}
+                  onFocus={() => setActiveBlade(idx)}
+                  onClick={() => onOpenContact(blade.topic)}
+                  data-cursor="COTIZAR"
+                  className={`group relative overflow-hidden rounded-[34px] border border-[#F7F5E4]/14 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer ${
+                    expanded ? 'flex-[3.4]' : 'flex-1'
+                  }`}
+                >
+                  <img
+                    src={blade.imageUrl}
+                    alt={blade.title}
+                    className={`h-full w-full object-cover transition-transform duration-700 ${
+                      expanded ? 'scale-103' : 'scale-100 grayscale-[45%] brightness-75'
+                    }`}
+                  />
+                  <div
+                    className="absolute inset-0 transition-opacity duration-500"
+                    style={{
+                      background: expanded
+                        ? 'linear-gradient(180deg, rgba(23,2,4,0.18) 0%, rgba(23,2,4,0.88) 100%)'
+                        : 'linear-gradient(180deg, rgba(23,2,4,0.45) 0%, rgba(23,2,4,0.92) 100%)',
+                    }}
+                  />
+
+                  <div className="absolute inset-0 flex flex-col justify-between p-7">
+                    <div className="flex items-center justify-between">
+                      <span className="font-display text-2xl font-extrabold text-[#DF3733]">
+                        {blade.index}
+                      </span>
+                      {expanded && (
+                        <span className="rounded-full bg-[#170204]/80 border border-[#F7F5E4]/20 px-3.5 py-1 font-hud text-[9.5px] tracking-[0.22em] text-[#F7F5E4] uppercase backdrop-blur-md">
+                          {blade.tag}
+                        </span>
+                      )}
+                    </div>
+
+                    <div>
+                      <h3
+                        className={`font-display font-bold text-[#F7F5E4] transition-all duration-500 ${
+                          expanded
+                            ? 'text-3xl leading-[1.06]'
+                            : 'text-lg leading-snug'
+                        }`}
+                      >
+                        {blade.title}
+                      </h3>
+
+                      <div
+                        className={`overflow-hidden transition-all duration-500 ${
+                          expanded
+                            ? 'mt-3 max-h-40 opacity-100'
+                            : 'max-h-0 opacity-0'
+                        }`}
+                      >
+                        <p className="font-sans-editorial max-w-lg text-sm leading-relaxed text-[#F7F5E4]/85">
+                          {blade.subtitle}
+                        </p>
+                        <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#C22F29] px-5 py-2.5 font-hud text-[10px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase">
+                          <span>COTIZAR ESQUEMA</span>
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Mobile / Tablet Sculptural Blades */}
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:hidden">
+            {DEPLOYMENT_BLADES.map((blade) => (
+              <div
+                key={blade.index}
+                className="relative min-h-[300px] overflow-hidden rounded-[28px] border border-[#F7F5E4]/14"
+              >
+                <img
+                  src={blade.imageUrl}
+                  alt={blade.title}
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      'linear-gradient(180deg, rgba(23,2,4,0.22) 0%, rgba(23,2,4,0.92) 100%)',
+                  }}
+                />
+                <div className="relative z-10 flex h-full flex-col justify-between p-6">
+                  <span className="w-fit rounded-full bg-[#170204]/80 border border-[#F7F5E4]/20 px-3 py-1 font-hud text-[9.5px] tracking-[0.2em] text-[#F7F5E4] uppercase">
+                    {blade.index} · {blade.tag}
+                  </span>
+                  <div>
+                    <h3 className="font-display text-2xl font-bold text-[#F7F5E4]">
+                      {blade.title}
+                    </h3>
+                    <p className="font-sans-editorial mt-2 text-xs leading-relaxed text-[#BFB8AC]">
+                      {blade.subtitle}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => onOpenContact(blade.topic)}
+                      className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#C22F29] px-4 py-2 font-hud text-[10px] tracking-[0.2em] text-[#F7F5E4] uppercase"
+                    >
+                      <span>COTIZAR ESQUEMA</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ACT 4: Interactive Floating Lens Index on Warm Ivory */}
       <section className="bg-[#F7F5E4] py-24 text-[#170204] md:py-32">
         <div className="mx-auto max-w-[1440px] px-6 md:px-14">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">

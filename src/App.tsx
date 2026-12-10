@@ -7,6 +7,7 @@ import type { HomePageData } from './types/cms';
 import { SmoothScrollProvider } from './components/shell/SmoothScrollProvider';
 import { TacticalCursor } from './components/shell/TacticalCursor';
 import { FloatingHeader } from './components/shell/FloatingHeader';
+import { FloatingAssistDock } from './components/shell/FloatingAssistDock';
 import { ScrollSectorRail } from './components/shell/ScrollSectorRail';
 import { CommandFinale } from './components/home/CommandFinale';
 import { ContactDrawer } from './components/home/ContactDrawer';
@@ -16,6 +17,12 @@ import { ServiceSeguridadPrivadaPage } from './pages/ServiceSeguridadPrivadaPage
 import { ServicePrevencionRiesgosPage } from './pages/ServicePrevencionRiesgosPage';
 import { ServiceRevisionPersonalPage } from './pages/ServiceRevisionPersonalPage';
 import { ServiceSupervisionOperacionesPage } from './pages/ServiceSupervisionOperacionesPage';
+import { IndustriesOverviewPage } from './pages/IndustriesOverviewPage';
+import { IndustryFabricasPage } from './pages/IndustryFabricasPage';
+import { IndustryEscuelasPage } from './pages/IndustryEscuelasPage';
+import { IndustryBancosPage } from './pages/IndustryBancosPage';
+import { IndustryEmpresasPage } from './pages/IndustryEmpresasPage';
+import { IndustryEventosPage } from './pages/IndustryEventosPage';
 
 export default function App() {
   const [content, setContent] = useState<HomePageData>(HOME_DATA);
@@ -95,6 +102,32 @@ export default function App() {
                   }
                 />
                 <Route
+                  path="/industrias"
+                  element={
+                    <IndustriesOverviewPage onOpenContact={openContact} />
+                  }
+                />
+                <Route
+                  path="/industrias/fabricas"
+                  element={<IndustryFabricasPage onOpenContact={openContact} />}
+                />
+                <Route
+                  path="/industrias/escuelas"
+                  element={<IndustryEscuelasPage onOpenContact={openContact} />}
+                />
+                <Route
+                  path="/industrias/bancos"
+                  element={<IndustryBancosPage onOpenContact={openContact} />}
+                />
+                <Route
+                  path="/industrias/empresas"
+                  element={<IndustryEmpresasPage onOpenContact={openContact} />}
+                />
+                <Route
+                  path="/industrias/eventos"
+                  element={<IndustryEventosPage onOpenContact={openContact} />}
+                />
+                <Route
                   path="*"
                   element={
                     <HomePage content={content} onOpenContact={openContact} />
@@ -106,6 +139,12 @@ export default function App() {
             <CommandFinale
               brand={content.brand}
               onOpenContact={() => openContact()}
+            />
+
+            <FloatingAssistDock
+              emblemUrl={content.brand.emblemUrl}
+              whatsappUrl={content.brand.whatsappUrl}
+              phoneDisplay={content.brand.phoneDisplay}
             />
 
             <ContactDrawer

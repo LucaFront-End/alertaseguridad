@@ -10,6 +10,7 @@ interface CommandFinaleProps {
 const FOOTER_ROUTES = [
   { label: 'Inicio', to: '/' },
   { label: 'Servicios', to: '/servicios' },
+  { label: 'Industrias', to: '/industrias' },
   { label: 'Seguridad Privada', to: '/servicios/seguridad-privada' },
   { label: 'Prevención y Riesgos', to: '/servicios/estudio-de-prevencion-y-riesgos' },
   { label: 'Revisión de Personal', to: '/servicios/revision-de-personal' },
@@ -106,10 +107,10 @@ export function CommandFinale({ brand, onOpenContact }: CommandFinaleProps) {
           </div>
         </div>
 
-        {/* Bottom Copyright & Architecture Note */}
+        {/* Bottom Copyright & Coverage Baseline */}
         <div className="flex flex-col items-start justify-between gap-3 border-t border-[#4F3F3C]/30 pt-6 font-hud text-[10px] tracking-[0.22em] text-[#877C74] uppercase sm:flex-row sm:items-center">
           <span>© 2026 {brand.legalName} — Monterrey, Nuevo León.</span>
-          <span>ARQUITECTURA DIGITAL · PREPARADA PARA WIX HEADLESS</span>
+          <span>COBERTURA 24/7 · UNIFORME TÁCTICO Y TRAJE EJECUTIVO · PROYECTOS TEMPORALES Y DE URGENCIA</span>
         </div>
       </div>
     </footer>

@@ -211,9 +211,9 @@ export function ServiceSeguridadPrivadaPage({
           </div>
 
           {/* Bottom Micro Hook */}
-          <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between border-t border-current/15 pt-4 font-hud text-[10px] tracking-[0.24em] uppercase opacity-75">
-            <span>VIGILANCIA FÍSICA + TECNOLOGÍA</span>
-            <span>DESLIZA PARA RECORRER EL DÍA 24/7</span>
+          <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-4 border-t border-current/15 pt-4 font-hud text-[10px] tracking-[0.24em] uppercase opacity-75">
+            <span>UNIFORME TÁCTICO O TRAJE EJECUTIVO · PROYECTOS TEMPORALES Y URGENCIAS</span>
+            <span className="shrink-0">COBERTURA CONTINUA 24/7</span>
           </div>
         </div>
       </motion.section>
@@ -347,15 +347,15 @@ export function ServiceSeguridadPrivadaPage({
                 {[
                   {
                     n: '01',
-                    t: 'Más de 25 años protegiendo Monterrey.',
+                    t: 'Elementos con uniforme táctico o porte en traje ejecutivo según tu entorno.',
                   },
                   {
                     n: '02',
-                    t: 'Personal capacitado y supervisado en tiempo real.',
+                    t: 'Cobertura permanente 24/7, proyectos temporales y activación con urgencia.',
                   },
                   {
                     n: '03',
-                    t: 'Planes escalables según tu nivel de riesgo.',
+                    t: 'Más de 25 años de trayectoria con supervisión activa en tiempo real.',
                   },
                 ].map((row) => (
                   <div

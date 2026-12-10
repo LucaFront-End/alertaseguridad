@@ -33,7 +33,7 @@ export function TerritoryAndTrust({
         <div className="flex flex-col justify-between gap-6 border-b border-[#170204]/20 pb-8 lg:flex-row lg:items-end">
           <div>
             <span className="font-hud text-[11px] font-medium tracking-[0.26em] text-[#C22F29] uppercase">
-              05 · TERRITORIO & CONFIANZA
+              06 · TERRITORIO & CONFIANZA
             </span>
             <h2 className="font-display mt-3 text-[clamp(2.2rem,5vw,4.5rem)] leading-[0.98] font-extrabold tracking-[-0.03em] text-[#170204]">
               {title}

@@ -12,12 +12,29 @@ interface ContactDrawerProps {
 }
 
 const VERTICAL_OPTIONS = [
-  'Industrial',
-  'Empresarial',
+  'Fábricas',
+  'Escuelas',
+  'Bancos',
+  'Empresas',
+  'Eventos VIP',
   'Comercial',
   'Residencial',
-  'Eventos VIP',
   'Prevención y Riesgos',
+];
+
+function normalizeTopic(topic?: string): string {
+  if (!topic) return 'Fábricas';
+  if (topic === 'Industrial') return 'Fábricas';
+  if (topic === 'Empresarial') return 'Empresas';
+  return VERTICAL_OPTIONS.includes(topic) ? topic : 'Fábricas';
+}
+
+const SCHEME_OPTIONS = [
+  'Permanente 24/7',
+  'Proyecto Temporal',
+  'Urgencia Inmediata',
+  'Uniforme Táctico',
+  'Traje Ejecutivo',
 ];
 
 const CITY_OPTIONS = [
@@ -35,7 +52,8 @@ export function ContactDrawer({
   whatsappUrl,
   phoneDisplay,
 }: ContactDrawerProps) {
-  const [vertical, setVertical] = useState(initialVertical || 'Industrial');
+  const [vertical, setVertical] = useState(normalizeTopic(initialVertical));
+  const [scheme, setScheme] = useState('Permanente 24/7');
   const [city, setCity] = useState('Monterrey');
   const [companyOrName, setCompanyOrName] = useState('');
   const [phone, setPhone] = useState('');
@@ -43,8 +61,17 @@ export function ContactDrawer({
   const [referenceCode, setReferenceCode] = useState<string | null>(null);
 
   useEffect(() => {
-    if (initialVertical) {
-      setVertical(initialVertical);
+    if (!initialVertical) return;
+    if (
+      VERTICAL_OPTIONS.includes(initialVertical) ||
+      initialVertical === 'Industrial' ||
+      initialVertical === 'Empresarial'
+    ) {
+      setVertical(normalizeTopic(initialVertical));
+    } else if (SCHEME_OPTIONS.includes(initialVertical)) {
+      setScheme(initialVertical);
+    } else if (initialVertical === 'Uniforme o Traje') {
+      setScheme('Traje Ejecutivo');
     }
   }, [initialVertical]);
 
@@ -57,6 +84,7 @@ export function ContactDrawer({
       companyOrName,
       phone,
       city,
+      notes: scheme,
     });
     setSubmitting(false);
     if (result.ok) {
@@ -124,7 +152,7 @@ export function ContactDrawer({
                     Protocolo en revisión inmediata.
                   </h4>
                   <p className="font-sans-editorial mt-3 text-sm leading-relaxed text-[#BFB8AC]">
-                    Nuestro Jefe de Operaciones se pondrá en contacto contigo para coordinar el análisis de sitio en {city} ({vertical}).
+                    Nuestro Jefe de Operaciones se pondrá en contacto contigo para coordinar el esquema {scheme} en {city} ({vertical}).
                   </p>
                   <div className="mt-7 flex flex-wrap gap-3">
                     <a
@@ -173,10 +201,36 @@ export function ContactDrawer({
                     </div>
                   </div>
 
+                  {/* Scheme Selector */}
+                  <div>
+                    <label className="font-hud block text-[10px] tracking-[0.24em] text-[#BFB8AC] uppercase">
+                      02 · ESQUEMA Y PORTE
+                    </label>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {SCHEME_OPTIONS.map((opt) => {
+                        const active = scheme === opt;
+                        return (
+                          <button
+                            key={opt}
+                            type="button"
+                            onClick={() => setScheme(opt)}
+                            className={`rounded-full border px-3.5 py-2 font-hud text-[10px] tracking-[0.18em] uppercase transition-colors ${
+                              active
+                                ? 'border-[#C22F29] bg-[#C22F29] text-[#F7F5E4]'
+                                : 'border-[#4F3F3C]/70 text-[#BFB8AC] hover:border-[#F7F5E4]'
+                            }`}
+                          >
+                            {opt}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
                   {/* City Selector */}
                   <div>
                     <label className="font-hud block text-[10px] tracking-[0.24em] text-[#BFB8AC] uppercase">
-                      02 · MUNICIPIO / ZONA
+                      03 · MUNICIPIO / ZONA
                     </label>
                     <div className="mt-3 flex flex-wrap gap-2">
                       {CITY_OPTIONS.map((c) => {

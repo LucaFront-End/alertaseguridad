@@ -181,11 +181,19 @@ export function StickyVerticalsReel({
               </button>
 
               <Link
-                to="/servicios/seguridad-privada"
-                data-cursor="SERVICIO"
+                to={
+                  active.id === 'industrial'
+                    ? '/industrias/fabricas'
+                    : active.id === 'empresarial'
+                      ? '/industrias/empresas'
+                      : active.id === 'eventos'
+                        ? '/industrias/eventos'
+                        : '/industrias'
+                }
+                data-cursor="INDUSTRIA"
                 className="font-hud border-b border-[#F7F5E4]/40 pb-1 text-[11px] tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:border-[#DF3733] hover:text-[#DF3733]"
               >
-                EXPLORAR SERVICIO →
+                EXPLORAR INDUSTRIA →
               </Link>
             </div>
           </div>

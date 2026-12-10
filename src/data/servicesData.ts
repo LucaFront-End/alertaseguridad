@@ -45,7 +45,7 @@ export const SERVICES_CATALOG: ServicesCatalogData = {
     eyebrow: 'ECOSISTEMA DE SERVICIOS · +25 AÑOS',
     title: 'Cuatro disciplinas de protección integral.',
     subtitle:
-      'Presencia táctica en sitio, análisis preventivo, validación humana y supervisión continua.',
+      'Presencia con uniforme táctico o traje ejecutivo, proyectos temporales o con urgencia y seguridad continua 24/7.',
     satellites: [
       {
         id: 'sat-seguridad',
@@ -87,8 +87,8 @@ export const SERVICES_CATALOG: ServicesCatalogData = {
       shortTitle: 'Seguridad Privada',
       hook: 'Protección profesional que se adapta a tus necesidades.',
       summary:
-        'Guardias certificados bajo supervisión constante para comercios, bodegas, industrias, residencias y eventos.',
-      pillars: ['Rondines 24/7', 'Control de Accesos', 'Vigilancia Híbrida'],
+        'Guardias certificados con uniforme o traje ejecutivo, disponibles para cobertura 24/7, proyectos temporales o despliegues de urgencia.',
+      pillars: ['Uniforme o Traje', 'Temporales y Urgencias', 'Cobertura 24/7'],
       theme: 'obsidian',
       heroImage: SERVICES_MEDIA.genGuardiaIntramuros,
       secondaryImage: SERVICES_MEDIA.cctvCommand,
