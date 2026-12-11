@@ -9,7 +9,7 @@ import {
   useTransform,
 } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
-import { INDUSTRIES_CATALOG } from '../data/industriesData';
+import { INDUSTRIES_CATALOG, INDUSTRIES_MEDIA } from '../data/industriesData';
 import { InfiniteReviewsMarquee } from '../components/services/InfiniteReviewsMarquee';
 
 interface IndustriesOverviewPageProps {
@@ -24,11 +24,63 @@ const PROMENADE_LAYOUTS = [
   'md:col-span-12 aspect-[21/9] rounded-full',
 ];
 
+const SECTOR_MATRIX_SPECS: Record<
+  string,
+  { porte: string; modalidad: string; metrics: { val: string; lbl: string }[] }
+> = {
+  fabricas: {
+    porte: 'Uniforme Táctico Operativo',
+    modalidad: '24/7 Permanente · Ampliaciones Temporales · Urgencias',
+    metrics: [
+      { val: '< 6 MIN', lbl: 'Reacción en Campo' },
+      { val: '24/7', lbl: 'Turnos en Caseta' },
+      { val: '100%', lbl: 'Sellos y Báscula' },
+    ],
+  },
+  escuelas: {
+    porte: 'Uniforme Escolar Certificado',
+    modalidad: 'Ciclo Escolar 24/7 · Graduaciones y Festivales',
+    metrics: [
+      { val: '< 6 MIN', lbl: 'Enlace Central' },
+      { val: '24/7', lbl: 'Custodia Campus' },
+      { val: '100%', lbl: 'Filtro Validado' },
+    ],
+  },
+  bancos: {
+    porte: 'Traje Ejecutivo o Uniforme Institucional',
+    modalidad: 'Sucursales 24/7 · Remodelaciones · Relevos Express',
+    metrics: [
+      { val: '< 6 MIN', lbl: 'Apoyo Táctico' },
+      { val: '24/7', lbl: 'Exclusas y Bóveda' },
+      { val: '100%', lbl: 'Supervisión Aleatoria' },
+    ],
+  },
+  empresas: {
+    porte: 'Traje Ejecutivo en Lobby + Uniforme en Accesos',
+    modalidad: 'Corporativo 24/7 · Juntas y Visitas · Urgencias',
+    metrics: [
+      { val: '< 6 MIN', lbl: 'Respuesta Central' },
+      { val: '24/7', lbl: 'Recepción y Torres' },
+      { val: '100%', lbl: 'Bitácora Digital' },
+    ],
+  },
+  eventos: {
+    porte: 'Traje Ejecutivo VIP o Uniforme de Montaje',
+    modalidad: 'Proyectos Temporales · Activación con Urgencia',
+    metrics: [
+      { val: '< 6 MIN', lbl: 'Despliegue Express' },
+      { val: '24/7', lbl: 'Montaje a Desmontaje' },
+      { val: '100%', lbl: 'Control de Aforo' },
+    ],
+  },
+};
+
 export function IndustriesOverviewPage({
   onOpenContact,
 }: IndustriesOverviewPageProps) {
   const dialRef = useRef<HTMLDivElement>(null);
   const [activeIdx, setActiveIdx] = useState(0);
+  const [matrixIdx, setMatrixIdx] = useState(0);
 
   const { overview, industries } = INDUSTRIES_CATALOG;
 
@@ -303,6 +355,172 @@ export function IndustriesOverviewPage({
           </div>
         </div>
       </section>
+
+      {/* ACT 3: Interactive Cross-Sector Protocol Matrix (Obsidian #170204) */}
+      {(() => {
+        const selectedSector = industries[matrixIdx] ?? industries[0];
+        const specs =
+          SECTOR_MATRIX_SPECS[selectedSector.id] ??
+          SECTOR_MATRIX_SPECS.fabricas;
+        const leafImage =
+          matrixIdx === 0
+            ? INDUSTRIES_MEDIA.hubCommand
+            : selectedSector.heroImage;
+
+        return (
+          <section className="relative bg-[#170204] py-24 text-[#F7F5E4] md:py-32">
+            <div className="mx-auto max-w-[1440px] px-6 md:px-14">
+              <div className="mb-12 flex flex-col justify-between gap-4 border-b border-[#F7F5E4]/15 pb-6 md:flex-row md:items-end">
+                <div>
+                  <span className="font-hud text-[10px] font-medium tracking-[0.26em] text-[#DF3733] uppercase">
+                    MATRIZ OPERATIVA POR SECTOR
+                  </span>
+                  <h2 className="font-display mt-2 text-3xl font-extrabold tracking-tight text-[#F7F5E4] md:text-5xl">
+                    Compara porte, despliegue y cobertura
+                    <span className="text-[#C22F29]">.</span>
+                  </h2>
+                </div>
+                <span className="font-hud text-[10px] tracking-[0.22em] text-[#BFB8AC] uppercase">
+                  SELECCIONA UNA INDUSTRIA
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+                {/* Left Interactive Typographic Selector */}
+                <div className="lg:col-span-6">
+                  <div className="flex flex-col divide-y divide-[#F7F5E4]/12 border-y border-[#F7F5E4]/12">
+                    {industries.map((ind, idx) => {
+                      const isSel = matrixIdx === idx;
+                      return (
+                        <button
+                          key={ind.id}
+                          type="button"
+                          onMouseEnter={() => setMatrixIdx(idx)}
+                          onClick={() => setMatrixIdx(idx)}
+                          className="group relative flex items-center justify-between py-4 text-left transition-colors cursor-pointer"
+                        >
+                          {isSel && (
+                            <motion.span
+                              layoutId="industry-matrix-beam"
+                              transition={{
+                                type: 'spring',
+                                stiffness: 380,
+                                damping: 32,
+                              }}
+                              className="absolute inset-y-0 left-0 w-1 rounded-full bg-[#DF3733]"
+                            />
+                          )}
+                          <div className="flex items-baseline gap-4 pl-5">
+                            <span
+                              className={`font-hud text-xs tracking-[0.22em] ${
+                                isSel ? 'text-[#DF3733]' : 'text-[#877C74]'
+                              }`}
+                            >
+                              {ind.index}
+                            </span>
+                            <span
+                              className={`font-display text-2xl font-bold transition-colors md:text-3xl ${
+                                isSel
+                                  ? 'text-[#F7F5E4]'
+                                  : 'text-[#BFB8AC]/60 group-hover:text-[#F7F5E4]'
+                              }`}
+                            >
+                              {ind.shortTitle}
+                            </span>
+                          </div>
+                          <ArrowUpRight
+                            className={`h-4 w-4 transition-all ${
+                              isSel
+                                ? 'text-[#DF3733] opacity-100'
+                                : 'text-[#877C74] opacity-40'
+                            }`}
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Dynamic Porte, Modalidad & Metrics */}
+                  <div className="mt-8 space-y-5">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <div className="rounded-2xl border border-[#F7F5E4]/12 bg-[#220609] p-4">
+                        <span className="font-hud text-[9.5px] tracking-[0.22em] text-[#DF3733] uppercase">
+                          PORTE RECOMENDADO
+                        </span>
+                        <p className="font-sans-editorial mt-1.5 text-sm font-medium text-[#F7F5E4]">
+                          {specs.porte}
+                        </p>
+                      </div>
+                      <div className="rounded-2xl border border-[#F7F5E4]/12 bg-[#220609] p-4">
+                        <span className="font-hud text-[9.5px] tracking-[0.22em] text-[#DF3733] uppercase">
+                          MODALIDAD
+                        </span>
+                        <p className="font-sans-editorial mt-1.5 text-sm font-medium text-[#F7F5E4]">
+                          {specs.modalidad}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-4 border-t border-[#F7F5E4]/14 pt-5">
+                      {specs.metrics.map((m) => (
+                        <div key={m.lbl}>
+                          <p className="font-display text-2xl font-extrabold text-[#F7F5E4] md:text-3xl">
+                            {m.val}
+                          </p>
+                          <p className="font-hud mt-1 text-[9.5px] tracking-[0.18em] text-[#BFB8AC] uppercase">
+                            {m.lbl}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right Diagonal Leaf-Sculpted Architectural Portal */}
+                <div className="lg:col-span-6">
+                  <div className="relative aspect-[16/11] w-full overflow-hidden rounded-tl-[100px] rounded-tr-[24px] rounded-br-[100px] rounded-bl-[24px] border border-[#F7F5E4]/14 shadow-[0_32px_80px_rgba(0,0,0,0.55)]">
+                    <AnimatePresence mode="wait">
+                      <motion.img
+                        key={selectedSector.id}
+                        src={leafImage}
+                        alt={selectedSector.title}
+                        initial={{ opacity: 0, scale: 1.05 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.4 }}
+                        className="h-full w-full object-cover"
+                      />
+                    </AnimatePresence>
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#170204]/80 via-transparent to-transparent" />
+                    <span className="absolute bottom-6 left-7 rounded-full bg-[#170204]/85 border border-[#F7F5E4]/20 px-4 py-1.5 font-hud text-[10px] tracking-[0.22em] text-[#F7F5E4] uppercase backdrop-blur-md">
+                      {selectedSector.index} · {selectedSector.shortTitle}
+                    </span>
+                  </div>
+
+                  <div className="mt-8 flex flex-wrap items-center gap-4">
+                    <button
+                      type="button"
+                      onClick={() => onOpenContact(selectedSector.contactTopic)}
+                      data-cursor="COTIZAR"
+                      className="inline-flex items-center gap-2.5 rounded-full bg-[#C22F29] px-7 py-4 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733] cursor-pointer"
+                    >
+                      <span>DISEÑAR ESQUEMA PARA MI SECTOR</span>
+                      <ArrowUpRight className="h-4 w-4" />
+                    </button>
+
+                    <Link
+                      to={selectedSector.route}
+                      className="inline-flex items-center gap-2 rounded-full border border-[#F7F5E4]/25 px-6 py-4 font-hud text-[11px] tracking-[0.2em] text-[#F7F5E4] uppercase transition-colors hover:border-[#DF3733] hover:text-[#DF3733]"
+                    >
+                      <span>VER PÁGINA DE {selectedSector.shortTitle} →</span>
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+      })()}
 
       <InfiniteReviewsMarquee focus="all" />
     </div>

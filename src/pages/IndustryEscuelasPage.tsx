@@ -46,12 +46,34 @@ const CAMPUS_CYCLE = [
   },
 ];
 
+const SAFE_CAMPUS_PILLARS = [
+  {
+    code: '01',
+    title: 'Entrega Verificada de Alumnos',
+    thesis:
+      'Identificación ordenada de tutores y transporte autorizado en zona escolar, eliminando congestión y accesos sin registro.',
+  },
+  {
+    code: '02',
+    title: 'Perfil Humano Certificado',
+    thesis:
+      'Personal previamente evaluado con trato respetuoso para comunidad estudiantil, padres y docentes en uniforme impecable.',
+  },
+  {
+    code: '03',
+    title: 'Simulacros y Eventos Escolares',
+    thesis:
+      'Cobertura continua 24/7 más refuerzos temporales con uniforme o traje para graduaciones, torneos y juntas escolares.',
+  },
+];
+
 export function IndustryEscuelasPage({
   onOpenContact,
 }: IndustryEscuelasPageProps) {
   const pillRef = useRef<HTMLDivElement>(null);
   const sundialRef = useRef<HTMLDivElement>(null);
   const [cycleIdx, setCycleIdx] = useState(0);
+  const [pactIdx, setPactIdx] = useState(0);
 
   // Act 1: Serene Sanctuary Pill Expansion (Ivory dominant)
   const { scrollYProgress: pillProgress } = useScroll({
@@ -252,9 +274,9 @@ export function IndustryEscuelasPage({
           </div>
         </div>
 
-        {/* Mobile Timeline + Shared Bottom CTA */}
-        <div className="px-6 py-16 md:py-24">
-          <div className="mx-auto max-w-[1440px] space-y-8 md:hidden">
+        {/* Mobile Timeline */}
+        <div className="px-6 py-16 md:hidden">
+          <div className="mx-auto max-w-[1440px] space-y-8">
             {CAMPUS_CYCLE.map((c) => (
               <div
                 key={c.hour}
@@ -277,25 +299,95 @@ export function IndustryEscuelasPage({
               </div>
             ))}
           </div>
+        </div>
+      </section>
 
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 border-t border-[#F7F5E4]/14 pt-10 md:px-4">
-            <button
-              type="button"
-              onClick={() => onOpenContact('Escuelas')}
-              data-cursor="COTIZAR"
-              className="inline-flex items-center gap-2.5 rounded-full bg-[#C22F29] px-7 py-4 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733] cursor-pointer"
-            >
-              <span>COTIZAR SEGURIDAD ESCOLAR</span>
-              <ArrowUpRight className="h-4 w-4" />
-            </button>
+      {/* ACT 3: Sculpted Safe-Campus Pact Island */}
+      <section className="relative bg-[#EFECE0] px-4 py-20 md:px-10 md:py-28">
+        <div className="mx-auto max-w-[1400px] overflow-hidden rounded-[44px] bg-[#170204] p-8 text-[#F7F5E4] shadow-[0_32px_90px_rgba(23,2,4,0.28)] md:p-16">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+            {/* Left Double-Halo Rounded Frame */}
+            <div className="lg:col-span-6">
+              <div className="relative overflow-hidden rounded-[36px] ring-1 ring-[#F7F5E4]/20 ring-offset-8 ring-offset-[#170204]">
+                <img
+                  src={INDUSTRIES_MEDIA.escuelasShield}
+                  alt="Resguardo escolar en horario de salida"
+                  className="aspect-[16/10] w-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#170204]/75 via-transparent to-transparent" />
+                <span className="absolute bottom-5 left-5 rounded-full bg-[#170204]/88 border border-[#F7F5E4]/20 px-4 py-1.5 font-hud text-[9.5px] tracking-[0.22em] text-[#F7F5E4] uppercase backdrop-blur-md">
+                  COMUNIDAD PROTEGIDA · TRATO HUMANO
+                </span>
+              </div>
+            </div>
 
-            <Link
-              to="/industrias/bancos"
-              data-cursor="SIGUIENTE"
-              className="inline-flex items-center gap-2 rounded-full border border-[#F7F5E4]/25 px-6 py-4 font-hud text-[11px] tracking-[0.2em] text-[#F7F5E4] uppercase transition-colors hover:border-[#DF3733] hover:text-[#DF3733]"
-            >
-              <span>03 · BANCOS →</span>
-            </Link>
+            {/* Right Interactive 3-Pillar Selector */}
+            <div className="lg:col-span-6">
+              <span className="font-hud text-[10px] font-medium tracking-[0.26em] text-[#DF3733] uppercase">
+                PACTO DE CAMPUS SEGURO
+              </span>
+              <h2 className="font-display mt-3 text-3xl leading-[1.04] font-extrabold md:text-5xl">
+                Cuidado firme que transmite calma
+                <span className="text-[#C22F29]">.</span>
+              </h2>
+
+              <div className="mt-8 divide-y divide-[#F7F5E4]/14 border-y border-[#F7F5E4]/14">
+                {SAFE_CAMPUS_PILLARS.map((item, idx) => {
+                  const active = pactIdx === idx;
+                  return (
+                    <button
+                      key={item.code}
+                      type="button"
+                      onClick={() => setPactIdx(idx)}
+                      className="w-full py-5 text-left transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-center justify-between gap-4">
+                        <div className="flex items-baseline gap-4">
+                          <span className="font-hud text-xs tracking-[0.22em] text-[#DF3733]">
+                            {item.code}
+                          </span>
+                          <span
+                            className={`font-display text-lg font-bold md:text-2xl ${
+                              active ? 'text-[#F7F5E4]' : 'text-[#BFB8AC]/70'
+                            }`}
+                          >
+                            {item.title}
+                          </span>
+                        </div>
+                        <span className="font-hud text-xs text-[#DF3733]">
+                          {active ? '—' : '+'}
+                        </span>
+                      </div>
+                      {active && (
+                        <p className="font-sans-editorial mt-3 pl-9 text-sm leading-relaxed text-[#BFB8AC]">
+                          {item.thesis}
+                        </p>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
+                <button
+                  type="button"
+                  onClick={() => onOpenContact('Escuelas')}
+                  data-cursor="COTIZAR"
+                  className="inline-flex items-center gap-2.5 rounded-full bg-[#C22F29] px-7 py-4 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733] cursor-pointer"
+                >
+                  <span>COTIZAR SEGURIDAD ESCOLAR</span>
+                  <ArrowUpRight className="h-4 w-4" />
+                </button>
+
+                <Link
+                  to="/industrias/bancos"
+                  data-cursor="SIGUIENTE"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#F7F5E4]/25 px-6 py-4 font-hud text-[11px] tracking-[0.2em] text-[#F7F5E4] uppercase transition-colors hover:border-[#DF3733] hover:text-[#DF3733]"
+                >
+                  <span>03 · BANCOS →</span>
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       </section>

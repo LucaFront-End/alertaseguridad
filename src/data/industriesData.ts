@@ -9,6 +9,12 @@ export const INDUSTRIES_MEDIA = {
   empresasTower: '/images/industries/industry-empresas-tower.jpg',
   eventosGala: '/images/industries/industry-eventos-gala.jpg',
   eventosArena: '/images/industries/industry-eventos-arena.jpg',
+  hubCommand: '/images/industries/industry-hub-command.jpg',
+  fabricasDock: '/images/industries/industry-fabricas-dock.jpg',
+  escuelasShield: '/images/industries/industry-escuelas-shield.jpg',
+  bancosExecutive: '/images/industries/industry-bancos-executive.jpg',
+  empresasBoardroom: '/images/industries/industry-empresas-boardroom.jpg',
+  eventosBackstage: '/images/industries/industry-eventos-backstage.jpg',
 };
 
 export interface IndustryCatalogEntry {

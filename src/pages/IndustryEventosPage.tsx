@@ -46,12 +46,43 @@ const PRODUCTION_CUES = [
   },
 ];
 
+const EVENT_SCALES = [
+  {
+    code: '01 · GALAS Y BODAS VIP',
+    title: 'Anfitrionía discreta de etiqueta.',
+    thesis:
+      'Personal en traje ejecutivo para recepción de invitados, validación de listas y resguardo elegante sin estridencias.',
+    imageUrl: INDUSTRIES_MEDIA.eventosGala,
+    portalShape: 'rounded-t-full rounded-b-[36px]',
+    tags: ['Traje Ejecutivo', 'Proyecto Temporal', 'Acceso por Lista'],
+  },
+  {
+    code: '02 · CUMBRES Y BACKSTAGE',
+    title: 'Blindaje silencioso de ponentes y VIP.',
+    thesis:
+      'Control estricto de camerinos, pasillos internos y zonas restringidas durante congresos empresariales y lanzamientos.',
+    imageUrl: INDUSTRIES_MEDIA.eventosBackstage,
+    portalShape: 'rounded-full',
+    tags: ['Backstage y VIP', 'Intercomunicación', 'Urgencias'],
+  },
+  {
+    code: '03 · EXPOS Y FOROS MASIVOS',
+    title: 'Despliegue escalable por aforo.',
+    thesis:
+      'Cobertura combinada de uniforme operativo en perímetros y traje en zonas VIP, adaptable por horas o días.',
+    imageUrl: INDUSTRIES_MEDIA.eventosArena,
+    portalShape: 'rounded-[40px]',
+    tags: ['Traje o Uniforme', 'Por Horas o Días', 'Control de Aforos'],
+  },
+];
+
 export function IndustryEventosPage({
   onOpenContact,
 }: IndustryEventosPageProps) {
   const cinemaRef = useRef<HTMLDivElement>(null);
   const cueRef = useRef<HTMLDivElement>(null);
   const [cueIdx, setCueIdx] = useState(0);
+  const [scaleIdx, setScaleIdx] = useState(0);
 
   // Act 1: Cinema Letterbox & Ambient Spotlight Opening
   const { scrollYProgress: cinemaProgress } = useScroll({
@@ -238,9 +269,9 @@ export function IndustryEventosPage({
           </div>
         </div>
 
-        {/* Mobile Cues + Bottom CTA */}
-        <div className="px-6 py-16 md:py-24">
-          <div className="mx-auto max-w-[1440px] space-y-8 md:hidden">
+        {/* Mobile Cues */}
+        <div className="px-6 py-16 md:hidden">
+          <div className="mx-auto max-w-[1440px] space-y-8">
             {PRODUCTION_CUES.map((c) => (
               <div
                 key={c.cue}
@@ -263,28 +294,124 @@ export function IndustryEventosPage({
               </div>
             ))}
           </div>
-
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 border-t border-[#170204]/15 pt-10 md:px-4">
-            <button
-              type="button"
-              onClick={() => onOpenContact('Eventos VIP')}
-              data-cursor="COTIZAR"
-              className="inline-flex items-center gap-2.5 rounded-full bg-[#C22F29] px-7 py-4 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733] cursor-pointer"
-            >
-              <span>COTIZAR SEGURIDAD PARA EVENTO</span>
-              <ArrowUpRight className="h-4 w-4" />
-            </button>
-
-            <Link
-              to="/industrias"
-              data-cursor="INDUSTRIAS"
-              className="inline-flex items-center gap-2 rounded-full border border-[#170204]/25 px-6 py-4 font-hud text-[11px] tracking-[0.2em] text-[#170204] uppercase transition-colors hover:border-[#C22F29] hover:text-[#C22F29]"
-            >
-              <span>← VER TODAS LAS INDUSTRIAS</span>
-            </Link>
-          </div>
         </div>
       </section>
+
+      {/* ACT 3: Interactive Event Format & Sculptural Frame Morph (Obsidian #170204) */}
+      {(() => {
+        const activeScale = EVENT_SCALES[scaleIdx] ?? EVENT_SCALES[0];
+        return (
+          <section className="relative bg-[#170204] py-24 text-[#F7F5E4] md:py-32">
+            <div className="mx-auto max-w-[1440px] px-6 md:px-14">
+              <div className="mb-12 flex flex-col justify-between gap-6 border-b border-[#F7F5E4]/15 pb-8 lg:flex-row lg:items-end">
+                <div>
+                  <span className="font-hud text-[10px] font-medium tracking-[0.26em] text-[#DF3733] uppercase">
+                    FORMATOS Y ESCALA DE EVENTO
+                  </span>
+                  <h2 className="font-display mt-2 text-3xl font-extrabold tracking-tight md:text-5xl">
+                    Desde cumbres privadas hasta foros masivos
+                    <span className="text-[#C22F29]">.</span>
+                  </h2>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {EVENT_SCALES.map((sc, idx) => {
+                    const selected = scaleIdx === idx;
+                    return (
+                      <button
+                        key={sc.code}
+                        type="button"
+                        onClick={() => setScaleIdx(idx)}
+                        className={`rounded-full border px-4 py-2 font-hud text-[10px] tracking-[0.2em] uppercase transition-colors cursor-pointer ${
+                          selected
+                            ? 'border-[#C22F29] bg-[#C22F29] text-[#F7F5E4]'
+                            : 'border-[#F7F5E4]/20 text-[#BFB8AC] hover:border-[#F7F5E4]'
+                        }`}
+                      >
+                        {sc.code}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+                <div className="lg:col-span-6">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={activeScale.code}
+                      initial={{ opacity: 0, y: 14 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.38 }}
+                    >
+                      <span className="font-hud text-xs tracking-[0.24em] text-[#DF3733] uppercase">
+                        {activeScale.code}
+                      </span>
+                      <h3 className="font-display mt-3 text-3xl leading-[1.06] font-extrabold text-[#F7F5E4] md:text-4xl">
+                        {activeScale.title}
+                      </h3>
+                      <p className="font-sans-editorial mt-4 max-w-lg text-base leading-relaxed font-light text-[#BFB8AC]">
+                        {activeScale.thesis}
+                      </p>
+                      <div className="mt-6 flex flex-wrap gap-2">
+                        {activeScale.tags.map((tag) => (
+                          <span
+                            key={tag}
+                            className="rounded-full border border-[#F7F5E4]/20 px-4 py-1.5 font-hud text-[10px] tracking-[0.2em] text-[#F7F5E4] uppercase"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    </motion.div>
+                  </AnimatePresence>
+
+                  <div className="mt-10 flex flex-wrap items-center gap-4">
+                    <button
+                      type="button"
+                      onClick={() => onOpenContact('Eventos VIP')}
+                      data-cursor="COTIZAR"
+                      className="inline-flex items-center gap-2.5 rounded-full bg-[#C22F29] px-7 py-4 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733] cursor-pointer"
+                    >
+                      <span>COTIZAR SEGURIDAD PARA EVENTO</span>
+                      <ArrowUpRight className="h-4 w-4" />
+                    </button>
+
+                    <Link
+                      to="/industrias"
+                      data-cursor="INDUSTRIAS"
+                      className="inline-flex items-center gap-2 rounded-full border border-[#F7F5E4]/25 px-6 py-4 font-hud text-[11px] tracking-[0.2em] text-[#F7F5E4] uppercase transition-colors hover:border-[#DF3733] hover:text-[#DF3733]"
+                    >
+                      <span>← VER TODAS LAS INDUSTRIAS</span>
+                    </Link>
+                  </div>
+                </div>
+
+                {/* Right Morphing Sculptural Portal */}
+                <div className="lg:col-span-6">
+                  <div
+                    className={`relative aspect-[16/10] w-full overflow-hidden border border-[#F7F5E4]/16 shadow-[0_30px_90px_rgba(0,0,0,0.55)] transition-all duration-700 ${activeScale.portalShape}`}
+                  >
+                    <AnimatePresence mode="wait">
+                      <motion.img
+                        key={activeScale.code}
+                        src={activeScale.imageUrl}
+                        alt={activeScale.title}
+                        initial={{ opacity: 0, scale: 1.06 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.42 }}
+                        className="h-full w-full object-cover"
+                      />
+                    </AnimatePresence>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+      })()}
 
       <InfiniteReviewsMarquee focus="all" />
     </div>

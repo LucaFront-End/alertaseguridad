@@ -46,12 +46,38 @@ const PLANT_ZONES = [
   },
 ];
 
+const LOCK_SEALS = [
+  {
+    code: 'SELLO 01',
+    title: 'Auditoría de Andén y Carga',
+    thesis:
+      'Inspección visual de sellos fiscales, revisión de cajas y bitácora fotográfica de entrada y salida en tiempo real.',
+    badge: 'ANDENES Y TRANSPORTE',
+  },
+  {
+    code: 'SELLO 02',
+    title: 'Cambio de Turno Cero Mermas',
+    thesis:
+      'Filtros aleatorios en vestidores y accesos peatonales con trato firme y respetuoso para erradicar merma hormiga.',
+    badge: 'CONTROL INTERNO',
+  },
+  {
+    code: 'SELLO 03',
+    title: 'Ampliaciones Temporales y Urgencias',
+    thesis:
+      'Capacidad de reforzar plantilla por inventarios anuales, expansiones de nave o contingencias urgentes el mismo día.',
+    badge: 'DESPLIEGUE INMEDIATO',
+  },
+];
+
 export function IndustryFabricasPage({
   onOpenContact,
 }: IndustryFabricasPageProps) {
   const shutterRef = useRef<HTMLDivElement>(null);
   const rulerRef = useRef<HTMLDivElement>(null);
+  const boltRef = useRef<HTMLDivElement>(null);
   const [zoneIdx, setZoneIdx] = useState(0);
+  const [sealIdx, setSealIdx] = useState(0);
 
   // Act 1: 3-Louver Industrial Shutter Lock
   const { scrollYProgress: shutterProgress } = useScroll({
@@ -82,7 +108,22 @@ export function IndustryFabricasPage({
     if (idx !== zoneIdx) setZoneIdx(idx);
   });
 
+  // Act 3: 3-Bolt Cargo & Anti-Shrinkage Lock Protocol
+  const { scrollYProgress: boltProgress } = useScroll({
+    target: boltRef,
+    offset: ['start start', 'end end'],
+  });
+  const boltSmooth = useSpring(boltProgress, { stiffness: 110, damping: 26 });
+  const dockScale = useTransform(boltSmooth, [0, 1], [1.08, 1]);
+  const dockX = useTransform(boltSmooth, [0, 1], ['2%', '-2%']);
+
+  useMotionValueEvent(boltProgress, 'change', (latest) => {
+    const idx = Math.min(2, Math.max(0, Math.floor(latest * 3 * 0.999)));
+    if (idx !== sealIdx) setSealIdx(idx);
+  });
+
   const activeZone = PLANT_ZONES[zoneIdx] ?? PLANT_ZONES[0];
+  const activeSeal = LOCK_SEALS[sealIdx] ?? LOCK_SEALS[0];
 
   return (
     <div className="w-full">
@@ -269,9 +310,9 @@ export function IndustryFabricasPage({
           </div>
         </div>
 
-        {/* Mobile / Compact Action Section */}
-        <div className="px-6 py-16 md:py-24">
-          <div className="mx-auto max-w-[1440px] space-y-8 md:hidden">
+        {/* Mobile Zones */}
+        <div className="px-6 py-16 md:hidden">
+          <div className="mx-auto max-w-[1440px] space-y-8">
             {PLANT_ZONES.map((zone) => (
               <div
                 key={zone.code}
@@ -296,22 +337,153 @@ export function IndustryFabricasPage({
               </div>
             ))}
           </div>
+        </div>
+      </section>
 
-          <div className="mx-auto mt-10 flex max-w-[1440px] flex-wrap items-center justify-between gap-4 border-t border-[#170204]/15 pt-10 md:px-4">
+      {/* ACT 3: Sticky 3-Bolt Cargo & Anti-Shrinkage Lock Protocol (Obsidian #170204) */}
+      <section className="relative bg-[#170204] text-[#F7F5E4]">
+        <div
+          ref={boltRef}
+          className="relative hidden h-[250vh] w-full md:block"
+        >
+          <div className="sticky top-0 flex h-dvh w-full flex-col justify-between overflow-hidden px-10 pt-24 pb-10 lg:px-14">
+            {/* Progressive 3-Bolt Lock Header */}
+            <div className="mx-auto grid w-full max-w-[1440px] grid-cols-3 gap-6 border-b border-[#F7F5E4]/14 pb-5">
+              {LOCK_SEALS.map((seal, idx) => {
+                const locked = idx <= sealIdx;
+                const current = idx === sealIdx;
+                return (
+                  <div key={seal.code} className="flex items-center gap-3.5">
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border font-hud text-[11px] font-semibold transition-all duration-300 ${
+                        current
+                          ? 'border-[#DF3733] bg-[#C22F29] text-[#F7F5E4] scale-105'
+                          : locked
+                            ? 'border-[#DF3733] text-[#DF3733]'
+                            : 'border-[#4F3F3C] text-[#877C74]'
+                      }`}
+                    >
+                      0{idx + 1}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-hud text-[9.5px] tracking-[0.22em] text-[#DF3733] uppercase">
+                        {seal.code}
+                      </p>
+                      <p
+                        className={`font-display truncate text-sm font-bold ${
+                          current ? 'text-[#F7F5E4]' : 'text-[#BFB8AC]/65'
+                        }`}
+                      >
+                        {seal.title}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Wide Panoramic Dock Stage with Dynamic Overlay */}
+            <div className="relative mx-auto my-6 flex-1 w-full max-w-[1440px] overflow-hidden rounded-[40px] border border-[#F7F5E4]/14 shadow-[0_30px_90px_rgba(0,0,0,0.6)]">
+              <motion.img
+                src={INDUSTRIES_MEDIA.fabricasDock}
+                alt="Protocolo de seguridad en andén de carga nocturno"
+                style={{ scale: dockScale, x: dockX }}
+                className="h-full w-full object-cover will-change-transform"
+              />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    'linear-gradient(90deg, rgba(23,2,4,0.92) 0%, rgba(23,2,4,0.45) 55%, rgba(23,2,4,0.2) 100%)',
+                }}
+              />
+
+              <div className="absolute inset-0 flex items-end p-10 lg:p-12">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeSeal.code}
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.38 }}
+                    className="max-w-xl"
+                  >
+                    <span className="inline-block rounded-full bg-[#C22F29] px-3.5 py-1 font-hud text-[10px] tracking-[0.22em] text-[#F7F5E4] uppercase">
+                      {activeSeal.badge}
+                    </span>
+                    <h3 className="font-display mt-3 text-3xl leading-[1.06] font-extrabold text-[#F7F5E4] lg:text-4xl">
+                      {activeSeal.title}
+                      <span className="text-[#C22F29]">.</span>
+                    </h3>
+                    <p className="font-sans-editorial mt-3 text-base leading-relaxed font-light text-[#F7F5E4]/88">
+                      {activeSeal.thesis}
+                    </p>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            </div>
+
+            <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-4 border-t border-[#F7F5E4]/14 pt-4">
+              <button
+                type="button"
+                onClick={() => onOpenContact('Fábricas')}
+                data-cursor="COTIZAR"
+                className="inline-flex items-center gap-2.5 rounded-full bg-[#C22F29] px-7 py-3.5 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733] cursor-pointer"
+              >
+                <span>COTIZAR SEGURIDAD PARA FÁBRICA</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </button>
+
+              <Link
+                to="/industrias/escuelas"
+                data-cursor="SIGUIENTE"
+                className="inline-flex items-center gap-2 rounded-full border border-[#F7F5E4]/25 px-6 py-3.5 font-hud text-[11px] tracking-[0.2em] text-[#F7F5E4] uppercase transition-colors hover:border-[#DF3733] hover:text-[#DF3733]"
+              >
+                <span>02 · ESCUELAS →</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile Act 3 Lock Cards & CTA */}
+        <div className="px-6 py-16 md:hidden">
+          <div className="overflow-hidden rounded-[28px] mb-8 aspect-[16/10]">
+            <img
+              src={INDUSTRIES_MEDIA.fabricasDock}
+              alt="Andén de carga protegido"
+              className="h-full w-full object-cover"
+            />
+          </div>
+          <div className="space-y-4">
+            {LOCK_SEALS.map((seal) => (
+              <div
+                key={seal.code}
+                className="rounded-2xl border border-[#F7F5E4]/14 bg-[#220609] p-5"
+              >
+                <span className="font-hud text-[10px] tracking-[0.22em] text-[#DF3733] uppercase">
+                  {seal.code} · {seal.badge}
+                </span>
+                <h3 className="font-display mt-1 text-xl font-bold">
+                  {seal.title}
+                </h3>
+                <p className="font-sans-editorial mt-2 text-sm text-[#BFB8AC]">
+                  {seal.thesis}
+                </p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-8 flex flex-wrap items-center gap-4">
             <button
               type="button"
               onClick={() => onOpenContact('Fábricas')}
-              data-cursor="COTIZAR"
-              className="inline-flex items-center gap-2.5 rounded-full bg-[#C22F29] px-7 py-4 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733] cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-full bg-[#C22F29] px-6 py-3.5 font-hud text-[11px] tracking-[0.2em] text-[#F7F5E4] uppercase"
             >
               <span>COTIZAR SEGURIDAD PARA FÁBRICA</span>
               <ArrowUpRight className="h-4 w-4" />
             </button>
-
             <Link
               to="/industrias/escuelas"
-              data-cursor="SIGUIENTE"
-              className="inline-flex items-center gap-2 rounded-full border border-[#170204]/25 px-6 py-4 font-hud text-[11px] tracking-[0.2em] text-[#170204] uppercase transition-colors hover:border-[#C22F29] hover:text-[#C22F29]"
+              className="inline-flex items-center gap-2 rounded-full border border-[#F7F5E4]/25 px-5 py-3.5 font-hud text-[11px] tracking-[0.2em] text-[#F7F5E4] uppercase"
             >
               <span>02 · ESCUELAS →</span>
             </Link>

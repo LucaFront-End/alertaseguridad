@@ -46,11 +46,36 @@ const TOWER_LEVELS = [
   },
 ];
 
+const CONTINUITY_CARDS = [
+  {
+    code: '01 · TRAJE EJECUTIVO',
+    title: 'Juntas de Consejo y Visitas VIP',
+    thesis:
+      'Presencia formal discreta en pisos directivos, salas de juntas y recepción de ejecutivos.',
+    imageUrl: INDUSTRIES_MEDIA.empresasBoardroom,
+  },
+  {
+    code: '02 · FLUJOS DE DÍA',
+    title: 'Proveedores y Accesos Ágiles',
+    thesis:
+      'Control ordenado de paquetería, contratistas y visitantes sin generar cuellos de botella.',
+    imageUrl: INDUSTRIES_MEDIA.empresasLobby,
+  },
+  {
+    code: '03 · NOCHE 24/7 Y URGENCIAS',
+    title: 'Mudanzas, Inventarios y Velada',
+    thesis:
+      'Resguardo nocturno continuo 24/7 más refuerzos temporales o activaciones de urgencia.',
+    imageUrl: INDUSTRIES_MEDIA.empresasTower,
+  },
+];
+
 export function IndustryEmpresasPage({
   onOpenContact,
 }: IndustryEmpresasPageProps) {
   const splitRef = useRef<HTMLDivElement>(null);
   const elevatorRef = useRef<HTMLDivElement>(null);
+  const ribbonRef = useRef<HTMLDivElement>(null);
   const [floorIdx, setFloorIdx] = useState(0);
 
   // Act 1: Dual-Horizon Split Canvas
@@ -75,6 +100,14 @@ export function IndustryEmpresasPage({
     const idx = Math.min(2, Math.max(0, Math.floor(latest * 3 * 0.999)));
     if (idx !== floorIdx) setFloorIdx(idx);
   });
+
+  // Act 3: Day-to-Night Corporate Continuity Ribbon
+  const { scrollYProgress: ribbonProgress } = useScroll({
+    target: ribbonRef,
+    offset: ['start start', 'end end'],
+  });
+  const ribbonSmooth = useSpring(ribbonProgress, { stiffness: 105, damping: 26 });
+  const ribbonX = useTransform(ribbonSmooth, [0, 1], ['4%', '-24%']);
 
   const activeFloor = TOWER_LEVELS[floorIdx] ?? TOWER_LEVELS[0];
 
@@ -230,9 +263,9 @@ export function IndustryEmpresasPage({
           </div>
         </div>
 
-        {/* Mobile Cards + Bottom CTA */}
-        <div className="px-6 py-16 md:py-24">
-          <div className="mx-auto max-w-[1440px] space-y-8 md:hidden">
+        {/* Mobile Cards */}
+        <div className="px-6 py-16 md:hidden">
+          <div className="mx-auto max-w-[1440px] space-y-8">
             {TOWER_LEVELS.map((lvl) => (
               <div
                 key={lvl.floor}
@@ -255,22 +288,133 @@ export function IndustryEmpresasPage({
               </div>
             ))}
           </div>
+        </div>
+      </section>
 
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 border-t border-[#F7F5E4]/14 pt-10 md:px-4">
+      {/* ACT 3: Sticky Day-to-Night Corporate Continuity Ribbon (#260B0F) */}
+      <section className="relative bg-[#260B0F] text-[#F7F5E4]">
+        <div
+          ref={ribbonRef}
+          className="relative hidden h-[240vh] w-full md:block"
+        >
+          <div className="sticky top-0 flex h-dvh w-full flex-col justify-between overflow-hidden px-10 pt-24 pb-10 lg:px-14">
+            <div className="mx-auto flex w-full max-w-[1440px] flex-col justify-between gap-4 border-b border-[#F7F5E4]/14 pb-5 lg:flex-row lg:items-end">
+              <div>
+                <span className="font-hud text-[10px] font-medium tracking-[0.26em] text-[#DF3733] uppercase">
+                  CONTINUIDAD DÍA Y NOCHE
+                </span>
+                <h2 className="font-display mt-2 text-3xl leading-[1.02] font-extrabold tracking-tight text-[#F7F5E4] lg:text-5xl">
+                  Anfitrionía de día. Blindaje absoluto de noche
+                  <span className="text-[#C22F29]">.</span>
+                </h2>
+              </div>
+              <span className="font-hud text-[10px] tracking-[0.22em] text-[#BFB8AC] uppercase">
+                TRAJE · UNIFORME · 24/7 · URGENCIAS
+              </span>
+            </div>
+
+            {/* Gliding 3-Card Sculptural Strip */}
+            <div className="relative flex flex-1 items-center overflow-hidden">
+              <motion.div
+                style={{ x: ribbonX }}
+                className="flex w-max items-stretch gap-7 will-change-transform"
+              >
+                {CONTINUITY_CARDS.map((card) => (
+                  <article
+                    key={card.code}
+                    className="flex w-[44vw] max-w-[560px] shrink-0 flex-col justify-between overflow-hidden rounded-[36px] border border-[#F7F5E4]/14 bg-[#170204] p-6 shadow-[0_28px_75px_rgba(0,0,0,0.45)]"
+                  >
+                    <div className="aspect-[16/9] overflow-hidden rounded-[24px]">
+                      <img
+                        src={card.imageUrl}
+                        alt={card.title}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <div className="mt-5">
+                      <span className="font-hud text-[10px] tracking-[0.22em] text-[#DF3733] uppercase">
+                        {card.code}
+                      </span>
+                      <h3 className="font-display mt-1.5 text-2xl font-bold text-[#F7F5E4]">
+                        {card.title}
+                      </h3>
+                      <p className="font-sans-editorial mt-2 text-sm leading-relaxed text-[#BFB8AC]">
+                        {card.thesis}
+                      </p>
+                    </div>
+                  </article>
+                ))}
+              </motion.div>
+            </div>
+
+            <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-4 border-t border-[#F7F5E4]/14 pt-4">
+              <button
+                type="button"
+                onClick={() => onOpenContact('Empresas')}
+                data-cursor="COTIZAR"
+                className="inline-flex items-center gap-2.5 rounded-full bg-[#C22F29] px-7 py-3.5 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733] cursor-pointer"
+              >
+                <span>COTIZAR SEGURIDAD EMPRESARIAL</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </button>
+
+              <Link
+                to="/industrias/eventos"
+                data-cursor="SIGUIENTE"
+                className="inline-flex items-center gap-2 rounded-full border border-[#F7F5E4]/25 px-6 py-3.5 font-hud text-[11px] tracking-[0.2em] text-[#F7F5E4] uppercase transition-colors hover:border-[#DF3733] hover:text-[#DF3733]"
+              >
+                <span>05 · EVENTOS →</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile Act 3 Cards + CTA */}
+        <div className="px-6 py-16 md:hidden">
+          <span className="font-hud text-[10px] tracking-[0.24em] text-[#DF3733] uppercase">
+            CONTINUIDAD DÍA Y NOCHE
+          </span>
+          <h2 className="font-display mt-2 text-3xl font-extrabold">
+            Anfitrionía de día. Blindaje de noche
+            <span className="text-[#C22F29]">.</span>
+          </h2>
+          <div className="mt-8 space-y-6">
+            {CONTINUITY_CARDS.map((card) => (
+              <div
+                key={card.code}
+                className="overflow-hidden rounded-[28px] border border-[#F7F5E4]/14 bg-[#170204] p-5"
+              >
+                <div className="aspect-[16/10] overflow-hidden rounded-2xl">
+                  <img
+                    src={card.imageUrl}
+                    alt={card.title}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <span className="font-hud mt-4 block text-[10px] tracking-[0.2em] text-[#DF3733] uppercase">
+                  {card.code}
+                </span>
+                <h3 className="font-display mt-1 text-xl font-bold">
+                  {card.title}
+                </h3>
+                <p className="font-sans-editorial mt-2 text-sm text-[#BFB8AC]">
+                  {card.thesis}
+                </p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-8 flex flex-wrap items-center gap-4">
             <button
               type="button"
               onClick={() => onOpenContact('Empresas')}
-              data-cursor="COTIZAR"
-              className="inline-flex items-center gap-2.5 rounded-full bg-[#C22F29] px-7 py-4 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733] cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-full bg-[#C22F29] px-6 py-3.5 font-hud text-[11px] tracking-[0.2em] text-[#F7F5E4] uppercase"
             >
               <span>COTIZAR SEGURIDAD EMPRESARIAL</span>
               <ArrowUpRight className="h-4 w-4" />
             </button>
-
             <Link
               to="/industrias/eventos"
-              data-cursor="SIGUIENTE"
-              className="inline-flex items-center gap-2 rounded-full border border-[#F7F5E4]/25 px-6 py-4 font-hud text-[11px] tracking-[0.2em] text-[#F7F5E4] uppercase transition-colors hover:border-[#DF3733] hover:text-[#DF3733]"
+              className="inline-flex items-center gap-2 rounded-full border border-[#F7F5E4]/25 px-5 py-3.5 font-hud text-[11px] tracking-[0.2em] text-[#F7F5E4] uppercase"
             >
               <span>05 · EVENTOS →</span>
             </Link>
