@@ -10,10 +10,14 @@ import {
 } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { SERVICES_MEDIA } from '../data/servicesData';
+import { SERVICE_EDITORIAL_PROFILES } from '../data/serviceEditorialData';
+import { ServiceEditorialAndFaq } from '../components/services/ServiceEditorialAndFaq';
 import { InfiniteReviewsMarquee } from '../components/services/InfiniteReviewsMarquee';
+import { WhatsAppInlineButton } from '../components/shared/WhatsAppInlineButton';
 
 interface ServiceSupervisionOperacionesPageProps {
   onOpenContact: (topic?: string) => void;
+  onOpenBrochure?: () => void;
 }
 
 const TELEMETRY_CHECKPOINTS = [
@@ -56,11 +60,14 @@ const COVERAGE_MODES = {
 
 export function ServiceSupervisionOperacionesPage({
   onOpenContact,
+  onOpenBrochure,
 }: ServiceSupervisionOperacionesPageProps) {
   const counterRef = useRef<HTMLElement>(null);
   const waveRef = useRef<HTMLElement>(null);
   const [cpIdx, setCpIdx] = useState(0);
   const [coverage, setCoverage] = useState<'propios' | 'externos'>('propios');
+  const serviceExcerpt =
+    SERVICE_EDITORIAL_PROFILES['supervision-operaciones'].excerpt;
 
   // Act 1: Opposing Counter-Scroll Filmstrips
   const { scrollYProgress: counterProgress } = useScroll({
@@ -112,8 +119,8 @@ export function ServiceSupervisionOperacionesPage({
                 Control total, sin distracciones
                 <span className="text-[#C22F29]">.</span>
               </h1>
-              <p className="font-sans-editorial mt-5 max-w-md text-base font-light text-[#BFB8AC]">
-                Supervisar no es controlar: es asegurar resultados continuos en campo.
+              <p className="font-sans-editorial mt-5 max-w-md text-base leading-relaxed font-light text-[#BFB8AC]">
+                {serviceExcerpt}
               </p>
 
               {/* Timestamp Log Pills */}
@@ -325,11 +332,16 @@ export function ServiceSupervisionOperacionesPage({
                     type="button"
                     onClick={() => onOpenContact('Comercial')}
                     data-cursor="COTIZAR"
-                    className="inline-flex items-center gap-2.5 rounded-full bg-[#C22F29] px-7 py-4 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733]"
+                    className="inline-flex items-center gap-2.5 rounded-full bg-[#C22F29] px-7 py-4 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733] cursor-pointer"
                   >
                     <span>SOLICITAR SUPERVISIÓN</span>
                     <ArrowUpRight className="h-4 w-4" />
                   </button>
+
+                  <WhatsAppInlineButton
+                    topic="Supervisión de Personal en Operaciones"
+                    variant="onDark"
+                  />
 
                   <Link
                     to="/servicios"
@@ -344,6 +356,12 @@ export function ServiceSupervisionOperacionesPage({
           </AnimatePresence>
         </div>
       </section>
+
+      <ServiceEditorialAndFaq
+        serviceKey="supervision-operaciones"
+        onOpenContact={onOpenContact}
+        onOpenBrochure={onOpenBrochure}
+      />
 
       <InfiniteReviewsMarquee focus="supervision" />
     </div>

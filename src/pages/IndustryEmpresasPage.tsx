@@ -11,6 +11,7 @@ import {
 import { ArrowUpRight } from 'lucide-react';
 import { INDUSTRIES_MEDIA } from '../data/industriesData';
 import { InfiniteReviewsMarquee } from '../components/services/InfiniteReviewsMarquee';
+import { WhatsAppInlineButton } from '../components/shared/WhatsAppInlineButton';
 
 interface IndustryEmpresasPageProps {
   onOpenContact: (topic?: string) => void;
@@ -348,15 +349,21 @@ export function IndustryEmpresasPage({
             </div>
 
             <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-4 border-t border-[#F7F5E4]/14 pt-4">
-              <button
-                type="button"
-                onClick={() => onOpenContact('Empresas')}
-                data-cursor="COTIZAR"
-                className="inline-flex items-center gap-2.5 rounded-full bg-[#C22F29] px-7 py-3.5 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733] cursor-pointer"
-              >
-                <span>COTIZAR SEGURIDAD EMPRESARIAL</span>
-                <ArrowUpRight className="h-4 w-4" />
-              </button>
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => onOpenContact('Empresas')}
+                  data-cursor="COTIZAR"
+                  className="inline-flex items-center gap-2.5 rounded-full bg-[#C22F29] px-7 py-3.5 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733] cursor-pointer"
+                >
+                  <span>COTIZAR SEGURIDAD EMPRESARIAL</span>
+                  <ArrowUpRight className="h-4 w-4" />
+                </button>
+                <WhatsAppInlineButton
+                  topic="Seguridad Privada para Empresas"
+                  variant="onDark"
+                />
+              </div>
 
               <Link
                 to="/industrias/eventos"
@@ -403,7 +410,7 @@ export function IndustryEmpresasPage({
               </div>
             ))}
           </div>
-          <div className="mt-8 flex flex-wrap items-center gap-4">
+          <div className="mt-8 flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() => onOpenContact('Empresas')}
@@ -412,6 +419,10 @@ export function IndustryEmpresasPage({
               <span>COTIZAR SEGURIDAD EMPRESARIAL</span>
               <ArrowUpRight className="h-4 w-4" />
             </button>
+            <WhatsAppInlineButton
+              topic="Seguridad Privada para Empresas"
+              variant="onDark"
+            />
             <Link
               to="/industrias/eventos"
               className="inline-flex items-center gap-2 rounded-full border border-[#F7F5E4]/25 px-5 py-3.5 font-hud text-[11px] tracking-[0.2em] text-[#F7F5E4] uppercase"

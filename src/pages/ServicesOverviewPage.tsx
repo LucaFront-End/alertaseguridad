@@ -7,13 +7,17 @@ import {
   useSpring,
   useTransform,
 } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Download } from 'lucide-react';
 import { SERVICES_CATALOG, SERVICES_MEDIA } from '../data/servicesData';
+import { SERVICE_EDITORIAL_PROFILES } from '../data/serviceEditorialData';
+import { ServiceEditorialAndFaq } from '../components/services/ServiceEditorialAndFaq';
 import { InfiniteReviewsMarquee } from '../components/services/InfiniteReviewsMarquee';
+import { WhatsAppInlineButton } from '../components/shared/WhatsAppInlineButton';
 import type { ServiceCatalogEntry } from '../types/cms';
 
 interface ServicesOverviewPageProps {
   onOpenContact: (topic?: string) => void;
+  onOpenBrochure?: () => void;
 }
 
 function getCardStyles(theme: ServiceCatalogEntry['theme']) {
@@ -115,10 +119,12 @@ const DEPLOYMENT_BLADES: OverviewModalityBlade[] = [
 
 export function ServicesOverviewPage({
   onOpenContact,
+  onOpenBrochure,
 }: ServicesOverviewPageProps) {
   const heroRef = useRef<HTMLElement>(null);
   const [hoveredIdx, setHoveredIdx] = useState(0);
   const [activeBlade, setActiveBlade] = useState(0);
+  const overviewExcerpt = SERVICE_EDITORIAL_PROFILES.overview.excerpt;
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -262,10 +268,36 @@ export function ServicesOverviewPage({
             <h1 className="font-display mt-5 text-[clamp(2.5rem,6vw,5.4rem)] leading-[0.96] font-extrabold tracking-[-0.03em]">
               {overview.title}
             </h1>
-            <p className="font-sans-editorial mx-auto mt-6 max-w-xl text-sm leading-relaxed font-light opacity-80 md:text-lg">
-              {overview.subtitle}
+            <p className="font-sans-editorial mx-auto mt-6 max-w-2xl text-sm leading-relaxed font-light opacity-85 md:text-lg">
+              {overviewExcerpt}
             </p>
-            <div className="mt-10 flex justify-center">
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => onOpenContact('Servicios')}
+                data-cursor="COTIZAR"
+                className="inline-flex items-center gap-2 rounded-full bg-[#C22F29] px-6 py-3 font-hud text-[11px] font-medium tracking-[0.2em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733] cursor-pointer"
+              >
+                <span>COTIZAR SERVICIOS</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </button>
+              <WhatsAppInlineButton
+                topic="Servicios de Seguridad Privada"
+                variant="onDark"
+              />
+              {onOpenBrochure && (
+                <button
+                  type="button"
+                  onClick={onOpenBrochure}
+                  data-cursor="BROCHURE"
+                  className="inline-flex items-center gap-2 rounded-full border border-current/25 px-5 py-3 font-hud text-[11px] font-medium tracking-[0.18em] uppercase transition-colors hover:border-[#DF3733] cursor-pointer"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>BROCHURE PDF</span>
+                </button>
+              )}
+            </div>
+            <div className="mt-8 flex justify-center">
               <div className="h-10 w-[1px] overflow-hidden bg-current/25">
                 <motion.div
                   animate={{ y: ['-100%', '100%'] }}
@@ -365,10 +397,15 @@ export function ServicesOverviewPage({
                           type="button"
                           onClick={() => onOpenContact(service.contactTopic)}
                           data-cursor="COTIZAR"
-                          className={`rounded-full border px-6 py-3.5 font-hud text-[11px] font-medium tracking-[0.22em] uppercase transition-colors ${s.secondaryBtn}`}
+                          className={`rounded-full border px-6 py-3.5 font-hud text-[11px] font-medium tracking-[0.22em] uppercase transition-colors cursor-pointer ${s.secondaryBtn}`}
                         >
                           COTIZAR
                         </button>
+
+                        <WhatsAppInlineButton
+                          topic={service.title}
+                          variant={service.theme === 'ivory' ? 'onLight' : 'onDark'}
+                        />
                       </div>
                     </div>
 
@@ -477,10 +514,17 @@ export function ServicesOverviewPage({
                         <p className="font-sans-editorial max-w-lg text-sm leading-relaxed text-[#F7F5E4]/85">
                           {blade.subtitle}
                         </p>
-                        <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#C22F29] px-5 py-2.5 font-hud text-[10px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase">
-                          <span>COTIZAR ESQUEMA</span>
-                          <ArrowUpRight className="h-3.5 w-3.5" />
-                        </span>
+                        <div className="mt-5 flex flex-wrap items-center gap-3">
+                          <span className="inline-flex items-center gap-2 rounded-full bg-[#C22F29] px-5 py-2.5 font-hud text-[10px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase">
+                            <span>COTIZAR ESQUEMA</span>
+                            <ArrowUpRight className="h-3.5 w-3.5" />
+                          </span>
+                          <WhatsAppInlineButton
+                            topic={blade.title}
+                            variant="onDark"
+                            className="!py-2.5 !px-4 !text-[10px]"
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -519,14 +563,21 @@ export function ServicesOverviewPage({
                     <p className="font-sans-editorial mt-2 text-xs leading-relaxed text-[#BFB8AC]">
                       {blade.subtitle}
                     </p>
-                    <button
-                      type="button"
-                      onClick={() => onOpenContact(blade.topic)}
-                      className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#C22F29] px-4 py-2 font-hud text-[10px] tracking-[0.2em] text-[#F7F5E4] uppercase"
-                    >
-                      <span>COTIZAR ESQUEMA</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </button>
+                    <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => onOpenContact(blade.topic)}
+                        className="inline-flex items-center gap-2 rounded-full bg-[#C22F29] px-4 py-2 font-hud text-[10px] tracking-[0.2em] text-[#F7F5E4] uppercase"
+                      >
+                        <span>COTIZAR ESQUEMA</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </button>
+                      <WhatsAppInlineButton
+                        topic={blade.title}
+                        variant="onDark"
+                        className="!py-2 !px-3.5 !text-[10px]"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -598,19 +649,31 @@ export function ServicesOverviewPage({
                   />
                 </AnimatePresence>
               </div>
-              <button
-                type="button"
-                onClick={() => onOpenContact(activeLens.contactTopic)}
-                data-cursor="COTIZAR"
-                className="mt-8 inline-flex items-center gap-2.5 rounded-full bg-[#C22F29] px-7 py-3.5 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733]"
-              >
-                <span>DIAGNÓSTICO PERSONALIZADO</span>
-                <ArrowUpRight className="h-4 w-4" />
-              </button>
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => onOpenContact(activeLens.contactTopic)}
+                  data-cursor="COTIZAR"
+                  className="inline-flex items-center gap-2.5 rounded-full bg-[#C22F29] px-7 py-3.5 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733] cursor-pointer"
+                >
+                  <span>DIAGNÓSTICO PERSONALIZADO</span>
+                  <ArrowUpRight className="h-4 w-4" />
+                </button>
+                <WhatsAppInlineButton
+                  topic={activeLens.title}
+                  variant="onLight"
+                />
+              </div>
             </div>
           </div>
         </div>
       </section>
+
+      <ServiceEditorialAndFaq
+        serviceKey="overview"
+        onOpenContact={onOpenContact}
+        onOpenBrochure={onOpenBrochure}
+      />
 
       <InfiniteReviewsMarquee focus="all" />
     </div>

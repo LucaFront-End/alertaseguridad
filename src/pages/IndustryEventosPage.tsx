@@ -11,6 +11,7 @@ import {
 import { ArrowUpRight } from 'lucide-react';
 import { INDUSTRIES_MEDIA } from '../data/industriesData';
 import { InfiniteReviewsMarquee } from '../components/services/InfiniteReviewsMarquee';
+import { WhatsAppInlineButton } from '../components/shared/WhatsAppInlineButton';
 
 interface IndustryEventosPageProps {
   onOpenContact: (topic?: string) => void;
@@ -367,7 +368,7 @@ export function IndustryEventosPage({
                     </motion.div>
                   </AnimatePresence>
 
-                  <div className="mt-10 flex flex-wrap items-center gap-4">
+                  <div className="mt-10 flex flex-wrap items-center gap-3.5">
                     <button
                       type="button"
                       onClick={() => onOpenContact('Eventos VIP')}
@@ -377,6 +378,11 @@ export function IndustryEventosPage({
                       <span>COTIZAR SEGURIDAD PARA EVENTO</span>
                       <ArrowUpRight className="h-4 w-4" />
                     </button>
+
+                    <WhatsAppInlineButton
+                      topic="Seguridad Privada para Eventos"
+                      variant="onDark"
+                    />
 
                     <Link
                       to="/industrias"

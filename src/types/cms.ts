@@ -150,3 +150,18 @@ export interface HomePageData {
   endorsements: ClientEndorsement[];
   navigation: NavigationItem[];
 }
+
+export interface JobVacancy {
+  id: string;
+  code: string;
+  title: string;
+  area: 'Operaciones' | 'Corporativo' | 'Supervisión' | 'Monitoreo';
+  city: string;
+  shift: string;
+  attire: string;
+  compensation: string;
+  excerpt: string;
+  requirements: string[];
+  benefits: string[];
+  active: boolean;
+}

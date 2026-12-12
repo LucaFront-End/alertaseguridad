@@ -579,10 +579,22 @@ export function MonterreyTacticalMap({
     };
     map.on('moveend', onMoveEnd);
 
+    if (viewMode === 'metro') {
+      map.flyTo({
+        center: [-100.22, 25.56],
+        zoom: 9.85,
+        pitch: 48,
+        bearing: 0,
+        duration: 2100,
+        essential: true,
+      });
+      return;
+    }
+
     map.flyTo({
       center: [selectedNode.lng, selectedNode.lat],
-      zoom: viewMode === 'metro' ? 11.45 : selectedNode.zoom,
-      pitch: viewMode === 'metro' ? 50 : 62,
+      zoom: selectedNode.zoom,
+      pitch: 62,
       bearing: selectedNode.bearing,
       duration: 2100,
       essential: true,
@@ -601,10 +613,15 @@ export function MonterreyTacticalMap({
     'guadalupe',
     'apodaca',
     'santa-catarina',
+    'pesqueria',
+    'allende',
   ];
-  const orderedNodes = orderedCityIds
-    .map((id) => nodes.find((n) => n.id === id))
-    .filter((n): n is TerritoryNode => Boolean(n));
+  const orderedNodes = [
+    ...orderedCityIds
+      .map((id) => nodes.find((n) => n.id === id))
+      .filter((n): n is TerritoryNode => Boolean(n)),
+    ...nodes.filter((n) => !orderedCityIds.includes(n.id)),
+  ];
 
   return (
     <div ref={stageRef} className="relative mt-8 border-b border-[#170204]/15 pb-10">
@@ -762,7 +779,7 @@ export function MonterreyTacticalMap({
       </div>
 
       {/* Minimal Interactive City Index Strip with Shared Layout Indicator */}
-      <div className="mt-6 grid grid-cols-2 gap-3 border-t border-[#170204]/15 pt-5 sm:grid-cols-5">
+      <div className="mt-6 grid grid-cols-2 gap-3 border-t border-[#170204]/15 pt-5 sm:grid-cols-4 lg:grid-cols-7">
         {orderedNodes.map((node, idx) => {
           const isSelected = selectedNode.id === node.id;
           return (

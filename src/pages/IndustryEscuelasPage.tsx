@@ -11,6 +11,7 @@ import {
 import { ArrowUpRight } from 'lucide-react';
 import { INDUSTRIES_MEDIA } from '../data/industriesData';
 import { InfiniteReviewsMarquee } from '../components/services/InfiniteReviewsMarquee';
+import { WhatsAppInlineButton } from '../components/shared/WhatsAppInlineButton';
 
 interface IndustryEscuelasPageProps {
   onOpenContact: (topic?: string) => void;
@@ -369,15 +370,21 @@ export function IndustryEscuelasPage({
               </div>
 
               <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
-                <button
-                  type="button"
-                  onClick={() => onOpenContact('Escuelas')}
-                  data-cursor="COTIZAR"
-                  className="inline-flex items-center gap-2.5 rounded-full bg-[#C22F29] px-7 py-4 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733] cursor-pointer"
-                >
-                  <span>COTIZAR SEGURIDAD ESCOLAR</span>
-                  <ArrowUpRight className="h-4 w-4" />
-                </button>
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => onOpenContact('Escuelas')}
+                    data-cursor="COTIZAR"
+                    className="inline-flex items-center gap-2.5 rounded-full bg-[#C22F29] px-7 py-4 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733] cursor-pointer"
+                  >
+                    <span>COTIZAR SEGURIDAD ESCOLAR</span>
+                    <ArrowUpRight className="h-4 w-4" />
+                  </button>
+                  <WhatsAppInlineButton
+                    topic="Seguridad Privada para Escuelas"
+                    variant="onDark"
+                  />
+                </div>
 
                 <Link
                   to="/industrias/bancos"

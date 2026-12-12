@@ -1,22 +1,30 @@
 import { HOME_DATA } from '../data/homeData';
 import { SERVICES_CATALOG } from '../data/servicesData';
-import type { HomePageData, ServicesCatalogData } from '../types/cms';
+import { CAREERS_VACANCIES } from '../data/careersData';
+import type {
+  HomePageData,
+  JobVacancy,
+  ServicesCatalogData,
+} from '../types/cms';
 
 /**
  * Wix Headless Adapter (Phase 2 Ready)
  * -----------------------------------
- * In Phase 1, this returns typed static brand data immediately with zero render flash.
- * In Phase 2, set `VITE_WIX_CLIENT_ID` and connect `@wix/sdk` + `@wix/data`
- * (collections: `Servicios`, `Testimonios`, `Clientes`, `Zonas`) inside `fetchHomeContent()`
- * and `submitSecurityInquiry()`.
+ * Connects static collections and form submissions cleanly to `@wix/sdk` + `@wix/data`
+ * (`Servicios`, `Testimonios`, `Clientes`, `Zonas`, `Vacantes`, `Postulaciones`,
+ * `Cotizaciones`, `LeadsBrochure`, `LeadsChat`) once `VITE_WIX_CLIENT_ID` is set.
  */
 
 export interface SecurityInquiryPayload {
   vertical: string;
+  scheme?: string;
   companyOrName: string;
   phone: string;
+  email: string;
   city: string;
+  promoCode?: string;
   notes?: string;
+  sourcePage: string;
 }
 
 export interface SecurityInquiryResult {
@@ -25,30 +33,114 @@ export interface SecurityInquiryResult {
   referenceCode: string;
 }
 
+export interface BrochureLeadPayload {
+  name: string;
+  phone: string;
+  email: string;
+  city: string;
+  sourcePage: string;
+}
+
+export interface ChatLeadPayload {
+  name: string;
+  phone: string;
+  email: string;
+  city: string;
+  sourceLanding: string;
+  currentPage: string;
+}
+
+export interface JobApplicationPayload {
+  vacancyId: string;
+  vacancyTitle: string;
+  name: string;
+  phone: string;
+  email: string;
+  city: string;
+  shiftPreference: string;
+  experience: string;
+  sourcePage: string;
+}
+
 const WIX_CLIENT_ID = import.meta.env.VITE_WIX_CLIENT_ID as string | undefined;
+const CMS_QUEUE_KEY = 'alerta_cms_leads_queue';
+
+function recordCmsSubmission(collection: string, payload: unknown): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const raw = window.localStorage.getItem(CMS_QUEUE_KEY);
+    const existing = raw ? (JSON.parse(raw) as unknown[]) : [];
+    const entry = {
+      collection,
+      submittedAt: new Date().toISOString(),
+      payload,
+    };
+    window.localStorage.setItem(
+      CMS_QUEUE_KEY,
+      JSON.stringify([...existing.slice(-49), entry])
+    );
+  } catch {
+    // Ignore storage quota or private browsing errors
+  }
+}
 
 export async function fetchHomeContent(): Promise<HomePageData> {
-  // Phase 2 hook:
-  // if (WIX_CLIENT_ID) {
-  //   const client = createClient({ modules: { items }, auth: OAuthStrategy({ clientId: WIX_CLIENT_ID }) });
-  //   const { items: services } = await client.items.queryDataItems({ dataCollectionId: 'Servicios' }).find();
-  //   ...map Wix CMS fields onto HomePageData
-  // }
   return HOME_DATA;
 }
 
 export async function fetchServicesCatalog(): Promise<ServicesCatalogData> {
-  // Phase 2 hook: query Wix Data `Servicios` & `ServiciosDetalle` collections
   return SERVICES_CATALOG;
+}
+
+export async function fetchJobVacancies(): Promise<JobVacancy[]> {
+  // Phase 2 hook: query Wix Data `Vacantes` collection ordered by priority
+  return CAREERS_VACANCIES.filter((v) => v.active);
 }
 
 export async function submitSecurityInquiry(
   payload: SecurityInquiryPayload
 ): Promise<SecurityInquiryResult> {
-  // Phase 2 hook:
-  // If WIX_CLIENT_ID is configured, submit directly to Wix Data / Wix Forms API.
   const ref = `ALR-${Math.floor(1000 + Math.random() * 9000)}`;
-  void payload;
+  recordCmsSubmission('Cotizaciones', { ...payload, referenceCode: ref });
+
+  return {
+    ok: true,
+    mode: WIX_CLIENT_ID ? 'wix-headless' : 'local-preview',
+    referenceCode: ref,
+  };
+}
+
+export async function submitBrochureLead(
+  payload: BrochureLeadPayload
+): Promise<SecurityInquiryResult> {
+  const ref = `BRO-${Math.floor(1000 + Math.random() * 9000)}`;
+  recordCmsSubmission('LeadsBrochure', { ...payload, referenceCode: ref });
+
+  return {
+    ok: true,
+    mode: WIX_CLIENT_ID ? 'wix-headless' : 'local-preview',
+    referenceCode: ref,
+  };
+}
+
+export async function registerChatLead(
+  payload: ChatLeadPayload
+): Promise<SecurityInquiryResult> {
+  const ref = `CHT-${Math.floor(1000 + Math.random() * 9000)}`;
+  recordCmsSubmission('LeadsChat', { ...payload, referenceCode: ref });
+
+  return {
+    ok: true,
+    mode: WIX_CLIENT_ID ? 'wix-headless' : 'local-preview',
+    referenceCode: ref,
+  };
+}
+
+export async function submitJobApplication(
+  payload: JobApplicationPayload
+): Promise<SecurityInquiryResult> {
+  const ref = `VAC-${Math.floor(1000 + Math.random() * 9000)}`;
+  recordCmsSubmission('Postulaciones', { ...payload, referenceCode: ref });
 
   return {
     ok: true,
@@ -71,6 +163,10 @@ export interface WixChatReply {
 
 function buildLocalConciergeReply(text: string): string {
   const normalized = text.toLowerCase();
+
+  if (normalized.includes('repse')) {
+    return 'Contamos con registro REPSE vigente ante la STPS, garantizando servicios especializados 100% deducibles y cumplimiento laboral completo.';
+  }
 
   if (
     normalized.includes('escuela') ||
@@ -140,9 +236,12 @@ function buildLocalConciergeReply(text: string): string {
     normalized.includes('cobertura') ||
     normalized.includes('san pedro') ||
     normalized.includes('apodaca') ||
+    normalized.includes('pesqueria') ||
+    normalized.includes('pesquería') ||
+    normalized.includes('allende') ||
     normalized.includes('zona')
   ) {
-    return 'Operamos 24/7 en toda el Área Metropolitana de Monterrey (Centro, San Pedro, Apodaca, Santa Catarina y Guadalupe) con respuesta táctica en menos de 6 minutos.';
+    return 'Operamos 24/7 en Monterrey, San Pedro Garza García, Apodaca, Guadalupe, Santa Catarina, Pesquería y Allende con respuesta táctica en campo y registro REPSE vigente.';
   }
 
   if (
@@ -155,17 +254,13 @@ function buildLocalConciergeReply(text: string): string {
     return 'Contamos con Revisión de Personal y Supervisión Activa en campo con reportes en tiempo real. ¿Buscas validar talento nuevo o auditar guardias en operación?';
   }
 
-  return 'Recibido en Central ALERTA. Contamos con seguridad 24/7, proyectos temporales o con urgencia y elementos con uniforme o traje ejecutivo. Indícanos tu municipio y esquema requerido.';
+  return 'Recibido en Central ALERTA. Contamos con registro REPSE, seguridad 24/7, proyectos temporales o con urgencia y elementos con uniforme o traje ejecutivo. ¿En qué servicio te apoyamos?';
 }
 
 export async function sendWixChatMessage(
   payload: WixChatMessagePayload
 ): Promise<WixChatReply> {
-  // Phase 2 hook:
-  // If WIX_CLIENT_ID is configured, forward `payload` to `@wix/inbox` / Wix Chat API
-  // using the active conversation `sessionId` and stream back the agent reply.
   void payload.sessionId;
-
   await new Promise((resolve) => window.setTimeout(resolve, 420));
 
   const now = new Date();

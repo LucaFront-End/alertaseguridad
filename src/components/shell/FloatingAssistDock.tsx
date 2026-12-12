@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, MessageCircle, SendHorizontal, X } from 'lucide-react';
-import { sendWixChatMessage } from '../../lib/wixHeadless';
+import { registerChatLead, sendWixChatMessage } from '../../lib/wixHeadless';
+import { getInitialLandingOrigin, NL_CITY_OPTIONS } from '../../lib/whatsapp';
+import { WhatsAppIcon } from '../shared/WhatsAppInlineButton';
 
 interface FloatingAssistDockProps {
   emblemUrl: string;
@@ -16,23 +19,31 @@ interface ChatMessage {
   timestamp: string;
 }
 
+interface SavedChatLead {
+  name: string;
+  phone: string;
+  email: string;
+  city: string;
+  sourceLanding: string;
+}
+
+const CHAT_LEAD_STORAGE_KEY = 'alerta_chat_lead';
+
 const QUICK_PROMPTS = [
   'Uniforme o traje',
   'Proyecto temporal / urgente',
   'Cobertura 24/7',
+  'Contamos con REPSE',
 ];
 
-function WhatsAppIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-      className={className}
-    >
-      <path d="M12.03 2C6.51 2 2.02 6.48 2.02 12c0 1.94.55 3.82 1.59 5.44L2 22l4.69-1.56A9.96 9.96 0 0 0 12.03 22c5.52 0 10-4.48 10-10S17.55 2 12.03 2Zm5.82 14.12c-.24.69-1.42 1.31-1.97 1.39-.51.07-1.15.1-1.85-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.27-5.06-4.47-.15-.2-1.21-1.61-1.21-3.07s.77-2.18 1.04-2.48c.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.25.6.84 2.06.92 2.21.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.38-.45.51-.15.15-.3.31-.13.61.17.3.77 1.27 1.66 2.06 1.14 1.01 2.1 1.33 2.4 1.48.3.15.48.12.66-.07.18-.2.76-.88.96-1.18.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.08.13.08.74-.16 1.43Z" />
-    </svg>
-  );
+function readSavedChatLead(): SavedChatLead | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.sessionStorage.getItem(CHAT_LEAD_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as SavedChatLead) : null;
+  } catch {
+    return null;
+  }
 }
 
 export function FloatingAssistDock({
@@ -40,18 +51,35 @@ export function FloatingAssistDock({
   whatsappUrl,
   phoneDisplay,
 }: FloatingAssistDockProps) {
+  const { pathname } = useLocation();
   const [chatOpen, setChatOpen] = useState(false);
+  const [lead, setLead] = useState<SavedChatLead | null>(() =>
+    readSavedChatLead()
+  );
+
+  // Pre-chat registration fields
+  const [leadName, setLeadName] = useState('');
+  const [leadPhone, setLeadPhone] = useState('');
+  const [leadEmail, setLeadEmail] = useState('');
+  const [leadCity, setLeadCity] = useState<string>('Monterrey');
+  const [registering, setRegistering] = useState(false);
+
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [sessionId] = useState(() => `alerta-web-${Date.now()}`);
-  const [messages, setMessages] = useState<ChatMessage[]>(() => [
-    {
-      id: 'welcome-1',
-      sender: 'agent',
-      text: 'Bienvenido a Central ALERTA. ¿En qué servicio o zona operativa podemos apoyarte hoy?',
-      timestamp: 'En línea',
-    },
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>(() => {
+    const saved = readSavedChatLead();
+    return [
+      {
+        id: 'welcome-1',
+        sender: 'agent',
+        text: saved
+          ? `Hola ${saved.name}, retomamos tu consulta desde ${saved.city}. ¿En qué servicio o zona operativa podemos apoyarte hoy?`
+          : 'Bienvenido a Central ALERTA. ¿En qué servicio o zona operativa podemos apoyarte hoy?',
+        timestamp: 'En línea',
+      },
+    ];
+  });
 
   const viewportRef = useRef<HTMLDivElement>(null);
 
@@ -72,7 +100,51 @@ export function FloatingAssistDock({
       top: viewportRef.current.scrollHeight,
       behavior: 'smooth',
     });
-  }, [messages, sending, chatOpen]);
+  }, [messages, sending, chatOpen, lead]);
+
+  const handleLeadSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!leadName.trim() || !leadPhone.trim() || !leadEmail.trim()) return;
+    setRegistering(true);
+
+    const sourceLanding = getInitialLandingOrigin();
+    await registerChatLead({
+      name: leadName.trim(),
+      phone: leadPhone.trim(),
+      email: leadEmail.trim(),
+      city: leadCity,
+      sourceLanding,
+      currentPage: pathname,
+    });
+
+    const savedLead: SavedChatLead = {
+      name: leadName.trim(),
+      phone: leadPhone.trim(),
+      email: leadEmail.trim(),
+      city: leadCity,
+      sourceLanding,
+    };
+
+    try {
+      window.sessionStorage.setItem(
+        CHAT_LEAD_STORAGE_KEY,
+        JSON.stringify(savedLead)
+      );
+    } catch {
+      // Ignore storage errors
+    }
+
+    setLead(savedLead);
+    setMessages([
+      {
+        id: 'welcome-registered',
+        sender: 'agent',
+        text: `Hola ${savedLead.name}, recibimos tus datos desde ${savedLead.city}. ¿Buscas guardias con uniforme o traje, proyecto temporal, urgencia o estudio preventivo?`,
+        timestamp: 'Central ALERTA',
+      },
+    ]);
+    setRegistering(false);
+  };
 
   const dispatchMessage = async (rawText: string) => {
     const cleanText = rawText.trim();
@@ -129,7 +201,7 @@ export function FloatingAssistDock({
             exit={{ opacity: 0, y: 12, scale: 0.96 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             aria-label="Chat en línea de ALERTA Seguridad"
-            className="pointer-events-auto mb-3 w-[calc(100vw-2.5rem)] max-w-[365px] overflow-hidden rounded-[28px] bg-[#170204]/96 backdrop-blur-2xl border border-[#F7F5E4]/16 shadow-[0_28px_70px_rgba(23,2,4,0.72)]"
+            className="pointer-events-auto mb-3 w-[calc(100vw-2.5rem)] max-w-[375px] overflow-hidden rounded-[28px] bg-[#170204]/96 backdrop-blur-2xl border border-[#F7F5E4]/16 shadow-[0_28px_70px_rgba(23,2,4,0.72)]"
           >
             {/* Header */}
             <div className="flex items-center justify-between gap-3 border-b border-[#F7F5E4]/12 px-4 py-3.5">
@@ -162,102 +234,168 @@ export function FloatingAssistDock({
               </button>
             </div>
 
-            {/* Messages Viewport */}
-            <div
-              ref={viewportRef}
-              data-lenis-prevent
-              className="max-h-[300px] overflow-y-auto px-4 py-3.5 space-y-3"
-            >
-              {messages.map((message) => {
-                const isUser = message.sender === 'user';
-                return (
-                  <div
-                    key={message.id}
-                    className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
-                  >
-                    <div
-                      className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 font-sans-editorial text-[12.5px] leading-relaxed ${
-                        isUser
-                          ? 'bg-[#C22F29] text-[#F7F5E4] rounded-br-sm'
-                          : 'bg-[#F7F5E4]/10 text-[#F7F5E4]/95 border border-[#F7F5E4]/10 rounded-bl-sm'
-                      }`}
-                    >
-                      {message.text}
-                    </div>
-                    <span className="mt-1 px-1 font-hud text-[9.5px] tracking-[0.14em] text-[#F7F5E4]/45 uppercase">
-                      {message.timestamp}
-                    </span>
-                  </div>
-                );
-              })}
+            {!lead ? (
+              /* Pre-Chat Lead Gate saving Nombre, Teléfono, Correo, Ciudad & Landing de Origen */
+              <form
+                onSubmit={handleLeadSubmit}
+                data-lenis-prevent
+                className="p-4 space-y-3"
+              >
+                <p className="font-sans-editorial text-[12.5px] leading-relaxed text-[#BFB8AC]">
+                  Antes de iniciar conversación con un asesor operativo, compártenos tus datos de contacto:
+                </p>
 
-              {sending && (
-                <div className="flex items-start">
-                  <div className="rounded-2xl rounded-bl-sm bg-[#F7F5E4]/10 border border-[#F7F5E4]/10 px-3.5 py-2.5">
-                    <div className="flex items-center gap-1.5">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#F7F5E4]/70 animate-bounce" />
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#F7F5E4]/70 animate-bounce [animation-delay:120ms]" />
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#F7F5E4]/70 animate-bounce [animation-delay:240ms]" />
-                    </div>
-                  </div>
-                </div>
-              )}
+                <input
+                  type="text"
+                  required
+                  value={leadName}
+                  onChange={(e) => setLeadName(e.target.value)}
+                  placeholder="Nombre completo *"
+                  aria-label="Nombre completo"
+                  className="w-full rounded-xl bg-[#F7F5E4]/8 border border-[#F7F5E4]/14 px-3.5 py-2.5 font-sans-editorial text-[12.5px] text-[#F7F5E4] placeholder:text-[#F7F5E4]/45 focus:outline-none focus:border-[#DF3733]"
+                />
 
-              {/* Quick Prompts */}
-              {messages.length <= 2 && !sending && (
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  {QUICK_PROMPTS.map((prompt) => (
-                    <button
-                      key={prompt}
-                      type="button"
-                      onClick={() => void dispatchMessage(prompt)}
-                      className="rounded-full border border-[#F7F5E4]/18 bg-[#F7F5E4]/6 px-3 py-1.5 font-sans-editorial text-[11.5px] font-medium text-[#F7F5E4]/90 hover:border-[#DF3733] hover:bg-[#C22F29]/25 transition-colors cursor-pointer"
-                    >
-                      {prompt}
-                    </button>
+                <input
+                  type="tel"
+                  required
+                  value={leadPhone}
+                  onChange={(e) => setLeadPhone(e.target.value)}
+                  placeholder="Teléfono / WhatsApp *"
+                  aria-label="Teléfono"
+                  className="w-full rounded-xl bg-[#F7F5E4]/8 border border-[#F7F5E4]/14 px-3.5 py-2.5 font-sans-editorial text-[12.5px] text-[#F7F5E4] placeholder:text-[#F7F5E4]/45 focus:outline-none focus:border-[#DF3733]"
+                />
+
+                <input
+                  type="email"
+                  required
+                  value={leadEmail}
+                  onChange={(e) => setLeadEmail(e.target.value)}
+                  placeholder="Correo electrónico *"
+                  aria-label="Correo electrónico"
+                  className="w-full rounded-xl bg-[#F7F5E4]/8 border border-[#F7F5E4]/14 px-3.5 py-2.5 font-sans-editorial text-[12.5px] text-[#F7F5E4] placeholder:text-[#F7F5E4]/45 focus:outline-none focus:border-[#DF3733]"
+                />
+
+                <select
+                  value={leadCity}
+                  onChange={(e) => setLeadCity(e.target.value)}
+                  aria-label="Ciudad o municipio"
+                  className="w-full rounded-xl bg-[#220609] border border-[#F7F5E4]/14 px-3.5 py-2.5 font-sans-editorial text-[12.5px] text-[#F7F5E4] focus:outline-none focus:border-[#DF3733]"
+                >
+                  {NL_CITY_OPTIONS.map((cityOption) => (
+                    <option key={cityOption} value={cityOption} className="bg-[#170204]">
+                      {cityOption}
+                    </option>
                   ))}
+                </select>
+
+                <button
+                  type="submit"
+                  disabled={registering}
+                  className="w-full flex items-center justify-center gap-2 rounded-full bg-[#C22F29] hover:bg-[#DF3733] py-2.5 font-hud text-[11px] font-medium tracking-[0.2em] text-[#F7F5E4] uppercase transition-colors cursor-pointer"
+                >
+                  <span>{registering ? 'CONECTANDO...' : 'INICIAR CHAT EN LÍNEA'}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </button>
+              </form>
+            ) : (
+              <>
+                {/* Messages Viewport */}
+                <div
+                  ref={viewportRef}
+                  data-lenis-prevent
+                  className="max-h-[290px] overflow-y-auto px-4 py-3.5 space-y-3"
+                >
+                  {messages.map((message) => {
+                    const isUser = message.sender === 'user';
+                    return (
+                      <div
+                        key={message.id}
+                        className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
+                      >
+                        <div
+                          className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 font-sans-editorial text-[12.5px] leading-relaxed ${
+                            isUser
+                              ? 'bg-[#C22F29] text-[#F7F5E4] rounded-br-sm'
+                              : 'bg-[#F7F5E4]/10 text-[#F7F5E4]/95 border border-[#F7F5E4]/10 rounded-bl-sm'
+                          }`}
+                        >
+                          {message.text}
+                        </div>
+                        <span className="mt-1 px-1 font-hud text-[9.5px] tracking-[0.14em] text-[#F7F5E4]/45 uppercase">
+                          {message.timestamp}
+                        </span>
+                      </div>
+                    );
+                  })}
+
+                  {sending && (
+                    <div className="flex items-start">
+                      <div className="rounded-2xl rounded-bl-sm bg-[#F7F5E4]/10 border border-[#F7F5E4]/10 px-3.5 py-2.5">
+                        <div className="flex items-center gap-1.5">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#F7F5E4]/70 animate-bounce" />
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#F7F5E4]/70 animate-bounce [animation-delay:120ms]" />
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#F7F5E4]/70 animate-bounce [animation-delay:240ms]" />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {messages.length <= 2 && !sending && (
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {QUICK_PROMPTS.map((prompt) => (
+                        <button
+                          key={prompt}
+                          type="button"
+                          onClick={() => void dispatchMessage(prompt)}
+                          className="rounded-full border border-[#F7F5E4]/18 bg-[#F7F5E4]/6 px-3 py-1.5 font-sans-editorial text-[11.5px] font-medium text-[#F7F5E4]/90 hover:border-[#DF3733] hover:bg-[#C22F29]/25 transition-colors cursor-pointer"
+                        >
+                          {prompt}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
 
-            {/* Direct WhatsApp Hand-off Strip */}
-            <div className="flex items-center justify-between border-t border-[#F7F5E4]/10 bg-[#F7F5E4]/[0.03] px-4 py-2">
-              <span className="font-sans-editorial text-[11px] text-[#F7F5E4]/60">
-                ¿Despliegue urgente?
-              </span>
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-sans-editorial text-[11.5px] font-semibold text-[#25D366] hover:text-[#4AE383] transition-colors"
-              >
-                <span>Ir a WhatsApp</span>
-                <ArrowUpRight className="h-3 w-3" />
-              </a>
-            </div>
+                {/* Direct WhatsApp Hand-off Strip */}
+                <div className="flex items-center justify-between border-t border-[#F7F5E4]/10 bg-[#F7F5E4]/[0.03] px-4 py-2">
+                  <span className="font-sans-editorial text-[11px] text-[#F7F5E4]/60">
+                    ¿Despliegue urgente?
+                  </span>
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-sans-editorial text-[11.5px] font-semibold text-[#25D366] hover:text-[#4AE383] transition-colors"
+                  >
+                    <span>Ir a WhatsApp</span>
+                    <ArrowUpRight className="h-3 w-3" />
+                  </a>
+                </div>
 
-            {/* Input Form */}
-            <form
-              onSubmit={handleSubmit}
-              className="flex items-center gap-2 border-t border-[#F7F5E4]/12 p-3"
-            >
-              <input
-                type="text"
-                value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-                placeholder="Escribe tu mensaje..."
-                aria-label="Escribe tu mensaje"
-                className="flex-1 rounded-full bg-[#F7F5E4]/8 border border-[#F7F5E4]/14 px-4 py-2 font-sans-editorial text-[12.5px] text-[#F7F5E4] placeholder:text-[#F7F5E4]/45 focus:outline-none focus:border-[#DF3733]"
-              />
-              <button
-                type="submit"
-                disabled={!draft.trim() || sending}
-                aria-label="Enviar mensaje"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#C22F29] text-[#F7F5E4] hover:bg-[#DF3733] disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
-              >
-                <SendHorizontal className="h-4 w-4" />
-              </button>
-            </form>
+                {/* Input Form */}
+                <form
+                  onSubmit={handleSubmit}
+                  className="flex items-center gap-2 border-t border-[#F7F5E4]/12 p-3"
+                >
+                  <input
+                    type="text"
+                    value={draft}
+                    onChange={(event) => setDraft(event.target.value)}
+                    placeholder="Escribe tu mensaje..."
+                    aria-label="Escribe tu mensaje"
+                    className="flex-1 rounded-full bg-[#F7F5E4]/8 border border-[#F7F5E4]/14 px-4 py-2 font-sans-editorial text-[12.5px] text-[#F7F5E4] placeholder:text-[#F7F5E4]/45 focus:outline-none focus:border-[#DF3733]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!draft.trim() || sending}
+                    aria-label="Enviar mensaje"
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#C22F29] text-[#F7F5E4] hover:bg-[#DF3733] disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
+                  >
+                    <SendHorizontal className="h-4 w-4" />
+                  </button>
+                </form>
+              </>
+            )}
           </motion.section>
         )}
       </AnimatePresence>

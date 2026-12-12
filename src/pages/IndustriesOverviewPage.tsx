@@ -11,6 +11,7 @@ import {
 import { ArrowUpRight } from 'lucide-react';
 import { INDUSTRIES_CATALOG, INDUSTRIES_MEDIA } from '../data/industriesData';
 import { InfiniteReviewsMarquee } from '../components/services/InfiniteReviewsMarquee';
+import { WhatsAppInlineButton } from '../components/shared/WhatsAppInlineButton';
 
 interface IndustriesOverviewPageProps {
   onOpenContact: (topic?: string) => void;
@@ -215,6 +216,10 @@ export function IndustriesOverviewPage({
                       >
                         COTIZAR
                       </button>
+                      <WhatsAppInlineButton
+                        topic={`Industria ${active.shortTitle}`}
+                        variant="onDark"
+                      />
                     </div>
                   </motion.div>
                 </AnimatePresence>
@@ -497,7 +502,7 @@ export function IndustriesOverviewPage({
                     </span>
                   </div>
 
-                  <div className="mt-8 flex flex-wrap items-center gap-4">
+                  <div className="mt-8 flex flex-wrap items-center gap-3.5">
                     <button
                       type="button"
                       onClick={() => onOpenContact(selectedSector.contactTopic)}
@@ -507,6 +512,11 @@ export function IndustriesOverviewPage({
                       <span>DISEÑAR ESQUEMA PARA MI SECTOR</span>
                       <ArrowUpRight className="h-4 w-4" />
                     </button>
+
+                    <WhatsAppInlineButton
+                      topic={`Industria ${selectedSector.shortTitle}`}
+                      variant="onDark"
+                    />
 
                     <Link
                       to={selectedSector.route}

@@ -10,10 +10,14 @@ import {
 } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { SERVICES_MEDIA } from '../data/servicesData';
+import { SERVICE_EDITORIAL_PROFILES } from '../data/serviceEditorialData';
+import { ServiceEditorialAndFaq } from '../components/services/ServiceEditorialAndFaq';
 import { InfiniteReviewsMarquee } from '../components/services/InfiniteReviewsMarquee';
+import { WhatsAppInlineButton } from '../components/shared/WhatsAppInlineButton';
 
 interface ServiceSeguridadPrivadaPageProps {
   onOpenContact: (topic?: string) => void;
+  onOpenBrochure?: () => void;
 }
 
 const ENVIRONMENTS = [
@@ -96,10 +100,12 @@ function IrisEnvironmentSlide({
 
 export function ServiceSeguridadPrivadaPage({
   onOpenContact,
+  onOpenBrochure,
 }: ServiceSeguridadPrivadaPageProps) {
   const eclipseRef = useRef<HTMLElement>(null);
   const irisRef = useRef<HTMLElement>(null);
   const [envIdx, setEnvIdx] = useState(0);
+  const serviceExcerpt = SERVICE_EDITORIAL_PROFILES['seguridad-privada'].excerpt;
 
   // Act 1: 24/7 Day-to-Night Eclipse
   const { scrollYProgress: eclipseProgress } = useScroll({
@@ -193,6 +199,9 @@ export function ServiceSeguridadPrivadaPage({
               Protección continua de sol a sombra
               <span className="text-[#C22F29]">.</span>
             </h1>
+            <p className="font-sans-editorial mt-4 max-w-2xl text-center text-sm leading-relaxed opacity-85 md:text-base">
+              {serviceExcerpt}
+            </p>
 
             {/* Sculpted Crossfading Panorama */}
             <div className="relative mt-7 h-[42vh] w-full max-w-4xl overflow-hidden rounded-[44px] shadow-[0_30px_80px_rgba(0,0,0,0.35)]">
@@ -284,15 +293,21 @@ export function ServiceSeguridadPrivadaPage({
                   </span>
                 ))}
               </div>
-              <button
-                type="button"
-                onClick={() => onOpenContact(activeEnv.contactTopic)}
-                data-cursor="COTIZAR"
-                className="mt-8 inline-flex items-center gap-2.5 rounded-full bg-[#C22F29] px-6 py-3.5 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733]"
-              >
-                <span>COTIZAR {activeEnv.title}</span>
-                <ArrowUpRight className="h-4 w-4" />
-              </button>
+              <div className="mt-8 flex flex-wrap items-center gap-3 lg:justify-end">
+                <button
+                  type="button"
+                  onClick={() => onOpenContact(activeEnv.contactTopic)}
+                  data-cursor="COTIZAR"
+                  className="inline-flex items-center gap-2.5 rounded-full bg-[#C22F29] px-6 py-3.5 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733] cursor-pointer"
+                >
+                  <span>COTIZAR {activeEnv.title}</span>
+                  <ArrowUpRight className="h-4 w-4" />
+                </button>
+                <WhatsAppInlineButton
+                  topic={`Seguridad Privada · ${activeEnv.title}`}
+                  variant="onDark"
+                />
+              </div>
             </div>
           </div>
 
@@ -373,15 +388,21 @@ export function ServiceSeguridadPrivadaPage({
               </div>
 
               <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
-                <button
-                  type="button"
-                  onClick={() => onOpenContact('Industrial')}
-                  data-cursor="COTIZAR"
-                  className="inline-flex items-center gap-2.5 rounded-full bg-[#C22F29] px-7 py-4 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733]"
-                >
-                  <span>SOLICITAR GUARDIAS</span>
-                  <ArrowUpRight className="h-4 w-4" />
-                </button>
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => onOpenContact('Industrial')}
+                    data-cursor="COTIZAR"
+                    className="inline-flex items-center gap-2.5 rounded-full bg-[#C22F29] px-7 py-4 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733] cursor-pointer"
+                  >
+                    <span>SOLICITAR GUARDIAS</span>
+                    <ArrowUpRight className="h-4 w-4" />
+                  </button>
+                  <WhatsAppInlineButton
+                    topic="Guardias de Seguridad Privada"
+                    variant="onLight"
+                  />
+                </div>
 
                 <Link
                   to="/servicios/estudio-de-prevencion-y-riesgos"
@@ -395,6 +416,12 @@ export function ServiceSeguridadPrivadaPage({
           </div>
         </div>
       </section>
+
+      <ServiceEditorialAndFaq
+        serviceKey="seguridad-privada"
+        onOpenContact={onOpenContact}
+        onOpenBrochure={onOpenBrochure}
+      />
 
       <InfiniteReviewsMarquee focus="seguridad-privada" />
     </div>

@@ -9,10 +9,14 @@ import {
 } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { SERVICES_MEDIA } from '../data/servicesData';
+import { SERVICE_EDITORIAL_PROFILES } from '../data/serviceEditorialData';
+import { ServiceEditorialAndFaq } from '../components/services/ServiceEditorialAndFaq';
 import { InfiniteReviewsMarquee } from '../components/services/InfiniteReviewsMarquee';
+import { WhatsAppInlineButton } from '../components/shared/WhatsAppInlineButton';
 
 interface ServicePrevencionRiesgosPageProps {
   onOpenContact: (topic?: string) => void;
+  onOpenBrochure?: () => void;
 }
 
 const VULNERABILITY_PINS = [
@@ -56,11 +60,14 @@ const VULNERABILITY_PINS = [
 
 export function ServicePrevencionRiesgosPage({
   onOpenContact,
+  onOpenBrochure,
 }: ServicePrevencionRiesgosPageProps) {
   const scannerRef = useRef<HTMLElement>(null);
   const pullbackRef = useRef<HTMLElement>(null);
   const [scanPct, setScanPct] = useState(14);
   const [lensSplit, setLensSplit] = useState(52);
+  const serviceExcerpt =
+    SERVICE_EDITORIAL_PROFILES['prevencion-riesgos'].excerpt;
 
   // Act 1: X-Ray Architectural Laser Scanner
   const { scrollYProgress: scanProgress } = useScroll({
@@ -108,6 +115,9 @@ export function ServicePrevencionRiesgosPage({
                 Anticiparse es proteger mejor
                 <span className="text-[#C22F29]">.</span>
               </h1>
+              <p className="font-sans-editorial mt-3 max-w-2xl text-sm leading-relaxed text-[#4F3F3C] md:text-base">
+                {serviceExcerpt}
+              </p>
             </div>
             <div className="font-hud text-[11px] tracking-[0.24em] text-[#4F3F3C] uppercase">
               ESCANEO PERIMETRAL · <span className="text-[#C22F29]">{scanPct}%</span>
@@ -351,15 +361,21 @@ export function ServicePrevencionRiesgosPage({
           </div>
 
           <div className="mt-12 flex flex-wrap items-center justify-between gap-4">
-            <button
-              type="button"
-              onClick={() => onOpenContact('Prevención y Riesgos')}
-              data-cursor="COTIZAR"
-              className="inline-flex items-center gap-2.5 rounded-full bg-[#C22F29] px-7 py-4 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733]"
-            >
-              <span>AGENDAR ESTUDIO EN SITIO</span>
-              <ArrowUpRight className="h-4 w-4" />
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => onOpenContact('Prevención y Riesgos')}
+                data-cursor="COTIZAR"
+                className="inline-flex items-center gap-2.5 rounded-full bg-[#C22F29] px-7 py-4 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733] cursor-pointer"
+              >
+                <span>AGENDAR ESTUDIO EN SITIO</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </button>
+              <WhatsAppInlineButton
+                topic="Estudio de Áreas de Prevención y Riesgos"
+                variant="onLight"
+              />
+            </div>
 
             <Link
               to="/servicios/revision-de-personal"
@@ -371,6 +387,12 @@ export function ServicePrevencionRiesgosPage({
           </div>
         </div>
       </section>
+
+      <ServiceEditorialAndFaq
+        serviceKey="prevencion-riesgos"
+        onOpenContact={onOpenContact}
+        onOpenBrochure={onOpenBrochure}
+      />
 
       <InfiniteReviewsMarquee focus="prevencion" />
     </div>

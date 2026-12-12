@@ -10,10 +10,14 @@ import {
 } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { SERVICES_MEDIA } from '../data/servicesData';
+import { SERVICE_EDITORIAL_PROFILES } from '../data/serviceEditorialData';
+import { ServiceEditorialAndFaq } from '../components/services/ServiceEditorialAndFaq';
 import { InfiniteReviewsMarquee } from '../components/services/InfiniteReviewsMarquee';
+import { WhatsAppInlineButton } from '../components/shared/WhatsAppInlineButton';
 
 interface ServiceRevisionPersonalPageProps {
   onOpenContact: (topic?: string) => void;
+  onOpenBrochure?: () => void;
 }
 
 const VETTING_RINGS = [
@@ -62,11 +66,14 @@ const DUAL_MODES = {
 
 export function ServiceRevisionPersonalPage({
   onOpenContact,
+  onOpenBrochure,
 }: ServiceRevisionPersonalPageProps) {
   const focusRef = useRef<HTMLElement>(null);
   const sealRef = useRef<HTMLElement>(null);
   const [ringIdx, setRingIdx] = useState(0);
   const [mode, setMode] = useState<'reclutamiento' | 'control'>('reclutamiento');
+  const serviceExcerpt =
+    SERVICE_EDITORIAL_PROFILES['revision-personal'].excerpt;
 
   // Act 1: Optical Depth-of-Field Focus Sticky Hero
   const { scrollYProgress: focusProgress } = useScroll({
@@ -162,6 +169,9 @@ export function ServiceRevisionPersonalPage({
                 El equipo correcto, desde el inicio
                 <span className="text-[#C22F29]">.</span>
               </h1>
+              <p className="font-sans-editorial mx-auto mt-3 max-w-2xl rounded-full bg-[#170204]/75 px-5 py-2 text-xs leading-relaxed text-[#F7F5E4]/90 backdrop-blur-md md:text-sm">
+                {serviceExcerpt}
+              </p>
             </div>
           </div>
 
@@ -352,11 +362,16 @@ export function ServiceRevisionPersonalPage({
                     type="button"
                     onClick={() => onOpenContact('Empresarial')}
                     data-cursor="COTIZAR"
-                    className="inline-flex items-center gap-2.5 rounded-full bg-[#C22F29] px-7 py-4 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733]"
+                    className="inline-flex items-center gap-2.5 rounded-full bg-[#C22F29] px-7 py-4 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733] cursor-pointer"
                   >
                     <span>EVALUAR A MI EQUIPO</span>
                     <ArrowUpRight className="h-4 w-4" />
                   </button>
+
+                  <WhatsAppInlineButton
+                    topic="Revisión de Personal"
+                    variant="onDark"
+                  />
 
                   <Link
                     to="/servicios/supervision-en-operaciones"
@@ -381,6 +396,12 @@ export function ServiceRevisionPersonalPage({
           </AnimatePresence>
         </div>
       </section>
+
+      <ServiceEditorialAndFaq
+        serviceKey="revision-personal"
+        onOpenContact={onOpenContact}
+        onOpenBrochure={onOpenBrochure}
+      />
 
       <InfiniteReviewsMarquee focus="personal" />
     </div>

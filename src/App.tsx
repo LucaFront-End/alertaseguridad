@@ -3,15 +3,22 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { HOME_DATA } from './data/homeData';
 import { fetchHomeContent } from './lib/wixHeadless';
+import { captureInitialLandingOrigin } from './lib/whatsapp';
 import type { HomePageData } from './types/cms';
 import { SmoothScrollProvider } from './components/shell/SmoothScrollProvider';
 import { TacticalCursor } from './components/shell/TacticalCursor';
 import { FloatingHeader } from './components/shell/FloatingHeader';
 import { FloatingAssistDock } from './components/shell/FloatingAssistDock';
+import { RepseFloatingCard } from './components/shell/RepseFloatingCard';
+import { BrochureModal } from './components/shell/BrochureModal';
 import { ScrollSectorRail } from './components/shell/ScrollSectorRail';
 import { CommandFinale } from './components/home/CommandFinale';
 import { ContactDrawer } from './components/home/ContactDrawer';
 import { HomePage } from './pages/HomePage';
+import { HomeLightProposalPage } from './pages/HomeLightProposalPage';
+import { NosotrosPage } from './pages/NosotrosPage';
+import { BolsaTrabajoPage } from './pages/BolsaTrabajoPage';
+import { ContactoPage } from './pages/ContactoPage';
 import { ServicesOverviewPage } from './pages/ServicesOverviewPage';
 import { ServiceSeguridadPrivadaPage } from './pages/ServiceSeguridadPrivadaPage';
 import { ServicePrevencionRiesgosPage } from './pages/ServicePrevencionRiesgosPage';
@@ -27,9 +34,12 @@ import { IndustryEventosPage } from './pages/IndustryEventosPage';
 export default function App() {
   const [content, setContent] = useState<HomePageData>(HOME_DATA);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [selectedVertical, setSelectedVertical] = useState<string>('Industrial');
+  const [brochureOpen, setBrochureOpen] = useState(false);
+  const [selectedVertical, setSelectedVertical] = useState<string>('Fábricas');
+  const [promoCode, setPromoCode] = useState<string>('');
 
   useEffect(() => {
+    captureInitialLandingOrigin();
     let active = true;
     fetchHomeContent().then((data) => {
       if (active) setContent(data);
@@ -39,12 +49,17 @@ export default function App() {
     };
   }, []);
 
-  const openContact = (verticalTitle?: string) => {
+  const openContact = (verticalTitle?: string, specialCode?: string) => {
     if (verticalTitle) {
       setSelectedVertical(verticalTitle);
     }
+    if (specialCode !== undefined) {
+      setPromoCode(specialCode);
+    }
     setDrawerOpen(true);
   };
+
+  const openBrochure = () => setBrochureOpen(true);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -59,6 +74,7 @@ export default function App() {
             <FloatingHeader
               emblemUrl={content.brand.emblemUrl}
               onOpenContact={() => openContact()}
+              onOpenBrochure={openBrochure}
             />
 
             <ScrollSectorRail />
@@ -72,25 +88,76 @@ export default function App() {
                   }
                 />
                 <Route
+                  path="/propuesta-clara"
+                  element={
+                    <HomeLightProposalPage
+                      content={content}
+                      onOpenContact={openContact}
+                      onOpenBrochure={openBrochure}
+                    />
+                  }
+                />
+                <Route
+                  path="/inicio-claro"
+                  element={
+                    <HomeLightProposalPage
+                      content={content}
+                      onOpenContact={openContact}
+                      onOpenBrochure={openBrochure}
+                    />
+                  }
+                />
+                <Route
+                  path="/nosotros"
+                  element={
+                    <NosotrosPage
+                      onOpenContact={openContact}
+                      onOpenBrochure={openBrochure}
+                    />
+                  }
+                />
+                <Route
+                  path="/bolsa-de-trabajo"
+                  element={<BolsaTrabajoPage />}
+                />
+                <Route
+                  path="/contacto"
+                  element={<ContactoPage onOpenBrochure={openBrochure} />}
+                />
+                <Route
                   path="/servicios"
-                  element={<ServicesOverviewPage onOpenContact={openContact} />}
+                  element={
+                    <ServicesOverviewPage
+                      onOpenContact={openContact}
+                      onOpenBrochure={openBrochure}
+                    />
+                  }
                 />
                 <Route
                   path="/servicios/seguridad-privada"
                   element={
-                    <ServiceSeguridadPrivadaPage onOpenContact={openContact} />
+                    <ServiceSeguridadPrivadaPage
+                      onOpenContact={openContact}
+                      onOpenBrochure={openBrochure}
+                    />
                   }
                 />
                 <Route
                   path="/servicios/estudio-de-prevencion-y-riesgos"
                   element={
-                    <ServicePrevencionRiesgosPage onOpenContact={openContact} />
+                    <ServicePrevencionRiesgosPage
+                      onOpenContact={openContact}
+                      onOpenBrochure={openBrochure}
+                    />
                   }
                 />
                 <Route
                   path="/servicios/revision-de-personal"
                   element={
-                    <ServiceRevisionPersonalPage onOpenContact={openContact} />
+                    <ServiceRevisionPersonalPage
+                      onOpenContact={openContact}
+                      onOpenBrochure={openBrochure}
+                    />
                   }
                 />
                 <Route
@@ -98,6 +165,7 @@ export default function App() {
                   element={
                     <ServiceSupervisionOperacionesPage
                       onOpenContact={openContact}
+                      onOpenBrochure={openBrochure}
                     />
                   }
                 />
@@ -139,6 +207,11 @@ export default function App() {
             <CommandFinale
               brand={content.brand}
               onOpenContact={() => openContact()}
+              onOpenBrochure={openBrochure}
+            />
+
+            <RepseFloatingCard
+              onQuoteWithCode={(code) => openContact(undefined, code)}
             />
 
             <FloatingAssistDock
@@ -147,11 +220,16 @@ export default function App() {
               phoneDisplay={content.brand.phoneDisplay}
             />
 
+            <BrochureModal
+              isOpen={brochureOpen}
+              onClose={() => setBrochureOpen(false)}
+            />
+
             <ContactDrawer
               isOpen={drawerOpen}
               initialVertical={selectedVertical}
+              initialPromoCode={promoCode}
               onClose={() => setDrawerOpen(false)}
-              whatsappUrl={content.brand.whatsappUrl}
               phoneDisplay={content.brand.phoneDisplay}
             />
           </div>
