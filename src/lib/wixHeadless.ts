@@ -164,6 +164,16 @@ export interface WixChatReply {
 function buildLocalConciergeReply(text: string): string {
   const normalized = text.toLowerCase();
 
+  if (
+    normalized.includes('permiso') ||
+    normalized.includes('dcsesspnl') ||
+    normalized.includes('licencia') ||
+    normalized.includes('autorizacion') ||
+    normalized.includes('autorización')
+  ) {
+    return 'Contamos con Permiso Estatal vigente en Monterrey, Nuevo León (DCSESSPNL/798-26/I) y Registro REPSE vigente ante la STPS.';
+  }
+
   if (normalized.includes('repse')) {
     return 'Contamos con registro REPSE vigente ante la STPS, garantizando servicios especializados 100% deducibles y cumplimiento laboral completo.';
   }
