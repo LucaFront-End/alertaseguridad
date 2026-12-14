@@ -99,10 +99,7 @@ function recordLocalQueueBackup(collection: string, payload: unknown): void {
   }
 }
 
-async function insertViaDirectRestApi(
-  collectionId: string,
-  data: Record<string, unknown>
-): Promise<string | undefined> {
+async function fetchAnonymousWixToken(): Promise<string> {
   const tokenRes = await fetch('https://www.wixapis.com/oauth2/token', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -118,11 +115,49 @@ async function insertViaDirectRestApi(
   if (!tokenJson.access_token) {
     throw new Error('Missing anonymous access_token');
   }
+  return tokenJson.access_token;
+}
+
+async function queryVacanciesViaDirectRestApi(): Promise<
+  Array<Record<string, unknown>>
+> {
+  const accessToken = await fetchAnonymousWixToken();
+  const queryRes = await fetch('https://www.wixapis.com/wix-data/v2/items/query', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      dataCollectionId: WIX_CAREERS_COLLECTION,
+      query: {
+        filter: { tipoRegistro: { $ne: 'Postulación Candidato' } },
+        paging: { limit: 50 },
+      },
+    }),
+  });
+  if (!queryRes.ok) {
+    throw new Error(`Wix Data query HTTP ${queryRes.status}`);
+  }
+  const json = (await queryRes.json()) as {
+    dataItems?: Array<{ id?: string; data?: Record<string, unknown> }>;
+  };
+  return (json.dataItems || []).map((entry) => ({
+    ...(entry.data || {}),
+    _id: entry.id || entry.data?._id,
+  }));
+}
+
+async function insertViaDirectRestApi(
+  collectionId: string,
+  data: Record<string, unknown>
+): Promise<string | undefined> {
+  const accessToken = await fetchAnonymousWixToken();
 
   const insertRes = await fetch('https://www.wixapis.com/wix-data/v2/items', {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${tokenJson.access_token}`,
+      Authorization: `Bearer ${accessToken}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
@@ -204,7 +239,8 @@ function normalizeWixVacancy(raw: Record<string, unknown>, idx: number): JobVaca
         'Sueldo semanal competitivo + Prestaciones de Ley + IMSS'
     ),
     excerpt: String(
-      raw.descripcion ||
+      raw.description ||
+        raw.descripcion ||
         raw.excerpt ||
         'Control de accesos, resguardo perimetral y operación formal con capacitación continua.'
     ),
@@ -216,7 +252,12 @@ function normalizeWixVacancy(raw: Record<string, unknown>, idx: number): JobVaca
       'IMSS al 100% desde el primer día',
       'Uniforme o traje proporcionado sin costo',
     ]),
-    active: raw.activa === undefined ? true : Boolean(raw.activa),
+    active:
+      raw.activa !== undefined
+        ? Boolean(raw.activa)
+        : raw.active !== undefined
+          ? Boolean(raw.active)
+          : true,
   };
 }
 
@@ -229,24 +270,39 @@ export async function fetchServicesCatalog(): Promise<ServicesCatalogData> {
 }
 
 export async function fetchJobVacancies(): Promise<JobVacancy[]> {
-  try {
-    const res = await wixClient.items.query(WIX_CAREERS_COLLECTION).limit(50).find();
-    const rawItems = (res.items || []) as Array<Record<string, unknown>>;
-    const cmsVacancies = rawItems
-      .filter(
-        (item) =>
-          item.esVacante === true ||
-          String(item.tipoRegistro || '').toLowerCase() === 'vacante'
-      )
-      .map((item, idx) => normalizeWixVacancy(item, idx))
-      .filter((v) => v.active);
+  let rawItems: Array<Record<string, unknown>> = [];
 
-    if (cmsVacancies.length > 0) {
-      return cmsVacancies;
-    }
+  try {
+    const res = await wixClient.items
+      .query(WIX_CAREERS_COLLECTION)
+      .ne('tipoRegistro', 'Postulación Candidato')
+      .limit(50)
+      .find();
+    rawItems = (res.items || []) as Array<Record<string, unknown>>;
   } catch {
-    // Fall back gracefully to curated vacancies if collection has no public read permission or no tagged vacancies yet
+    try {
+      rawItems = await queryVacanciesViaDirectRestApi();
+    } catch {
+      rawItems = [];
+    }
   }
+
+  const cmsVacancies = rawItems
+    .filter((item) => {
+      if (item.esVacante === false) return false;
+      const tipo = String(item.tipoRegistro || '').toLowerCase();
+      if (tipo.includes('postulaci')) return false;
+      if (item.vacanteId || String(item.folio || '').startsWith('BT-')) return false;
+      if (item.esVacante === true || tipo === 'vacante') return true;
+      return Boolean(item.title || item.titulo || item.puesto);
+    })
+    .map((item, idx) => normalizeWixVacancy(item, idx))
+    .filter((v) => v.active);
+
+  if (cmsVacancies.length > 0) {
+    return cmsVacancies;
+  }
+
   return CAREERS_VACANCIES.filter((v) => v.active);
 }
 
@@ -256,21 +312,40 @@ export async function submitSecurityInquiry(
   const ref = `ALR-${Math.floor(1000 + Math.random() * 9000)}`;
   const fecha = new Date().toISOString();
 
+  const landingInicial = getInitialLandingOrigin();
+  const schemeValue = payload.scheme || payload.notes || 'Permanente 24/7';
+  const summaryLines = [
+    `Folio: ${ref}`,
+    `Tipo: Cotización de Seguridad`,
+    `Servicio/Industria: ${payload.vertical}`,
+    `Esquema/Porte: ${schemeValue}`,
+    `Ciudad: ${payload.city}`,
+    `Correo: ${payload.email}`,
+    payload.promoCode ? `Código Especial: ${payload.promoCode}` : '',
+    `Origen: ${payload.sourcePage} (Landing: ${landingInicial})`,
+  ]
+    .filter(Boolean)
+    .join(' | ');
+
   const record: Record<string, unknown> = {
-    title: `${payload.companyOrName} · ${payload.vertical} (${ref})`,
+    title: payload.email,
+    asunto: `${payload.companyOrName} · ${payload.vertical} (${ref})`,
     folio: ref,
     tipoFormulario: 'Cotización de Seguridad',
     nombre: payload.companyOrName,
     empresa: payload.companyOrName,
     telefono: payload.phone,
+    telfono: payload.phone,
     email: payload.email,
     ciudad: payload.city,
     servicioIndustria: payload.vertical,
-    esquemaPorte: payload.scheme || payload.notes || 'Permanente 24/7',
+    servicioDeInteres: `${payload.vertical} · ${schemeValue}`,
+    esquemaPorte: schemeValue,
     codigoEspecial: payload.promoCode || '',
     notas: payload.notes || '',
+    mensaje: summaryLines,
     paginaOrigen: payload.sourcePage,
-    landingInicial: getInitialLandingOrigin(),
+    landingInicial,
     fecha,
   };
 
@@ -290,16 +365,22 @@ export async function submitBrochureLead(
   const ref = `BRO-${Math.floor(1000 + Math.random() * 9000)}`;
   const fecha = new Date().toISOString();
 
+  const landingInicial = getInitialLandingOrigin();
+
   const record: Record<string, unknown> = {
-    title: `${payload.name} · Descarga Brochure (${ref})`,
+    title: payload.email,
+    asunto: `${payload.name} · Descarga Brochure (${ref})`,
     folio: ref,
     tipoFormulario: 'Descarga Brochure PDF',
     nombre: payload.name,
     telefono: payload.phone,
+    telfono: payload.phone,
     email: payload.email,
     ciudad: payload.city,
+    servicioDeInteres: 'Descarga Brochure Institucional PDF',
+    mensaje: `Folio: ${ref} | Descarga Brochure PDF | Ciudad: ${payload.city} | Correo: ${payload.email} | Origen: ${payload.sourcePage} (Landing: ${landingInicial})`,
     paginaOrigen: payload.sourcePage,
-    landingInicial: getInitialLandingOrigin(),
+    landingInicial,
     fecha,
   };
 
@@ -320,13 +401,17 @@ export async function registerChatLead(
   const fecha = new Date().toISOString();
 
   const record: Record<string, unknown> = {
-    title: `${payload.name} · Chat en Línea (${ref})`,
+    title: payload.email,
+    asunto: `${payload.name} · Chat en Línea (${ref})`,
     folio: ref,
     tipoFormulario: 'Pre-registro Chat en Línea',
     nombre: payload.name,
     telefono: payload.phone,
+    telfono: payload.phone,
     email: payload.email,
     ciudad: payload.city,
+    servicioDeInteres: 'Chat en Línea ALERTA',
+    mensaje: `Folio: ${ref} | Chat en Línea | Ciudad: ${payload.city} | Correo: ${payload.email} | Página: ${payload.currentPage} (Landing: ${payload.sourceLanding})`,
     paginaOrigen: payload.currentPage,
     landingInicial: payload.sourceLanding,
     fecha,
@@ -348,8 +433,25 @@ export async function submitJobApplication(
   const ref = `BT-${Math.floor(1000 + Math.random() * 9000)}`;
   const fecha = new Date().toISOString();
 
+  const landingInicial = getInitialLandingOrigin();
+  const descriptionSummary = [
+    `Folio: ${ref}`,
+    `Vacante: ${payload.vacancyTitle}`,
+    `Municipio: ${payload.city}`,
+    `Turno: ${payload.shiftPreference}`,
+    `Porte: ${payload.attirePreference || 'Uniforme o Traje'}`,
+    `Teléfono: ${payload.phone}`,
+    `Correo: ${payload.email}`,
+    payload.experience ? `Experiencia: ${payload.experience}` : '',
+    payload.cvUrl ? `CV: ${payload.cvUrl}` : '',
+    `Origen: ${payload.sourcePage} (Landing: ${landingInicial})`,
+  ]
+    .filter(Boolean)
+    .join(' | ');
+
   const record: Record<string, unknown> = {
     title: `${payload.name} · ${payload.vacancyTitle} (${ref})`,
+    description: descriptionSummary,
     folio: ref,
     tipoRegistro: 'Postulación Candidato',
     nombre: payload.name,
@@ -366,7 +468,7 @@ export async function submitJobApplication(
     experiencia: payload.experience,
     enlaceCv: payload.cvUrl || '',
     paginaOrigen: payload.sourcePage,
-    landingInicial: getInitialLandingOrigin(),
+    landingInicial,
     fecha,
   };
 
