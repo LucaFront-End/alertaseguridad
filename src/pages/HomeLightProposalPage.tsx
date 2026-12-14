@@ -5,6 +5,7 @@ import { ProtocolMonoliths } from '../components/home/ProtocolMonoliths';
 import { StickyVerticalsReel } from '../components/home/StickyVerticalsReel';
 import { DeploymentModalitiesStage } from '../components/home/DeploymentModalitiesStage';
 import { TerritoryAndTrust } from '../components/home/TerritoryAndTrust';
+import { CareersTeaserSection } from '../components/home/CareersTeaserSection';
 import { FinalCtaSection } from '../components/home/FinalCtaSection';
 
 interface HomeLightProposalPageProps {
@@ -51,6 +52,8 @@ export function HomeLightProposalPage({
       <DeploymentModalitiesStage
         onOpenContact={(topic) => onOpenContact(topic)}
       />
+
+      <CareersTeaserSection />
 
       <FinalCtaSection
         brand={content.brand}

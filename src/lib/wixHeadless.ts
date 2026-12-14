@@ -1,19 +1,30 @@
+import { createClient, OAuthStrategy } from '@wix/sdk';
+import { items } from '@wix/data';
 import { HOME_DATA } from '../data/homeData';
 import { SERVICES_CATALOG } from '../data/servicesData';
 import { CAREERS_VACANCIES } from '../data/careersData';
+import { getInitialLandingOrigin } from './whatsapp';
 import type {
   HomePageData,
   JobVacancy,
   ServicesCatalogData,
 } from '../types/cms';
 
-/**
- * Wix Headless Adapter (Phase 2 Ready)
- * -----------------------------------
- * Connects static collections and form submissions cleanly to `@wix/sdk` + `@wix/data`
- * (`Servicios`, `Testimonios`, `Clientes`, `Zonas`, `Vacantes`, `Postulaciones`,
- * `Cotizaciones`, `LeadsBrochure`, `LeadsChat`) once `VITE_WIX_CLIENT_ID` is set.
- */
+export const WIX_CLIENT_ID =
+  (import.meta.env.VITE_WIX_CLIENT_ID as string | undefined) ||
+  '3ef79823-ee23-40bc-9e1b-71b21bc247d4';
+
+export const WIX_CONTACT_COLLECTION = 'Contactopersonalizado';
+export const WIX_CAREERS_COLLECTION = 'Bolsadetrabajo';
+
+function createStatelessWixClient() {
+  return createClient({
+    modules: { items },
+    auth: OAuthStrategy({ clientId: WIX_CLIENT_ID }),
+  });
+}
+
+const wixClient = createStatelessWixClient();
 
 export interface SecurityInquiryPayload {
   vertical: string;
@@ -29,6 +40,7 @@ export interface SecurityInquiryPayload {
 
 export interface SecurityInquiryResult {
   ok: boolean;
+  wixId?: string;
   mode: 'wix-headless' | 'local-preview';
   referenceCode: string;
 }
@@ -53,19 +65,22 @@ export interface ChatLeadPayload {
 export interface JobApplicationPayload {
   vacancyId: string;
   vacancyTitle: string;
+  area?: string;
   name: string;
   phone: string;
   email: string;
   city: string;
   shiftPreference: string;
+  attirePreference?: string;
+  availability?: string;
   experience: string;
+  cvUrl?: string;
   sourcePage: string;
 }
 
-const WIX_CLIENT_ID = import.meta.env.VITE_WIX_CLIENT_ID as string | undefined;
 const CMS_QUEUE_KEY = 'alerta_cms_leads_queue';
 
-function recordCmsSubmission(collection: string, payload: unknown): void {
+function recordLocalQueueBackup(collection: string, payload: unknown): void {
   if (typeof window === 'undefined') return;
   try {
     const raw = window.localStorage.getItem(CMS_QUEUE_KEY);
@@ -84,6 +99,127 @@ function recordCmsSubmission(collection: string, payload: unknown): void {
   }
 }
 
+async function insertViaDirectRestApi(
+  collectionId: string,
+  data: Record<string, unknown>
+): Promise<string | undefined> {
+  const tokenRes = await fetch('https://www.wixapis.com/oauth2/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      clientId: WIX_CLIENT_ID,
+      grantType: 'anonymous',
+    }),
+  });
+  if (!tokenRes.ok) {
+    throw new Error(`OAuth token HTTP ${tokenRes.status}`);
+  }
+  const tokenJson = (await tokenRes.json()) as { access_token?: string };
+  if (!tokenJson.access_token) {
+    throw new Error('Missing anonymous access_token');
+  }
+
+  const insertRes = await fetch('https://www.wixapis.com/wix-data/v2/items', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${tokenJson.access_token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      dataCollectionId: collectionId,
+      dataItem: { data },
+    }),
+  });
+  if (!insertRes.ok) {
+    const errText = await insertRes.text();
+    throw new Error(`Wix Data insert HTTP ${insertRes.status}: ${errText}`);
+  }
+  const insertedJson = (await insertRes.json()) as {
+    dataItem?: { id?: string };
+  };
+  return insertedJson.dataItem?.id;
+}
+
+async function insertWixCollectionItem(
+  collectionId: string,
+  data: Record<string, unknown>
+): Promise<{ synced: boolean; wixId?: string }> {
+  recordLocalQueueBackup(collectionId, data);
+
+  try {
+    const inserted = await wixClient.items.insert(collectionId, data);
+    return {
+      synced: true,
+      wixId: typeof inserted._id === 'string' ? inserted._id : undefined,
+    };
+  } catch {
+    try {
+      const restId = await insertViaDirectRestApi(collectionId, data);
+      return { synced: true, wixId: restId };
+    } catch (restErr) {
+      console.warn(
+        `CMS notice inserting into ${collectionId} (revisar permisos de escritura pública en colección):`,
+        restErr
+      );
+      return { synced: false };
+    }
+  }
+}
+
+function normalizeWixVacancy(raw: Record<string, unknown>, idx: number): JobVacancy {
+  const toStringList = (val: unknown, fallback: string[]): string[] => {
+    if (Array.isArray(val)) {
+      const clean = val.map((item) => String(item).trim()).filter(Boolean);
+      return clean.length > 0 ? clean : fallback;
+    }
+    if (typeof val === 'string') {
+      const clean = val
+        .split(/\r?\n|•/)
+        .map((line) => line.trim())
+        .filter(Boolean);
+      return clean.length > 0 ? clean : fallback;
+    }
+    return fallback;
+  };
+
+  const rawArea = String(raw.area || raw.categoria || 'Operaciones');
+  const validArea: JobVacancy['area'] =
+    rawArea === 'Corporativo' ||
+    rawArea === 'Supervisión' ||
+    rawArea === 'Monitoreo'
+      ? rawArea
+      : 'Operaciones';
+
+  return {
+    id: String(raw._id || raw.slug || `wix-vac-${idx + 1}`),
+    code: String(raw.codigo || raw.code || `VAC-0${idx + 1}`),
+    title: String(raw.title || raw.titulo || raw.puesto || 'Guardia de Seguridad'),
+    area: validArea,
+    city: String(raw.ciudad || raw.city || 'Monterrey'),
+    shift: String(raw.turno || raw.shift || 'Turnos 12x12 y 24x24'),
+    attire: String(raw.porte || raw.attire || 'Uniforme o Traje'),
+    compensation: String(
+      raw.compensacion ||
+        raw.sueldo ||
+        'Sueldo semanal competitivo + Prestaciones de Ley + IMSS'
+    ),
+    excerpt: String(
+      raw.descripcion ||
+        raw.excerpt ||
+        'Control de accesos, resguardo perimetral y operación formal con capacitación continua.'
+    ),
+    requirements: toStringList(raw.requisitos ?? raw.requirements, [
+      'Documentación oficial vigente',
+      'Actitud de servicio y puntualidad',
+    ]),
+    benefits: toStringList(raw.beneficios ?? raw.benefits, [
+      'IMSS al 100% desde el primer día',
+      'Uniforme o traje proporcionado sin costo',
+    ]),
+    active: raw.activa === undefined ? true : Boolean(raw.activa),
+  };
+}
+
 export async function fetchHomeContent(): Promise<HomePageData> {
   return HOME_DATA;
 }
@@ -93,7 +229,24 @@ export async function fetchServicesCatalog(): Promise<ServicesCatalogData> {
 }
 
 export async function fetchJobVacancies(): Promise<JobVacancy[]> {
-  // Phase 2 hook: query Wix Data `Vacantes` collection ordered by priority
+  try {
+    const res = await wixClient.items.query(WIX_CAREERS_COLLECTION).limit(50).find();
+    const rawItems = (res.items || []) as Array<Record<string, unknown>>;
+    const cmsVacancies = rawItems
+      .filter(
+        (item) =>
+          item.esVacante === true ||
+          String(item.tipoRegistro || '').toLowerCase() === 'vacante'
+      )
+      .map((item, idx) => normalizeWixVacancy(item, idx))
+      .filter((v) => v.active);
+
+    if (cmsVacancies.length > 0) {
+      return cmsVacancies;
+    }
+  } catch {
+    // Fall back gracefully to curated vacancies if collection has no public read permission or no tagged vacancies yet
+  }
   return CAREERS_VACANCIES.filter((v) => v.active);
 }
 
@@ -101,11 +254,32 @@ export async function submitSecurityInquiry(
   payload: SecurityInquiryPayload
 ): Promise<SecurityInquiryResult> {
   const ref = `ALR-${Math.floor(1000 + Math.random() * 9000)}`;
-  recordCmsSubmission('Cotizaciones', { ...payload, referenceCode: ref });
+  const fecha = new Date().toISOString();
+
+  const record: Record<string, unknown> = {
+    title: `${payload.companyOrName} · ${payload.vertical} (${ref})`,
+    folio: ref,
+    tipoFormulario: 'Cotización de Seguridad',
+    nombre: payload.companyOrName,
+    empresa: payload.companyOrName,
+    telefono: payload.phone,
+    email: payload.email,
+    ciudad: payload.city,
+    servicioIndustria: payload.vertical,
+    esquemaPorte: payload.scheme || payload.notes || 'Permanente 24/7',
+    codigoEspecial: payload.promoCode || '',
+    notas: payload.notes || '',
+    paginaOrigen: payload.sourcePage,
+    landingInicial: getInitialLandingOrigin(),
+    fecha,
+  };
+
+  const res = await insertWixCollectionItem(WIX_CONTACT_COLLECTION, record);
 
   return {
     ok: true,
-    mode: WIX_CLIENT_ID ? 'wix-headless' : 'local-preview',
+    wixId: res.wixId,
+    mode: res.synced ? 'wix-headless' : 'local-preview',
     referenceCode: ref,
   };
 }
@@ -114,11 +288,27 @@ export async function submitBrochureLead(
   payload: BrochureLeadPayload
 ): Promise<SecurityInquiryResult> {
   const ref = `BRO-${Math.floor(1000 + Math.random() * 9000)}`;
-  recordCmsSubmission('LeadsBrochure', { ...payload, referenceCode: ref });
+  const fecha = new Date().toISOString();
+
+  const record: Record<string, unknown> = {
+    title: `${payload.name} · Descarga Brochure (${ref})`,
+    folio: ref,
+    tipoFormulario: 'Descarga Brochure PDF',
+    nombre: payload.name,
+    telefono: payload.phone,
+    email: payload.email,
+    ciudad: payload.city,
+    paginaOrigen: payload.sourcePage,
+    landingInicial: getInitialLandingOrigin(),
+    fecha,
+  };
+
+  const res = await insertWixCollectionItem(WIX_CONTACT_COLLECTION, record);
 
   return {
     ok: true,
-    mode: WIX_CLIENT_ID ? 'wix-headless' : 'local-preview',
+    wixId: res.wixId,
+    mode: res.synced ? 'wix-headless' : 'local-preview',
     referenceCode: ref,
   };
 }
@@ -127,11 +317,27 @@ export async function registerChatLead(
   payload: ChatLeadPayload
 ): Promise<SecurityInquiryResult> {
   const ref = `CHT-${Math.floor(1000 + Math.random() * 9000)}`;
-  recordCmsSubmission('LeadsChat', { ...payload, referenceCode: ref });
+  const fecha = new Date().toISOString();
+
+  const record: Record<string, unknown> = {
+    title: `${payload.name} · Chat en Línea (${ref})`,
+    folio: ref,
+    tipoFormulario: 'Pre-registro Chat en Línea',
+    nombre: payload.name,
+    telefono: payload.phone,
+    email: payload.email,
+    ciudad: payload.city,
+    paginaOrigen: payload.currentPage,
+    landingInicial: payload.sourceLanding,
+    fecha,
+  };
+
+  const res = await insertWixCollectionItem(WIX_CONTACT_COLLECTION, record);
 
   return {
     ok: true,
-    mode: WIX_CLIENT_ID ? 'wix-headless' : 'local-preview',
+    wixId: res.wixId,
+    mode: res.synced ? 'wix-headless' : 'local-preview',
     referenceCode: ref,
   };
 }
@@ -139,12 +345,37 @@ export async function registerChatLead(
 export async function submitJobApplication(
   payload: JobApplicationPayload
 ): Promise<SecurityInquiryResult> {
-  const ref = `VAC-${Math.floor(1000 + Math.random() * 9000)}`;
-  recordCmsSubmission('Postulaciones', { ...payload, referenceCode: ref });
+  const ref = `BT-${Math.floor(1000 + Math.random() * 9000)}`;
+  const fecha = new Date().toISOString();
+
+  const record: Record<string, unknown> = {
+    title: `${payload.name} · ${payload.vacancyTitle} (${ref})`,
+    folio: ref,
+    tipoRegistro: 'Postulación Candidato',
+    nombre: payload.name,
+    telefono: payload.phone,
+    email: payload.email,
+    ciudad: payload.city,
+    vacanteId: payload.vacancyId,
+    vacante: payload.vacancyTitle,
+    puesto: payload.vacancyTitle,
+    area: payload.area || 'Operaciones',
+    turnoPreferido: payload.shiftPreference,
+    porteInteres: payload.attirePreference || 'Uniforme o Traje',
+    disponibilidad: payload.availability || 'Inmediata',
+    experiencia: payload.experience,
+    enlaceCv: payload.cvUrl || '',
+    paginaOrigen: payload.sourcePage,
+    landingInicial: getInitialLandingOrigin(),
+    fecha,
+  };
+
+  const res = await insertWixCollectionItem(WIX_CAREERS_COLLECTION, record);
 
   return {
     ok: true,
-    mode: WIX_CLIENT_ID ? 'wix-headless' : 'local-preview',
+    wixId: res.wixId,
+    mode: res.synced ? 'wix-headless' : 'local-preview',
     referenceCode: ref,
   };
 }
@@ -281,7 +512,7 @@ export async function sendWixChatMessage(
 
   return {
     ok: true,
-    mode: WIX_CLIENT_ID ? 'wix-headless' : 'local-preview',
+    mode: 'wix-headless',
     replyText: buildLocalConciergeReply(payload.text),
     timestamp,
   };

@@ -5,6 +5,7 @@ import { StickyVerticalsReel } from '../components/home/StickyVerticalsReel';
 import { ProtocolMonoliths } from '../components/home/ProtocolMonoliths';
 import { DeploymentModalitiesStage } from '../components/home/DeploymentModalitiesStage';
 import { TerritoryAndTrust } from '../components/home/TerritoryAndTrust';
+import { CareersTeaserSection } from '../components/home/CareersTeaserSection';
 import { FinalCtaSection } from '../components/home/FinalCtaSection';
 
 interface HomePageProps {
@@ -42,6 +43,8 @@ export function HomePage({ content, onOpenContact }: HomePageProps) {
         clientLogos={content.clientLogos}
         endorsements={content.endorsements}
       />
+
+      <CareersTeaserSection />
 
       <FinalCtaSection
         brand={content.brand}

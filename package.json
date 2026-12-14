@@ -9,6 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@wix/data": "^1.0.558",
+    "@wix/sdk": "^1.21.20",
     "framer-motion": "^12.4.7",
     "lenis": "^1.2.3",
     "lucide-react": "^0.475.0",
