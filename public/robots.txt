@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://alertaseguridad.mx/sitemap.xml
+Sitemap: https://alertaseguridad.vercel.app/sitemap.xml

@@ -1,5 +1,12 @@
 export const ALERTA_WA_NUMBER = '528114808277';
 
+export const REPSE_WA_MESSAGE =
+  'SWRPS- Hola quisiera más información sobre sus servicios de Seguridad Privada';
+
+export function buildRepseWhatsAppUrl(): string {
+  return `https://wa.me/${ALERTA_WA_NUMBER}?text=${encodeURIComponent(REPSE_WA_MESSAGE)}`;
+}
+
 export const NL_CITY_OPTIONS = [
   'Monterrey',
   'San Pedro Garza García',

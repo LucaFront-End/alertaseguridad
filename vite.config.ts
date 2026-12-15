@@ -84,6 +84,56 @@ function wixChatApiDevPlugin(env: Record<string, string>): Plugin {
           }
         }
       });
+
+      server.middlewares.use(async (req, res, next) => {
+        if (!req.url) return next();
+        const parsedUrl = new URL(req.url, 'http://localhost');
+        const pathname = parsedUrl.pathname.toLowerCase();
+        const isSitemap =
+          pathname === '/api/sitemap' ||
+          pathname === '/sitemap.xml' ||
+          pathname.startsWith('/sitemap-');
+        if (!isSitemap) return next();
+
+        const proc = (
+          globalThis as unknown as {
+            process?: { env: Record<string, string | undefined> };
+          }
+        ).process;
+
+        if (proc?.env) {
+          for (const [k, v] of Object.entries(env)) {
+            if (proc.env[k] === undefined) {
+              proc.env[k] = v;
+            }
+          }
+        }
+
+        const query: Record<string, string> = {};
+        parsedUrl.searchParams.forEach((value, key) => {
+          query[key] = value;
+        });
+
+        const apiReq = Object.assign(req, { query });
+
+        try {
+          const handlerUrl = new URL('./api/sitemap.js', import.meta.url).href;
+          const mod = (await import(/* @vite-ignore */ handlerUrl)) as {
+            default: (r: typeof apiReq, s: typeof res) => Promise<unknown>;
+          };
+          await mod.default(apiReq, res);
+        } catch (err) {
+          if (!res.headersSent) {
+            res.statusCode = 500;
+            res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+            res.end(
+              `<?xml version="1.0" encoding="UTF-8"?><error>${
+                err instanceof Error ? err.message : 'Sitemap dev error'
+              }</error>`
+            );
+          }
+        }
+      });
     },
   };
 }
@@ -92,6 +142,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '');
   return {
     plugins: [react(), tailwindcss(), wixChatApiDevPlugin(env)],
+    envPrefix: ['VITE_', 'NEXT_PUBLIC_'],
     optimizeDeps: {
       exclude: ['maplibre-gl'],
     },

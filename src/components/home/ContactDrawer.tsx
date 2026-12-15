@@ -12,7 +12,7 @@ import { WhatsAppIcon } from '../shared/WhatsAppInlineButton';
 interface ContactDrawerProps {
   isOpen: boolean;
   initialVertical?: string;
-  initialPromoCode?: string;
+  initialCity?: string;
   onClose: () => void;
   phoneDisplay: string;
 }
@@ -30,9 +30,19 @@ const VERTICAL_OPTIONS = [
 
 function normalizeTopic(topic?: string): string {
   if (!topic) return 'Fábricas';
-  if (topic === 'Industrial') return 'Fábricas';
-  if (topic === 'Empresarial') return 'Empresas';
-  return VERTICAL_OPTIONS.includes(topic) ? topic : 'Fábricas';
+  if (VERTICAL_OPTIONS.includes(topic)) return topic;
+  const lower = topic.toLowerCase();
+  if (/escuela|colegio|campus/.test(lower)) return 'Escuelas';
+  if (/banco|financ/.test(lower)) return 'Bancos';
+  if (/evento|vip/.test(lower)) return 'Eventos VIP';
+  if (/comercial|plaza/.test(lower)) return 'Comercial';
+  if (/residencial|condominio|fraccionamiento/.test(lower)) return 'Residencial';
+  if (/prevenci|riesgo/.test(lower)) return 'Prevención y Riesgos';
+  if (/corporativo|oficina|empres/.test(lower)) return 'Empresas';
+  if (/industrial|fabrica|fábrica|nave|parque|bodega|constructor/.test(lower)) {
+    return 'Fábricas';
+  }
+  return 'Fábricas';
 }
 
 const SCHEME_OPTIONS = [
@@ -46,41 +56,41 @@ const SCHEME_OPTIONS = [
 export function ContactDrawer({
   isOpen,
   initialVertical,
-  initialPromoCode,
+  initialCity,
   onClose,
   phoneDisplay,
 }: ContactDrawerProps) {
   const { pathname } = useLocation();
   const [vertical, setVertical] = useState(normalizeTopic(initialVertical));
   const [scheme, setScheme] = useState('Permanente 24/7');
-  const [city, setCity] = useState<string>('Monterrey');
+  const [city, setCity] = useState<string>(initialCity || 'Monterrey');
   const [companyOrName, setCompanyOrName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [promoCode, setPromoCode] = useState(initialPromoCode || '');
   const [submitting, setSubmitting] = useState(false);
   const [referenceCode, setReferenceCode] = useState<string | null>(null);
 
   useEffect(() => {
     if (!initialVertical) return;
-    if (
-      VERTICAL_OPTIONS.includes(initialVertical) ||
-      initialVertical === 'Industrial' ||
-      initialVertical === 'Empresarial'
-    ) {
-      setVertical(normalizeTopic(initialVertical));
-    } else if (SCHEME_OPTIONS.includes(initialVertical)) {
+    if (SCHEME_OPTIONS.includes(initialVertical)) {
       setScheme(initialVertical);
     } else if (initialVertical === 'Uniforme o Traje') {
       setScheme('Traje Ejecutivo');
+    } else {
+      setVertical(normalizeTopic(initialVertical));
     }
   }, [initialVertical]);
 
   useEffect(() => {
-    if (initialPromoCode) {
-      setPromoCode(initialPromoCode);
+    if (initialCity?.trim()) {
+      setCity(initialCity.trim());
     }
-  }, [initialPromoCode]);
+  }, [initialCity]);
+
+  const cityOptions =
+    city && !NL_CITY_OPTIONS.includes(city as (typeof NL_CITY_OPTIONS)[number])
+      ? [city, ...NL_CITY_OPTIONS]
+      : [...NL_CITY_OPTIONS];
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -93,7 +103,6 @@ export function ContactDrawer({
       phone,
       email,
       city,
-      promoCode: promoCode.trim() || undefined,
       notes: scheme,
       sourcePage: pathname,
     });
@@ -110,7 +119,6 @@ export function ContactDrawer({
     companyOrName,
     phone,
     email,
-    promoCode,
     referenceCode: referenceCode ?? undefined,
     sourcePage: pathname,
   });
@@ -177,11 +185,6 @@ export function ContactDrawer({
                   <p className="font-sans-editorial mt-3 text-sm leading-relaxed text-[#BFB8AC]">
                     Nuestro Jefe de Operaciones se pondrá en contacto contigo al {email} para coordinar el esquema {scheme} en {city} ({vertical}).
                   </p>
-                  {promoCode.trim() && (
-                    <p className="font-hud mt-3 inline-block rounded-full border border-[#DF3733]/50 bg-[#170204] px-3 py-1 text-[10px] tracking-[0.2em] text-[#DF3733] uppercase">
-                      CÓDIGO APLICADO: {promoCode.trim()}
-                    </p>
-                  )}
                   <div className="mt-7 flex flex-wrap gap-3">
                     <a
                       href={whatsappSummaryUrl}
@@ -258,7 +261,7 @@ export function ContactDrawer({
                       03 · MUNICIPIO / ZONA
                     </label>
                     <div className="mt-2.5 flex flex-wrap gap-2">
-                      {NL_CITY_OPTIONS.map((c) => {
+                      {cityOptions.map((c) => {
                         const active = city === c;
                         return (
                           <button
@@ -333,23 +336,6 @@ export function ContactDrawer({
                           className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm max-md:text-base text-[#F7F5E4] placeholder:text-[#877C74]/70 focus:border-[#DF3733] focus:outline-none"
                         />
                       </div>
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="alerta-promo"
-                        className="font-hud block text-[10px] tracking-[0.24em] text-[#BFB8AC] uppercase"
-                      >
-                        CÓDIGO ESPECIAL (OPCIONAL)
-                      </label>
-                      <input
-                        id="alerta-promo"
-                        type="text"
-                        value={promoCode}
-                        onChange={(e) => setPromoCode(e.target.value)}
-                        placeholder="Ej. REPSE-ALERTA"
-                        className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm max-md:text-base text-[#F7F5E4] placeholder:text-[#877C74]/70 focus:border-[#DF3733] focus:outline-none uppercase"
-                      />
                     </div>
                   </div>
 

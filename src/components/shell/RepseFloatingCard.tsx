@@ -1,16 +1,13 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, ShieldCheck, X } from 'lucide-react';
+import { buildRepseWhatsAppUrl } from '../../lib/whatsapp';
+import { WhatsAppIcon } from '../shared/WhatsAppInlineButton';
 
-interface RepseFloatingCardProps {
-  onQuoteWithCode: (code: string) => void;
-}
-
-const REPSE_PROMO_CODE = 'REPSE-ALERTA';
-
-export function RepseFloatingCard({ onQuoteWithCode }: RepseFloatingCardProps) {
+export function RepseFloatingCard() {
   const [visible, setVisible] = useState(true);
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
+  const repseWhatsappUrl = buildRepseWhatsAppUrl();
 
   return (
     <>
@@ -50,24 +47,17 @@ export function RepseFloatingCard({ onQuoteWithCode }: RepseFloatingCardProps) {
               Registro oficial de servicios especializados vigente. Operación 100% deducible y blindada legalmente para tu empresa.
             </p>
 
-            <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-[#F7F5E4]/12 bg-[#220609] px-3 py-2">
-              <span className="font-hud text-[9.5px] tracking-[0.18em] text-[#F7F5E4]/70 uppercase">
-                CÓDIGO:
-              </span>
-              <span className="font-hud text-[11px] font-semibold tracking-[0.18em] text-[#DF3733] uppercase">
-                {REPSE_PROMO_CODE}
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => onQuoteWithCode(REPSE_PROMO_CODE)}
-              data-cursor="CÓDIGO"
-              className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-[#C22F29] hover:bg-[#DF3733] px-4 py-2.5 font-hud text-[10px] font-medium tracking-[0.2em] text-[#F7F5E4] uppercase transition-colors cursor-pointer"
+            <a
+              href={repseWhatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-cursor="WHATSAPP"
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-[#C22F29] hover:bg-[#DF3733] px-4 py-2.5 font-hud text-[10px] font-medium tracking-[0.2em] text-[#F7F5E4] uppercase transition-colors"
             >
-              <span>COTIZAR CON CÓDIGO</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </button>
+              <WhatsAppIcon className="h-3.5 w-3.5 shrink-0" />
+              <span>COTIZAR POR WHATSAPP</span>
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
+            </a>
           </motion.aside>
         )}
       </AnimatePresence>
@@ -87,7 +77,7 @@ export function RepseFloatingCard({ onQuoteWithCode }: RepseFloatingCardProps) {
                 type="button"
                 onClick={() => setMobileSheetOpen((prev) => !prev)}
                 aria-expanded={mobileSheetOpen}
-                aria-label="Ver registro REPSE y código especial"
+                aria-label="Ver registro REPSE y cotizar por WhatsApp"
                 className="inline-flex items-center gap-1.5 py-1.5 pr-1 cursor-pointer"
               >
                 <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#DF3733]" />
@@ -155,26 +145,17 @@ export function RepseFloatingCard({ onQuoteWithCode }: RepseFloatingCardProps) {
                 Registro oficial de servicios especializados vigente. Operación 100% deducible y blindada legalmente para tu empresa.
               </p>
 
-              <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-[#F7F5E4]/12 bg-[#220609] px-3.5 py-2.5">
-                <span className="font-hud text-[9.5px] tracking-[0.18em] text-[#F7F5E4]/70 uppercase">
-                  CÓDIGO ESPECIAL:
-                </span>
-                <span className="font-hud text-[11px] font-semibold tracking-[0.18em] text-[#DF3733] uppercase">
-                  {REPSE_PROMO_CODE}
-                </span>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileSheetOpen(false);
-                  onQuoteWithCode(REPSE_PROMO_CODE);
-                }}
-                className="mt-3.5 flex w-full items-center justify-center gap-2 rounded-full bg-[#C22F29] hover:bg-[#DF3733] px-4 py-3 font-hud text-[10.5px] font-medium tracking-[0.2em] text-[#F7F5E4] uppercase transition-colors cursor-pointer"
+              <a
+                href={repseWhatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMobileSheetOpen(false)}
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-[#C22F29] hover:bg-[#DF3733] px-4 py-3 font-hud text-[10.5px] font-medium tracking-[0.2em] text-[#F7F5E4] uppercase transition-colors"
               >
-                <span>COTIZAR CON CÓDIGO</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </button>
+                <WhatsAppIcon className="h-3.5 w-3.5 shrink-0" />
+                <span>COTIZAR POR WHATSAPP</span>
+                <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
+              </a>
             </motion.aside>
           </div>
         )}

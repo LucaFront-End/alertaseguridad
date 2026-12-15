@@ -46,7 +46,6 @@ export function ContactoPage({ onOpenBrochure }: ContactoPageProps) {
   const [companyOrName, setCompanyOrName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [promoCode, setPromoCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [referenceCode, setReferenceCode] = useState<string | null>(null);
 
@@ -62,7 +61,6 @@ export function ContactoPage({ onOpenBrochure }: ContactoPageProps) {
       phone: phone.trim(),
       email: email.trim(),
       city,
-      promoCode: promoCode.trim() || undefined,
       notes: scheme,
       sourcePage: pathname,
     });
@@ -80,7 +78,6 @@ export function ContactoPage({ onOpenBrochure }: ContactoPageProps) {
     companyOrName,
     phone,
     email,
-    promoCode,
     referenceCode: referenceCode ?? undefined,
     sourcePage: pathname,
   });
@@ -301,7 +298,7 @@ export function ContactoPage({ onOpenBrochure }: ContactoPageProps) {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                       <label
                         htmlFor="contact-email"
@@ -339,23 +336,6 @@ export function ContactoPage({ onOpenBrochure }: ContactoPageProps) {
                           </option>
                         ))}
                       </select>
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="contact-promo"
-                        className="font-hud block text-[10px] tracking-[0.22em] text-[#BFB8AC] uppercase"
-                      >
-                        CÓDIGO ESPECIAL
-                      </label>
-                      <input
-                        id="contact-promo"
-                        type="text"
-                        value={promoCode}
-                        onChange={(e) => setPromoCode(e.target.value)}
-                        placeholder="Ej. REPSE-ALERTA"
-                        className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm max-md:text-base text-[#F7F5E4] placeholder:text-[#877C74] focus:border-[#DF3733] focus:outline-none uppercase"
-                      />
                     </div>
                   </div>
 

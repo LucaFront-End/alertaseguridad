@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { HOME_DATA } from './data/homeData';
 import { fetchHomeContent } from './lib/wixHeadless';
+import type { DynamicLandingEntry } from './lib/landingService';
 import { captureInitialLandingOrigin } from './lib/whatsapp';
 import type { HomePageData } from './types/cms';
 import { SmoothScrollProvider } from './components/shell/SmoothScrollProvider';
@@ -12,10 +13,13 @@ import { FloatingAssistDock } from './components/shell/FloatingAssistDock';
 import { RepseFloatingCard } from './components/shell/RepseFloatingCard';
 import { BrochureModal } from './components/shell/BrochureModal';
 import { ScrollSectorRail } from './components/shell/ScrollSectorRail';
+import { SeoManager } from './components/shell/SeoManager';
 import { CommandFinale } from './components/home/CommandFinale';
 import { ContactDrawer } from './components/home/ContactDrawer';
 import { HomePage } from './pages/HomePage';
 import { HomeLightProposalPage } from './pages/HomeLightProposalPage';
+import { ZonasPage } from './pages/ZonasPage';
+import { DynamicLandingPage } from './pages/DynamicLandingPage';
 import { NosotrosPage } from './pages/NosotrosPage';
 import { BolsaTrabajoPage } from './pages/BolsaTrabajoPage';
 import { ContactoPage } from './pages/ContactoPage';
@@ -88,7 +92,18 @@ export default function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [brochureOpen, setBrochureOpen] = useState(false);
   const [selectedVertical, setSelectedVertical] = useState<string>('Fábricas');
-  const [promoCode, setPromoCode] = useState<string>('');
+  const [selectedCity, setSelectedCity] = useState<string>('Monterrey');
+  const [activeDynamicLanding, setActiveDynamicLanding] =
+    useState<DynamicLandingEntry | null>(null);
+  const [dynamicLandingLoading, setDynamicLandingLoading] = useState(false);
+
+  const handleLandingChange = useCallback(
+    (entry: DynamicLandingEntry | null, isLoading: boolean) => {
+      setActiveDynamicLanding(entry);
+      setDynamicLandingLoading(isLoading);
+    },
+    []
+  );
 
   useEffect(() => {
     captureInitialLandingOrigin();
@@ -101,12 +116,12 @@ export default function App() {
     };
   }, []);
 
-  const openContact = (verticalTitle?: string, specialCode?: string) => {
+  const openContact = (verticalTitle?: string, city?: string) => {
     if (verticalTitle) {
       setSelectedVertical(verticalTitle);
     }
-    if (specialCode !== undefined) {
-      setPromoCode(specialCode);
+    if (city) {
+      setSelectedCity(city);
     }
     setDrawerOpen(true);
   };
@@ -116,6 +131,10 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
+        <SeoManager
+          activeLanding={activeDynamicLanding}
+          dynamicLoading={dynamicLandingLoading}
+        />
         <BrochurePopupAutoTrigger
           drawerOpen={drawerOpen}
           brochureOpen={brochureOpen}
@@ -257,6 +276,58 @@ export default function App() {
                   element={<IndustryEventosPage onOpenContact={openContact} />}
                 />
                 <Route
+                  path="/zonas"
+                  element={<ZonasPage onOpenContact={openContact} />}
+                />
+                <Route
+                  path="/ciudades"
+                  element={<ZonasPage onOpenContact={openContact} />}
+                />
+                <Route
+                  path="/ciudades/:slug"
+                  element={
+                    <DynamicLandingPage
+                      content={content}
+                      onOpenContact={openContact}
+                      onOpenBrochure={openBrochure}
+                      onLandingChange={handleLandingChange}
+                    />
+                  }
+                />
+                <Route
+                  path="/zonas/:slug"
+                  element={
+                    <DynamicLandingPage
+                      content={content}
+                      onOpenContact={openContact}
+                      onOpenBrochure={openBrochure}
+                      onLandingChange={handleLandingChange}
+                    />
+                  }
+                />
+                <Route
+                  path="/cobertura/:slug"
+                  element={
+                    <DynamicLandingPage
+                      content={content}
+                      onOpenContact={openContact}
+                      onOpenBrochure={openBrochure}
+                      onLandingChange={handleLandingChange}
+                    />
+                  }
+                />
+                <Route
+                  path="/landing/:slug"
+                  element={
+                    <DynamicLandingPage
+                      content={content}
+                      onOpenContact={openContact}
+                      onOpenBrochure={openBrochure}
+                      onLandingChange={handleLandingChange}
+                    />
+                  }
+                />
+                <Route
                   path="*"
                   element={
                     <HomePage
@@ -275,13 +346,13 @@ export default function App() {
               onOpenBrochure={openBrochure}
             />
 
-            <RepseFloatingCard
-              onQuoteWithCode={(code) => openContact(undefined, code)}
-            />
+            <RepseFloatingCard />
 
             <FloatingAssistDock
               emblemUrl={content.brand.emblemUrl}
-              whatsappUrl={content.brand.whatsappUrl}
+              whatsappUrl={
+                activeDynamicLanding?.whatsappUrl || content.brand.whatsappUrl
+              }
               phoneDisplay={content.brand.phoneDisplay}
             />
 
@@ -293,7 +364,7 @@ export default function App() {
             <ContactDrawer
               isOpen={drawerOpen}
               initialVertical={selectedVertical}
-              initialPromoCode={promoCode}
+              initialCity={selectedCity}
               onClose={() => setDrawerOpen(false)}
               phoneDisplay={content.brand.phoneDisplay}
             />

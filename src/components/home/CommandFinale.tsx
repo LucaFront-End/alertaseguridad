@@ -16,6 +16,7 @@ const FOOTER_ROUTES = [
   { label: 'Nosotros', to: '/nosotros' },
   { label: 'Servicios', to: '/servicios' },
   { label: 'Industrias', to: '/industrias' },
+  { label: 'Zonas de Cobertura', to: '/zonas' },
   { label: 'Bolsa de Trabajo', to: '/bolsa-de-trabajo' },
   { label: 'Contacto', to: '/contacto' },
   { label: 'Propuesta Clara', to: '/propuesta-clara' },

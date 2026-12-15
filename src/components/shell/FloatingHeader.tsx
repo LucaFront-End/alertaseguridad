@@ -470,6 +470,17 @@ export function FloatingHeader({
                           );
                         })}
                       </div>
+
+                      <div className="my-1.5 border-t border-[#F7F5E4]/10" />
+                      <Link
+                        to="/zonas"
+                        role="menuitem"
+                        onClick={() => setOpenDropdown(null)}
+                        className="flex items-center justify-between rounded-2xl bg-[#220609] px-4 py-2.5 font-sans-editorial text-[12.5px] font-medium text-[#F7F5E4] hover:bg-[#C22F29] transition-colors cursor-pointer"
+                      >
+                        <span>Zonas de Cobertura en Nuevo León (87 Zonas)</span>
+                        <ArrowUpRight className="h-3.5 w-3.5 text-[#DF3733]" />
+                      </Link>
                     </div>
                   </motion.div>
                 )}
@@ -704,6 +715,19 @@ export function FloatingHeader({
                     </Link>
                   );
                 })}
+
+                <Link
+                  to="/zonas"
+                  onClick={() => setMobileOpen(false)}
+                  className={`flex items-center justify-between px-4 py-2.5 rounded-2xl font-sans-editorial text-sm transition-colors cursor-pointer ${
+                    pathname.startsWith('/zonas') || pathname.startsWith('/ciudades')
+                      ? 'bg-[#F7F5E4] text-[#170204] font-semibold'
+                      : 'text-[#F7F5E4]/90 hover:bg-[#F7F5E4]/10 hover:text-[#F7F5E4] font-medium'
+                  }`}
+                >
+                  <span>Zonas de Cobertura (N.L.)</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 text-[#DF3733]" />
+                </Link>
 
                 {onOpenBrochure && (
                   <button
