@@ -619,3 +619,137 @@ export async function sendWixChatMessage(
     timestamp,
   };
 }
+
+export interface WixInboxRawMessage {
+  id?: string;
+  direction?: string;
+  visibility?: string;
+  createdDate?: string;
+  createdAt?: string;
+  _createdDate?: string;
+  sequence?: string | number;
+  content?: {
+    basic?: {
+      text?: string;
+      items?: Array<{ text?: string }>;
+    };
+  };
+  text?: string;
+}
+
+export interface WixInboxInitPayload {
+  name: string;
+  email: string;
+  phone: string;
+  city: string;
+  sourceLanding: string;
+  currentPage: string;
+}
+
+export async function initWixInboxChat(
+  payload: WixInboxInitPayload
+): Promise<{ conversationId: string; contactId: string }> {
+  const res = await fetch('/api/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      action: 'init',
+      name: payload.name,
+      email: payload.email,
+      phone: payload.phone,
+      city: payload.city,
+      sourceLanding: payload.sourceLanding,
+      currentPage: payload.currentPage,
+    }),
+  });
+
+  const contentType = res.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    const rawText = await res.text();
+    throw new Error(
+      rawText || `Respuesta no válida de /api/chat (${res.status})`
+    );
+  }
+
+  const data = (await res.json()) as {
+    conversationId?: string;
+    contactId?: string;
+    error?: string;
+    details?: string;
+  };
+
+  if (!res.ok || !data.conversationId) {
+    throw new Error(
+      data.details ||
+        data.error ||
+        `No se pudo iniciar conversación en Wix Inbox (${res.status})`
+    );
+  }
+
+  return {
+    conversationId: data.conversationId,
+    contactId: data.contactId || '',
+  };
+}
+
+export async function fetchWixInboxMessages(
+  conversationId: string
+): Promise<WixInboxRawMessage[]> {
+  const res = await fetch(
+    `/api/chat?action=list&conversationId=${encodeURIComponent(conversationId)}`
+  );
+
+  if (!res.ok) {
+    const err = new Error(
+      `No se pudieron cargar los mensajes (${res.status})`
+    ) as Error & { status?: number };
+    err.status = res.status;
+    throw err;
+  }
+
+  const contentType = res.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    throw new Error('Respuesta inesperada al consultar mensajes de Wix Inbox');
+  }
+
+  const data = (await res.json()) as { messages?: WixInboxRawMessage[] };
+  const visible = (data.messages || []).filter(
+    (m) => m?.visibility !== 'BUSINESS'
+  );
+
+  return [...visible].sort((a, b) => {
+    const timeA = new Date(
+      a.createdDate || a.createdAt || a._createdDate || 0
+    ).getTime();
+    const timeB = new Date(
+      b.createdDate || b.createdAt || b._createdDate || 0
+    ).getTime();
+    if (timeA !== timeB) return timeA - timeB;
+    return Number(a.sequence || 0) - Number(b.sequence || 0);
+  });
+}
+
+export async function postWixInboxMessage(
+  conversationId: string,
+  text: string
+): Promise<void> {
+  const res = await fetch('/api/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      action: 'send',
+      conversationId,
+      text,
+    }),
+  });
+
+  if (!res.ok) {
+    let msg = `Error al enviar mensaje (${res.status})`;
+    const contentType = res.headers.get('content-type') || '';
+    if (contentType.includes('application/json')) {
+      const data = (await res.json()) as { details?: string; error?: string };
+      msg = data.details || data.error || msg;
+    }
+    throw new Error(msg);
+  }
+}

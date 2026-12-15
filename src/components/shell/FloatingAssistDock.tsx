@@ -1,8 +1,14 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, MessageCircle, SendHorizontal, X } from 'lucide-react';
-import { registerChatLead, sendWixChatMessage } from '../../lib/wixHeadless';
+import {
+  fetchWixInboxMessages,
+  initWixInboxChat,
+  postWixInboxMessage,
+  registerChatLead,
+  type WixInboxRawMessage,
+} from '../../lib/wixHeadless';
 import { getInitialLandingOrigin, NL_CITY_OPTIONS } from '../../lib/whatsapp';
 import { WhatsAppIcon } from '../shared/WhatsAppInlineButton';
 
@@ -10,13 +16,6 @@ interface FloatingAssistDockProps {
   emblemUrl: string;
   whatsappUrl: string;
   phoneDisplay: string;
-}
-
-interface ChatMessage {
-  id: string;
-  sender: 'agent' | 'user';
-  text: string;
-  timestamp: string;
 }
 
 interface SavedChatLead {
@@ -27,23 +26,88 @@ interface SavedChatLead {
   sourceLanding: string;
 }
 
+type ChatStatus = 'checking' | 'setup' | 'online';
+
+const CHAT_CONVO_STORAGE_KEY = 'alerta_wix_chat_convo_id';
+const CHAT_CONTACT_STORAGE_KEY = 'alerta_wix_chat_contact_id';
 const CHAT_LEAD_STORAGE_KEY = 'alerta_chat_lead';
 
-const QUICK_PROMPTS = [
-  'Uniforme o traje',
-  'Proyecto temporal / urgente',
-  'Cobertura 24/7',
-  'Contamos con REPSE',
+const QUICK_PROMPTS: Array<{ label: string; text: string }> = [
+  {
+    label: 'Uniforme o traje',
+    text: 'Hola, requiero información para asignar guardias con uniforme táctico o traje ejecutivo.',
+  },
+  {
+    label: 'Proyecto temporal / urgente',
+    text: 'Hola, necesito cubrir un proyecto temporal o despliegue con urgencia en Nuevo León.',
+  },
+  {
+    label: 'Cobertura 24/7',
+    text: 'Hola, busco cotizar seguridad privada continua 24/7 los 365 días.',
+  },
+  {
+    label: 'Registro REPSE y permiso',
+    text: 'Hola, me gustaría confirmar detalles de su registro REPSE y permiso estatal.',
+  },
 ];
 
 function readSavedChatLead(): SavedChatLead | null {
   if (typeof window === 'undefined') return null;
   try {
-    const raw = window.sessionStorage.getItem(CHAT_LEAD_STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as SavedChatLead) : null;
+    const fromLocal = window.localStorage.getItem(CHAT_LEAD_STORAGE_KEY);
+    if (fromLocal) return JSON.parse(fromLocal) as SavedChatLead;
+
+    const fromSession = window.sessionStorage.getItem(CHAT_LEAD_STORAGE_KEY);
+    if (fromSession) {
+      window.localStorage.setItem(CHAT_LEAD_STORAGE_KEY, fromSession);
+      return JSON.parse(fromSession) as SavedChatLead;
+    }
+    return null;
   } catch {
     return null;
   }
+}
+
+function readStoredConversationId(): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    return window.localStorage.getItem(CHAT_CONVO_STORAGE_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+function extractMessageText(msg: WixInboxRawMessage): string {
+  return (
+    msg.content?.basic?.items?.[0]?.text ||
+    msg.content?.basic?.text ||
+    msg.text ||
+    ''
+  );
+}
+
+function isVisitorMessage(msg: WixInboxRawMessage): boolean {
+  const dir = msg.direction || '';
+  return (
+    dir === 'PARTICIPANT_TO_BUSINESS' ||
+    dir === 'visitor' ||
+    Boolean(msg.id?.startsWith('temp-'))
+  );
+}
+
+function formatMessageTime(rawDate?: string): string {
+  if (!rawDate) {
+    return new Date().toLocaleTimeString('es-MX', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  }
+  const date = new Date(rawDate);
+  if (Number.isNaN(date.getTime())) return 'Ahora';
+  return date.toLocaleTimeString('es-MX', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 }
 
 export function FloatingAssistDock({
@@ -52,37 +116,101 @@ export function FloatingAssistDock({
   phoneDisplay,
 }: FloatingAssistDockProps) {
   const { pathname } = useLocation();
+  const initialLead = readSavedChatLead();
+  const initialConvoId = readStoredConversationId();
+
   const [chatOpen, setChatOpen] = useState(false);
-  const [lead, setLead] = useState<SavedChatLead | null>(() =>
-    readSavedChatLead()
+  const [lead, setLead] = useState<SavedChatLead | null>(initialLead);
+  const [conversationId, setConversationId] = useState<string>(initialConvoId);
+  const [chatStatus, setChatStatus] = useState<ChatStatus>(() =>
+    initialConvoId ? 'checking' : 'setup'
   );
 
-  // Pre-chat registration fields
-  const [leadName, setLeadName] = useState('');
-  const [leadPhone, setLeadPhone] = useState('');
-  const [leadEmail, setLeadEmail] = useState('');
-  const [leadCity, setLeadCity] = useState<string>('Monterrey');
+  // Pre-chat registration fields (pre-filled if previous lead exists)
+  const [leadName, setLeadName] = useState(initialLead?.name || '');
+  const [leadPhone, setLeadPhone] = useState(initialLead?.phone || '');
+  const [leadEmail, setLeadEmail] = useState(initialLead?.email || '');
+  const [leadCity, setLeadCity] = useState<string>(
+    initialLead?.city || 'Monterrey'
+  );
   const [registering, setRegistering] = useState(false);
+  const [initError, setInitError] = useState('');
 
+  const [inboxMessages, setInboxMessages] = useState<WixInboxRawMessage[]>([]);
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
-  const [sessionId] = useState(() => `alerta-web-${Date.now()}`);
-  const [messages, setMessages] = useState<ChatMessage[]>(() => {
-    const saved = readSavedChatLead();
-    return [
-      {
-        id: 'welcome-1',
-        sender: 'agent',
-        text: saved
-          ? `Hola ${saved.name}, retomamos tu consulta desde ${saved.city}. ¿En qué servicio o zona operativa podemos apoyarte hoy?`
-          : 'Bienvenido a Central ALERTA. ¿En qué servicio o zona operativa podemos apoyarte hoy?',
-        timestamp: 'En línea',
-      },
-    ];
-  });
+  const [sendError, setSendError] = useState('');
+  const [unreadCount, setUnreadCount] = useState(0);
 
   const viewportRef = useRef<HTMLDivElement>(null);
+  const sendingRef = useRef(false);
+  const seenBusinessCountRef = useRef<number | null>(null);
 
+  const syncConversationMessages = useCallback(
+    async (convoId: string, markAsRead: boolean) => {
+      const list = await fetchWixInboxMessages(convoId);
+      if (sendingRef.current) return;
+
+      setInboxMessages(list);
+      const businessCount = list.filter((m) => !isVisitorMessage(m)).length;
+
+      if (markAsRead) {
+        seenBusinessCountRef.current = businessCount;
+        setUnreadCount(0);
+      } else if (seenBusinessCountRef.current === null) {
+        seenBusinessCountRef.current = businessCount;
+      } else if (businessCount > seenBusinessCountRef.current) {
+        setUnreadCount(businessCount - seenBusinessCountRef.current);
+      }
+    },
+    []
+  );
+
+  // Verify stored Wix Inbox conversation on mount
+  useEffect(() => {
+    if (!initialConvoId) return;
+    let active = true;
+
+    fetchWixInboxMessages(initialConvoId)
+      .then((list) => {
+        if (!active) return;
+        setInboxMessages(list);
+        seenBusinessCountRef.current = list.filter(
+          (m) => !isVisitorMessage(m)
+        ).length;
+        setChatStatus('online');
+      })
+      .catch((err: unknown) => {
+        if (!active) return;
+        const status = (err as { status?: number })?.status;
+        if (status === 404 || status === 400 || !status) {
+          try {
+            window.localStorage.removeItem(CHAT_CONVO_STORAGE_KEY);
+            window.localStorage.removeItem(CHAT_CONTACT_STORAGE_KEY);
+          } catch {
+            // Ignore storage errors
+          }
+          setConversationId('');
+        }
+        setChatStatus('setup');
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [initialConvoId]);
+
+  // Clear unread counter when opening chat
+  useEffect(() => {
+    if (!chatOpen) return;
+    const businessCount = inboxMessages.filter(
+      (m) => !isVisitorMessage(m)
+    ).length;
+    seenBusinessCountRef.current = businessCount;
+    setUnreadCount(0);
+  }, [chatOpen, inboxMessages]);
+
+  // Close with Escape
   useEffect(() => {
     if (!chatOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -94,94 +222,142 @@ export function FloatingAssistDock({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [chatOpen]);
 
+  // Auto-scroll message viewport
   useEffect(() => {
     if (!chatOpen || !viewportRef.current) return;
     viewportRef.current.scrollTo({
       top: viewportRef.current.scrollHeight,
       behavior: 'smooth',
     });
-  }, [messages, sending, chatOpen, lead]);
+  }, [inboxMessages, sending, chatOpen, chatStatus]);
+
+  // Poll Wix Inbox every 4s while chat window is open and online
+  useEffect(() => {
+    if (!chatOpen || chatStatus !== 'online' || !conversationId) return;
+
+    const interval = window.setInterval(() => {
+      if (sendingRef.current) return;
+      void syncConversationMessages(conversationId, true).catch(() => {
+        // Ignore transient polling failures
+      });
+    }, 4000);
+
+    return () => window.clearInterval(interval);
+  }, [chatOpen, chatStatus, conversationId, syncConversationMessages]);
 
   const handleLeadSubmit = async (event: FormEvent) => {
     event.preventDefault();
     if (!leadName.trim() || !leadPhone.trim() || !leadEmail.trim()) return;
+
     setRegistering(true);
+    setInitError('');
+    setSendError('');
 
     const sourceLanding = getInitialLandingOrigin();
-    await registerChatLead({
-      name: leadName.trim(),
-      phone: leadPhone.trim(),
-      email: leadEmail.trim(),
+    const cleanName = leadName.trim();
+    const cleanPhone = leadPhone.trim();
+    const cleanEmail = leadEmail.trim();
+
+    // Backup lead in Contactopersonalizado CMS non-blockingly
+    void registerChatLead({
+      name: cleanName,
+      phone: cleanPhone,
+      email: cleanEmail,
       city: leadCity,
       sourceLanding,
       currentPage: pathname,
     });
 
-    const savedLead: SavedChatLead = {
-      name: leadName.trim(),
-      phone: leadPhone.trim(),
-      email: leadEmail.trim(),
-      city: leadCity,
-      sourceLanding,
-    };
-
     try {
-      window.sessionStorage.setItem(
-        CHAT_LEAD_STORAGE_KEY,
-        JSON.stringify(savedLead)
-      );
-    } catch {
-      // Ignore storage errors
-    }
+      const { conversationId: newConvoId, contactId } = await initWixInboxChat({
+        name: cleanName,
+        email: cleanEmail,
+        phone: cleanPhone,
+        city: leadCity,
+        sourceLanding,
+        currentPage: pathname,
+      });
 
-    setLead(savedLead);
-    setMessages([
-      {
-        id: 'welcome-registered',
-        sender: 'agent',
-        text: `Hola ${savedLead.name}, recibimos tus datos desde ${savedLead.city}. ¿Buscas guardias con uniforme o traje, proyecto temporal, urgencia o estudio preventivo?`,
-        timestamp: 'Central ALERTA',
-      },
-    ]);
-    setRegistering(false);
+      const savedLead: SavedChatLead = {
+        name: cleanName,
+        phone: cleanPhone,
+        email: cleanEmail,
+        city: leadCity,
+        sourceLanding,
+      };
+
+      try {
+        window.localStorage.setItem(CHAT_CONVO_STORAGE_KEY, newConvoId);
+        if (contactId) {
+          window.localStorage.setItem(CHAT_CONTACT_STORAGE_KEY, contactId);
+        }
+        const serializedLead = JSON.stringify(savedLead);
+        window.localStorage.setItem(CHAT_LEAD_STORAGE_KEY, serializedLead);
+        window.sessionStorage.setItem(CHAT_LEAD_STORAGE_KEY, serializedLead);
+      } catch {
+        // Ignore storage errors
+      }
+
+      setLead(savedLead);
+      setConversationId(newConvoId);
+      setChatStatus('online');
+
+      try {
+        await syncConversationMessages(newConvoId, true);
+      } catch {
+        // Conversation already initialized even if initial list fetch is delayed
+      }
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'No pudimos conectar con Central ALERTA en este momento.';
+      setInitError(msg);
+    } finally {
+      setRegistering(false);
+    }
   };
 
   const dispatchMessage = async (rawText: string) => {
     const cleanText = rawText.trim();
-    if (!cleanText || sending) return;
+    if (!cleanText || sending || !conversationId) return;
 
-    const nowLabel = new Date().toLocaleTimeString('es-MX', {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-
-    const userMessage: ChatMessage = {
-      id: `user-${Date.now()}`,
-      sender: 'user',
-      text: cleanText,
-      timestamp: nowLabel,
-    };
-
-    setMessages((prev) => [...prev, userMessage]);
+    setSendError('');
     setDraft('');
     setSending(true);
+    sendingRef.current = true;
 
-    const reply = await sendWixChatMessage({
-      text: cleanText,
-      sessionId,
-    });
-
-    setSending(false);
-    if (reply.ok) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `agent-${Date.now()}`,
-          sender: 'agent',
-          text: reply.replyText,
-          timestamp: reply.timestamp,
+    const tempId = `temp-${Date.now()}`;
+    const optimisticMsg: WixInboxRawMessage = {
+      id: tempId,
+      direction: 'PARTICIPANT_TO_BUSINESS',
+      visibility: 'BUSINESS_AND_PARTICIPANT',
+      createdAt: new Date().toISOString(),
+      content: {
+        basic: {
+          items: [{ text: cleanText }],
         },
-      ]);
+      },
+    };
+
+    setInboxMessages((prev) => [...prev, optimisticMsg]);
+
+    try {
+      await postWixInboxMessage(conversationId, cleanText);
+      sendingRef.current = false;
+      await syncConversationMessages(conversationId, true);
+    } catch (err) {
+      sendingRef.current = false;
+      setInboxMessages((prev) => prev.filter((m) => m.id !== tempId));
+      setDraft(cleanText);
+      setSendError(
+        err instanceof Error
+          ? err.message
+          : 'No se pudo entregar el mensaje. Intenta de nuevo.'
+      );
+    } finally {
+      sendingRef.current = false;
+      setSending(false);
     }
   };
 
@@ -219,7 +395,9 @@ export function FloatingAssistDock({
                     ALERTA · Chat en Línea
                   </p>
                   <p className="font-sans-editorial text-[11px] text-[#F7F5E4]/65">
-                    Central activa 24/7
+                    {chatStatus === 'online'
+                      ? 'Conectado con Central ALERTA'
+                      : 'Central activa 24/7'}
                   </p>
                 </div>
               </div>
@@ -234,7 +412,16 @@ export function FloatingAssistDock({
               </button>
             </div>
 
-            {!lead ? (
+            {chatStatus === 'checking' && (
+              <div className="flex flex-col items-center justify-center gap-3 px-6 py-12">
+                <span className="h-6 w-6 animate-spin rounded-full border-2 border-[#DF3733] border-t-transparent" />
+                <p className="font-sans-editorial text-[12.5px] text-[#BFB8AC]">
+                  Conectando con Central ALERTA...
+                </p>
+              </div>
+            )}
+
+            {chatStatus === 'setup' && (
               /* Pre-Chat Lead Gate saving Nombre, Teléfono, Correo, Ciudad & Landing de Origen */
               <form
                 onSubmit={handleLeadSubmit}
@@ -242,7 +429,7 @@ export function FloatingAssistDock({
                 className="p-4 space-y-3"
               >
                 <p className="font-sans-editorial text-[12.5px] leading-relaxed text-[#BFB8AC]">
-                  Antes de iniciar conversación con un asesor operativo, compártenos tus datos de contacto:
+                  Antes de iniciar conversación directa con un asesor operativo, compártenos tus datos de contacto:
                 </p>
 
                 <input
@@ -282,22 +469,47 @@ export function FloatingAssistDock({
                   className="w-full rounded-xl bg-[#220609] border border-[#F7F5E4]/14 px-3.5 py-2.5 font-sans-editorial text-[12.5px] text-[#F7F5E4] focus:outline-none focus:border-[#DF3733]"
                 >
                   {NL_CITY_OPTIONS.map((cityOption) => (
-                    <option key={cityOption} value={cityOption} className="bg-[#170204]">
+                    <option
+                      key={cityOption}
+                      value={cityOption}
+                      className="bg-[#170204]"
+                    >
                       {cityOption}
                     </option>
                   ))}
                 </select>
 
+                {initError && (
+                  <div className="rounded-xl border border-[#DF3733]/45 bg-[#220609] p-3 space-y-2">
+                    <p className="font-sans-editorial text-[11.5px] text-[#F7F5E4]/90">
+                      {initError}
+                    </p>
+                    <a
+                      href={whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 font-hud text-[10px] tracking-[0.18em] text-[#25D366] uppercase hover:text-[#4AE383]"
+                    >
+                      <span>Continuar directo por WhatsApp</span>
+                      <ArrowUpRight className="h-3 w-3" />
+                    </a>
+                  </div>
+                )}
+
                 <button
                   type="submit"
                   disabled={registering}
-                  className="w-full flex items-center justify-center gap-2 rounded-full bg-[#C22F29] hover:bg-[#DF3733] py-2.5 font-hud text-[11px] font-medium tracking-[0.2em] text-[#F7F5E4] uppercase transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 rounded-full bg-[#C22F29] hover:bg-[#DF3733] py-2.5 font-hud text-[11px] font-medium tracking-[0.2em] text-[#F7F5E4] uppercase transition-colors disabled:opacity-55 cursor-pointer"
                 >
-                  <span>{registering ? 'CONECTANDO...' : 'INICIAR CHAT EN LÍNEA'}</span>
+                  <span>
+                    {registering ? 'CONECTANDO...' : 'INICIAR CHAT EN LÍNEA'}
+                  </span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </button>
               </form>
-            ) : (
+            )}
+
+            {chatStatus === 'online' && (
               <>
                 {/* Messages Viewport */}
                 <div
@@ -305,12 +517,32 @@ export function FloatingAssistDock({
                   data-lenis-prevent
                   className="max-h-[290px] overflow-y-auto px-4 py-3.5 space-y-3"
                 >
-                  {messages.map((message) => {
-                    const isUser = message.sender === 'user';
+                  {/* Pinned Welcome Greeting */}
+                  <div className="flex flex-col items-start">
+                    <div className="max-w-[85%] rounded-2xl rounded-bl-sm bg-[#F7F5E4]/10 text-[#F7F5E4]/95 border border-[#F7F5E4]/10 px-3.5 py-2.5 font-sans-editorial text-[12.5px] leading-relaxed">
+                      Hola {lead?.name || 'bienvenido'}, estás en línea con Central ALERTA ({lead?.city || 'Monterrey'}). Escríbenos tu requerimiento y un asesor te responderá por esta ventana.
+                    </div>
+                    <span className="mt-1 px-1 font-hud text-[9.5px] tracking-[0.14em] text-[#F7F5E4]/45 uppercase">
+                      Central ALERTA · En línea
+                    </span>
+                  </div>
+
+                  {inboxMessages.map((message, idx) => {
+                    const text = extractMessageText(message);
+                    if (!text) return null;
+                    const isUser = isVisitorMessage(message);
+                    const timeLabel = formatMessageTime(
+                      message.createdDate ||
+                        message.createdAt ||
+                        message._createdDate
+                    );
+
                     return (
                       <div
-                        key={message.id}
-                        className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
+                        key={message.id || `msg-${idx}`}
+                        className={`flex flex-col ${
+                          isUser ? 'items-end' : 'items-start'
+                        }`}
                       >
                         <div
                           className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 font-sans-editorial text-[12.5px] leading-relaxed ${
@@ -319,42 +551,44 @@ export function FloatingAssistDock({
                               : 'bg-[#F7F5E4]/10 text-[#F7F5E4]/95 border border-[#F7F5E4]/10 rounded-bl-sm'
                           }`}
                         >
-                          {message.text}
+                          {text}
                         </div>
                         <span className="mt-1 px-1 font-hud text-[9.5px] tracking-[0.14em] text-[#F7F5E4]/45 uppercase">
-                          {message.timestamp}
+                          {isUser ? timeLabel : `Central ALERTA · ${timeLabel}`}
                         </span>
                       </div>
                     );
                   })}
 
                   {sending && (
-                    <div className="flex items-start">
-                      <div className="rounded-2xl rounded-bl-sm bg-[#F7F5E4]/10 border border-[#F7F5E4]/10 px-3.5 py-2.5">
-                        <div className="flex items-center gap-1.5">
-                          <span className="h-1.5 w-1.5 rounded-full bg-[#F7F5E4]/70 animate-bounce" />
-                          <span className="h-1.5 w-1.5 rounded-full bg-[#F7F5E4]/70 animate-bounce [animation-delay:120ms]" />
-                          <span className="h-1.5 w-1.5 rounded-full bg-[#F7F5E4]/70 animate-bounce [animation-delay:240ms]" />
-                        </div>
-                      </div>
+                    <div className="flex items-end">
+                      <span className="font-hud text-[9.5px] tracking-[0.14em] text-[#F7F5E4]/55 uppercase">
+                        Enviando a Central ALERTA...
+                      </span>
                     </div>
                   )}
 
-                  {messages.length <= 2 && !sending && (
+                  {inboxMessages.length === 0 && !sending && (
                     <div className="flex flex-wrap gap-1.5 pt-1">
                       {QUICK_PROMPTS.map((prompt) => (
                         <button
-                          key={prompt}
+                          key={prompt.label}
                           type="button"
-                          onClick={() => void dispatchMessage(prompt)}
+                          onClick={() => void dispatchMessage(prompt.text)}
                           className="rounded-full border border-[#F7F5E4]/18 bg-[#F7F5E4]/6 px-3 py-1.5 font-sans-editorial text-[11.5px] font-medium text-[#F7F5E4]/90 hover:border-[#DF3733] hover:bg-[#C22F29]/25 transition-colors cursor-pointer"
                         >
-                          {prompt}
+                          {prompt.label}
                         </button>
                       ))}
                     </div>
                   )}
                 </div>
+
+                {sendError && (
+                  <div className="border-t border-[#DF3733]/35 bg-[#220609] px-4 py-1.5 font-sans-editorial text-[11px] text-[#DF3733]">
+                    {sendError}
+                  </div>
+                )}
 
                 {/* Direct WhatsApp Hand-off Strip */}
                 <div className="flex items-center justify-between border-t border-[#F7F5E4]/10 bg-[#F7F5E4]/[0.03] px-4 py-2">
@@ -437,6 +671,11 @@ export function FloatingAssistDock({
             <span className="hidden sm:inline">Chat en línea</span>
             <span className="sm:hidden">Chat</span>
           </span>
+          {!chatOpen && unreadCount > 0 && (
+            <span className="ml-0.5 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#DF3733] px-1.5 font-hud text-[10px] font-semibold text-[#F7F5E4]">
+              {unreadCount}
+            </span>
+          )}
         </button>
       </div>
     </div>
