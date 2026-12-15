@@ -76,7 +76,7 @@ export function PermitModal({ isOpen, onClose, brand }: PermitModalProps) {
             aria-label="Permiso Estatal de Seguridad Privada — Datos Oficiales"
             onClick={(e) => e.stopPropagation()}
             data-lenis-prevent
-            className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[32px] border border-[#F7F5E4]/16 bg-[#170204] p-6 text-[#F7F5E4] shadow-[0_36px_100px_rgba(0,0,0,0.72)] md:p-8"
+            className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[32px] border border-[#F7F5E4]/16 bg-[#170204] p-6 text-[#F7F5E4] shadow-[0_36px_100px_rgba(0,0,0,0.72)] md:p-8 max-md:max-h-[88dvh] max-md:p-5"
           >
             {/* Header */}
             <div className="flex items-start justify-between gap-4 border-b border-[#4F3F3C]/45 pb-5">

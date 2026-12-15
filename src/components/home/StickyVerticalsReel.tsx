@@ -116,6 +116,9 @@ export function StickyVerticalsReel({
             />
           ))}
 
+          {/* Mobile Extra Legibility Veil */}
+          <div className="pointer-events-none absolute inset-0 z-10 bg-[#170204]/30 md:hidden" />
+
           {/* Corner Tactical Reticles on Photo Stage */}
           <div className="pointer-events-none absolute top-20 right-8 z-20 hidden items-center gap-3 lg:flex">
             <span className="font-hud text-[10px] tracking-[0.26em] text-[#F7F5E4]/80 uppercase">
@@ -126,24 +129,24 @@ export function StickyVerticalsReel({
         </div>
 
         {/* Left Typographic Spine + Seam-Crossing Monumental Title */}
-        <div className="relative z-20 mx-auto flex h-full max-w-[1440px] flex-col justify-between px-6 pt-24 pb-8 md:px-14 md:pt-28 md:pb-10">
+        <div className="relative z-20 mx-auto flex h-full max-w-[1440px] flex-col justify-between px-6 pt-24 pb-8 md:px-14 md:pt-28 md:pb-10 max-md:pt-22 max-md:pb-20">
           {/* Top Eyebrow */}
           <div className="flex items-center justify-between">
-            <span className="font-hud text-[11px] font-medium tracking-[0.26em] text-[#C22F29] uppercase">
+            <span className="font-hud text-[11px] font-medium tracking-[0.26em] text-[#C22F29] uppercase max-md:text-[10px]">
               03 · ESCENARIOS DE PROTECCIÓN
             </span>
-            <span className="font-hud text-[11px] tracking-[0.26em] text-[#BFB8AC]">
+            <span className="font-hud text-[11px] tracking-[0.26em] text-[#BFB8AC] max-md:text-[10px]">
               {active.index} / 0{verticals.length}
             </span>
           </div>
 
           {/* Middle Overlapping Title & Single Micro-Thesis */}
           <div className="max-w-3xl">
-            <div className="mb-3 flex items-baseline gap-4">
-              <span className="font-display text-5xl font-extrabold tracking-tight text-[#C22F29] md:text-7xl">
+            <div className="mb-3 flex items-baseline gap-4 max-md:mb-2 max-md:gap-3">
+              <span className="font-display text-5xl font-extrabold tracking-tight text-[#C22F29] md:text-7xl max-md:text-4xl">
                 {active.index}
               </span>
-              <span className="font-hud text-[11px] tracking-[0.26em] text-[#BFB8AC] uppercase">
+              <span className="font-hud text-[11px] tracking-[0.26em] text-[#BFB8AC] uppercase max-md:text-[10px]">
                 {active.code}
               </span>
             </div>
@@ -153,7 +156,7 @@ export function StickyVerticalsReel({
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="font-display text-[clamp(3rem,8vw,7.5rem)] leading-[0.92] font-extrabold tracking-[-0.03em] text-[#F7F5E4]"
+              className="font-display text-[clamp(3rem,8vw,7.5rem)] max-md:text-[clamp(2.35rem,10vw,3.3rem)] leading-[0.92] font-extrabold tracking-[-0.03em] text-[#F7F5E4]"
             >
               {active.title}
               <span className="text-[#C22F29]">.</span>
@@ -164,17 +167,17 @@ export function StickyVerticalsReel({
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.06 }}
-              className="font-sans-editorial mt-5 max-w-md text-base leading-relaxed font-light text-[#F7F5E4]/90 md:text-lg"
+              className="font-sans-editorial mt-5 max-w-md text-base leading-relaxed font-light text-[#F7F5E4]/90 md:text-lg max-md:mt-3.5 max-md:text-sm"
             >
               {active.thesis}
             </motion.p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-5">
+            <div className="mt-7 flex flex-wrap items-center gap-5 max-md:mt-5 max-md:gap-3.5">
               <button
                 type="button"
                 onClick={() => onSelectVertical(active.title)}
                 data-cursor="COTIZAR"
-                className="group inline-flex items-center gap-3 rounded-full border border-[#C22F29] bg-[#C22F29] px-6 py-3.5 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors duration-300 hover:bg-[#DF3733]"
+                className="group inline-flex items-center gap-3 rounded-full border border-[#C22F29] bg-[#C22F29] px-6 py-3.5 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors duration-300 hover:bg-[#DF3733] max-md:px-5 max-md:py-3 max-md:text-[10px]"
               >
                 <span>SOLICITAR COBERTURA</span>
                 <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -191,7 +194,7 @@ export function StickyVerticalsReel({
                         : '/industrias'
                 }
                 data-cursor="INDUSTRIA"
-                className="font-hud border-b border-[#F7F5E4]/40 pb-1 text-[11px] tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:border-[#DF3733] hover:text-[#DF3733]"
+                className="font-hud border-b border-[#F7F5E4]/40 pb-1 text-[11px] tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:border-[#DF3733] hover:text-[#DF3733] max-md:text-[10px]"
               >
                 EXPLORAR INDUSTRIA →
               </Link>
@@ -199,7 +202,15 @@ export function StickyVerticalsReel({
           </div>
 
           {/* Bottom Interactive Timeline Scrubber */}
-          <div className="border-t border-[#F7F5E4]/15 pt-4">
+          <div className="border-t border-[#F7F5E4]/15 pt-4 max-md:pt-3">
+            <div className="mb-2 flex items-center justify-between sm:hidden">
+              <span className="font-hud text-[9.5px] tracking-[0.2em] text-[#DF3733] uppercase">
+                {active.index} · {active.title}
+              </span>
+              <span className="font-hud text-[9px] tracking-[0.18em] text-[#BFB8AC]/75 uppercase">
+                TOCA PARA CAMBIAR
+              </span>
+            </div>
             <div className="grid grid-cols-5 gap-2 md:gap-4">
               {verticals.map((item, idx) => {
                 const isCurrent = idx === activeIdx;
@@ -209,7 +220,7 @@ export function StickyVerticalsReel({
                     type="button"
                     onClick={() => jumpToSlide(idx)}
                     data-cursor={item.index}
-                    className="group flex flex-col items-start gap-2 text-left focus:outline-none"
+                    className="group flex flex-col items-start gap-2 text-left focus:outline-none max-md:py-1"
                   >
                     <div className="relative h-[2px] w-full overflow-hidden rounded-full bg-[#4F3F3C]/70">
                       <div

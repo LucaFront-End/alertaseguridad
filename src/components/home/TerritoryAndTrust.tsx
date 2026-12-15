@@ -68,27 +68,27 @@ export function TerritoryAndTrust({
         />
 
         {/* Frameless Infinite Client Seal Ribbon */}
-        <div className="relative overflow-hidden border-b border-[#170204]/15 py-12">
-          <div className="mb-6 flex items-center justify-between">
-            <span className="font-hud text-[10px] tracking-[0.26em] text-[#877C74] uppercase">
+        <div className="relative overflow-hidden border-b border-[#170204]/15 py-12 max-md:py-9">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
+            <span className="font-hud text-[10px] tracking-[0.26em] text-[#877C74] uppercase max-md:tracking-[0.18em]">
               ORGANIZACIONES QUE CONFÍAN EN ALERTA
             </span>
-            <span className="font-hud text-[10px] tracking-[0.26em] text-[#C22F29] uppercase">
+            <span className="font-hud text-[10px] tracking-[0.26em] text-[#C22F29] uppercase max-md:tracking-[0.18em]">
               +150 CLIENTES ACTIVOS
             </span>
           </div>
 
           <div className="relative w-full overflow-hidden">
-            <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-[#F7F5E4] to-transparent" />
-            <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-[#F7F5E4] to-transparent" />
-            <div className="animate-marquee items-center gap-14 md:gap-20">
+            <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-[#F7F5E4] to-transparent max-md:w-8" />
+            <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-[#F7F5E4] to-transparent max-md:w-8" />
+            <div className="animate-marquee items-center gap-14 md:gap-20 max-md:gap-10">
               {[...clientLogos, ...clientLogos].map((logo, i) => (
                 <img
                   key={`${logo.id}-${i}`}
                   src={logo.url}
                   alt={logo.name}
                   loading="lazy"
-                  className="h-14 w-auto shrink-0 object-contain brightness-0 opacity-75 transition-opacity duration-300 hover:opacity-100 md:h-16"
+                  className="h-14 w-auto shrink-0 object-contain brightness-0 opacity-75 transition-opacity duration-300 hover:opacity-100 md:h-16 max-md:h-11"
                 />
               ))}
             </div>

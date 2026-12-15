@@ -61,7 +61,7 @@ export function EndorsementsCarousel({
       onPointerCancel={() => {
         dragStartXRef.current = null;
       }}
-      className="pt-16 select-none md:pt-24"
+      className="pt-16 select-none md:pt-24 max-md:touch-pan-y max-md:pt-12"
     >
       <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-16">
         {/* LEFT: Interactive Layered Photographic Deck */}
@@ -129,7 +129,7 @@ export function EndorsementsCarousel({
           </div>
 
           {/* Active Quote & Attribution */}
-          <div className="mt-7 min-h-[210px] md:min-h-[230px]">
+          <div className="mt-7 min-h-[210px] md:min-h-[230px] max-md:mt-5 max-md:min-h-0">
             <AnimatePresence mode="wait">
               <motion.div
                 key={active.id}
@@ -160,7 +160,7 @@ export function EndorsementsCarousel({
           </div>
 
           {/* Sleek Minimalist Control Bar */}
-          <div className="mt-10 flex items-center justify-between border-t border-[#170204]/12 pt-6">
+          <div className="mt-10 flex items-center justify-between border-t border-[#170204]/12 pt-6 max-md:mt-6 max-md:pt-4">
             <div className="flex items-center gap-2">
               {endorsements.map((item, idx) => {
                 const isCurrent = idx === activeIdx;

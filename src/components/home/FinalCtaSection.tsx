@@ -1,17 +1,22 @@
 import { useRef } from 'react';
 import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Download } from 'lucide-react';
 import type { HomePageData } from '../../types/cms';
 
 interface FinalCtaSectionProps {
   brand: HomePageData['brand'];
   onOpenContact: () => void;
+  onOpenBrochure?: () => void;
 }
 
 const FINAL_CTA_IMAGE =
   'https://static.wixstatic.com/media/45119e_606344cb4ea9417288c74f33a86c7a23~mv2.jpg/v1/fill/w_1800,h_1150,al_c,q_85/file.jpg';
 
-export function FinalCtaSection({ brand, onOpenContact }: FinalCtaSectionProps) {
+export function FinalCtaSection({
+  brand,
+  onOpenContact,
+  onOpenBrochure,
+}: FinalCtaSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
 
   const { scrollYProgress } = useScroll({
@@ -83,12 +88,12 @@ export function FinalCtaSection({ brand, onOpenContact }: FinalCtaSectionProps) 
               Solicita un diagnóstico táctico en sitio sin costo y recibe un esquema de protección a la medida.
             </p>
 
-            <div className="mt-9 flex flex-wrap items-center gap-4">
+            <div className="mt-9 flex flex-wrap items-center gap-4 max-sm:flex-col max-sm:items-stretch max-sm:gap-3">
               <button
                 type="button"
                 onClick={onOpenContact}
                 data-cursor="COTIZAR"
-                className="group inline-flex items-center gap-3 rounded-full bg-[#C22F29] px-7 py-4 font-hud text-xs font-medium tracking-[0.24em] text-[#F7F5E4] uppercase transition-colors duration-300 hover:bg-[#DF3733]"
+                className="group inline-flex items-center justify-center gap-3 rounded-full bg-[#C22F29] px-7 py-4 font-hud text-xs font-medium tracking-[0.24em] text-[#F7F5E4] uppercase transition-colors duration-300 hover:bg-[#DF3733]"
               >
                 <span>SOLICITAR DIAGNÓSTICO</span>
                 <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -99,10 +104,22 @@ export function FinalCtaSection({ brand, onOpenContact }: FinalCtaSectionProps) 
                 target="_blank"
                 rel="noopener noreferrer"
                 data-cursor="WHATSAPP"
-                className="inline-flex items-center gap-2.5 rounded-full border border-[#F7F5E4]/35 px-7 py-4 font-hud text-xs font-medium tracking-[0.24em] text-[#F7F5E4] uppercase transition-colors duration-300 hover:border-[#F7F5E4] hover:bg-[#F7F5E4] hover:text-[#170204]"
+                className="inline-flex items-center justify-center gap-2.5 rounded-full border border-[#F7F5E4]/35 px-7 py-4 font-hud text-xs font-medium tracking-[0.24em] text-[#F7F5E4] uppercase transition-colors duration-300 hover:border-[#F7F5E4] hover:bg-[#F7F5E4] hover:text-[#170204]"
               >
                 <span>WHATSAPP DIRECTO · 24/7</span>
               </a>
+
+              {onOpenBrochure && (
+                <button
+                  type="button"
+                  onClick={onOpenBrochure}
+                  data-cursor="BROCHURE"
+                  className="inline-flex items-center justify-center gap-2.5 rounded-full border border-[#F7F5E4]/30 px-6 py-4 font-hud text-xs font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors duration-300 hover:border-[#DF3733] hover:bg-[#220609] cursor-pointer"
+                >
+                  <Download className="h-4 w-4 text-[#DF3733]" />
+                  <span>BROCHURE PDF</span>
+                </button>
+              )}
             </div>
           </div>
 

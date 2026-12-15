@@ -155,11 +155,29 @@ export function IndustryEscuelasPage({
             Entornos seguros para aprender en paz
             <span className="text-[#C22F29]">.</span>
           </h1>
+          <p className="font-sans-editorial mt-3 text-sm leading-relaxed text-[#4F3F3C]">
+            Filtros escolares con trato humano, orden vial en accesos y resguardo 24/7 para colegios, campus y eventos académicos.
+          </p>
           <div className="mt-6 aspect-[16/10] overflow-hidden rounded-full shadow-xl">
             <img
               src={INDUSTRIES_MEDIA.escuelasCampus}
               alt="Campus escolar protegido"
               className="h-full w-full object-cover"
+            />
+          </div>
+          <div className="mt-6 flex flex-wrap items-center gap-3 max-sm:flex-col max-sm:items-stretch">
+            <button
+              type="button"
+              onClick={() => onOpenContact('Escuelas')}
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#C22F29] px-6 py-3.5 font-hud text-[11px] tracking-[0.2em] text-[#F7F5E4] uppercase cursor-pointer"
+            >
+              <span>COTIZAR PLANTEL</span>
+              <ArrowUpRight className="h-4 w-4" />
+            </button>
+            <WhatsAppInlineButton
+              topic="Seguridad Privada para Escuelas"
+              variant="onLight"
+              className="max-sm:w-full max-sm:justify-center"
             />
           </div>
         </div>

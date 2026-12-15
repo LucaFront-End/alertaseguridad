@@ -28,7 +28,7 @@ export function CareersTeaserSection() {
               />
             </div>
 
-            <span className="absolute top-3 left-4 inline-flex items-center gap-2 rounded-full bg-[#170204] px-4 py-2 font-hud text-[9.5px] tracking-[0.22em] text-[#F7F5E4] uppercase shadow-lg">
+            <span className="absolute top-3 left-4 inline-flex items-center gap-2 rounded-full bg-[#170204] px-4 py-2 font-hud text-[9.5px] tracking-[0.22em] text-[#F7F5E4] uppercase shadow-lg max-sm:top-2 max-sm:left-2 max-sm:px-3 max-sm:py-1.5 max-sm:text-[8.5px] max-sm:tracking-[0.16em]">
               <span className="h-2 w-2 animate-pulse rounded-full bg-[#DF3733]" />
               <span>RECLUTAMIENTO ACTIVO · NUEVO LEÓN</span>
             </span>
@@ -65,11 +65,11 @@ export function CareersTeaserSection() {
             ))}
           </div>
 
-          <div className="mt-9 flex flex-wrap items-center gap-3.5">
+          <div className="mt-9 flex flex-wrap items-center gap-3.5 max-sm:flex-col max-sm:items-stretch">
             <Link
               to="/bolsa-de-trabajo"
               data-cursor="VACANTES"
-              className="group inline-flex items-center gap-2.5 rounded-full bg-[#C22F29] px-7 py-4 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733]"
+              className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-[#C22F29] px-7 py-4 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733]"
             >
               <span>VER VACANTES Y POSTULARME</span>
               <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -79,6 +79,7 @@ export function CareersTeaserSection() {
               topic="Bolsa de Trabajo ALERTA — Vacantes en Nuevo León"
               label="WHATSAPP RECLUTAMIENTO"
               variant="onLight"
+              className="max-sm:justify-center max-sm:w-full"
             />
           </div>
         </div>

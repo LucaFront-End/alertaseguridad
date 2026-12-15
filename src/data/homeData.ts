@@ -275,14 +275,29 @@ export const HOME_DATA: HomePageData = {
       url: 'https://static.wixstatic.com/media/45119e_d47b4ef1cc4644b7a89d67c35884066a~mv2.png',
     },
     {
+      id: 'logo-dish',
+      name: 'Dish',
+      url: '/images/logos/logo-dish.png',
+    },
+    {
       id: 'logo-2',
       name: 'Aliado Corporativo 02',
       url: 'https://static.wixstatic.com/media/45119e_ac3bda3b60d147d49cd6bed35847ca47~mv2.png',
     },
     {
+      id: 'logo-zikloa',
+      name: 'Zikloa',
+      url: '/images/logos/logo-zikloa.png',
+    },
+    {
       id: 'logo-3',
       name: 'Aliado Corporativo 03',
       url: 'https://static.wixstatic.com/media/45119e_a091c59616154ec1baaa660fee3b048b~mv2.png',
+    },
+    {
+      id: 'logo-plaza-venecia',
+      name: 'Plaza Venecia Monterrey',
+      url: '/images/logos/logo-plaza-venecia.png',
     },
     {
       id: 'logo-4',

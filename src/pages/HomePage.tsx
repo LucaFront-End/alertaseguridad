@@ -11,12 +11,21 @@ import { FinalCtaSection } from '../components/home/FinalCtaSection';
 interface HomePageProps {
   content: HomePageData;
   onOpenContact: (verticalTitle?: string) => void;
+  onOpenBrochure?: () => void;
 }
 
-export function HomePage({ content, onOpenContact }: HomePageProps) {
+export function HomePage({
+  content,
+  onOpenContact,
+  onOpenBrochure,
+}: HomePageProps) {
   return (
     <>
-      <HeroAperture hero={content.hero} onOpenContact={() => onOpenContact()} />
+      <HeroAperture
+        hero={content.hero}
+        onOpenContact={() => onOpenContact()}
+        onOpenBrochure={onOpenBrochure}
+      />
 
       <EditorialManifesto
         yearsCount={content.brand.yearsCount}
@@ -49,6 +58,7 @@ export function HomePage({ content, onOpenContact }: HomePageProps) {
       <FinalCtaSection
         brand={content.brand}
         onOpenContact={() => onOpenContact()}
+        onOpenBrochure={onOpenBrochure}
       />
     </>
   );

@@ -40,9 +40,10 @@ export function EditorialManifesto({
     <section
       id="acto-manifiesto"
       ref={trackRef}
-      className="relative h-[230vh] w-full bg-[#F7F5E4] text-[#170204]"
+      className="relative w-full bg-[#F7F5E4] text-[#170204] md:h-[230vh]"
     >
-      <div className="sticky top-0 flex h-dvh w-full flex-col justify-between overflow-hidden px-6 pt-24 pb-8 md:px-14 md:pt-28 md:pb-12">
+      {/* DESKTOP: Exact Unchanged Sticky Stage */}
+      <div className="sticky top-0 hidden h-dvh w-full flex-col justify-between overflow-hidden px-6 pt-24 pb-8 md:flex md:px-14 md:pt-28 md:pb-12">
         {/* Top Row: Eyebrow + Manifesto Thesis */}
         <div className="relative z-20 mx-auto flex w-full max-w-[1440px] flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div>
@@ -148,6 +149,79 @@ export function EditorialManifesto({
             </div>
           ))}
         </motion.div>
+      </div>
+
+      {/* MOBILE: Crisp Editorial Layout Without Clipped Parallax Overlaps */}
+      <div className="px-6 py-20 md:hidden">
+        <span className="font-hud text-[10px] font-medium tracking-[0.26em] text-[#C22F29] uppercase">
+          02 · TRAYECTORIA
+        </span>
+
+        <div className="mt-4 flex items-start gap-1.5 select-none">
+          <span className="font-display text-[6.5rem] leading-[0.82] font-extrabold tracking-[-0.045em] text-[#170204]">
+            {yearsCount}
+          </span>
+          <span className="font-display mt-1 text-4xl font-bold text-[#C22F29]">
+            +
+          </span>
+        </div>
+
+        <div className="mt-4 flex items-center gap-3">
+          <div className="h-[1px] w-16 shrink-0 bg-[#C22F29]" />
+          <span className="font-hud text-[10px] font-medium tracking-[0.2em] text-[#4F3F3C] uppercase">
+            {manifesto.axisLabel}
+          </span>
+        </div>
+
+        <p className="font-display mt-6 text-2xl leading-[1.18] font-medium tracking-tight text-[#170204]">
+          {manifesto.statement}
+        </p>
+
+        {/* Sculptural Asymmetric Dual-Plate Gallery */}
+        <div className="mt-8 grid grid-cols-12 items-end gap-4">
+          <figure className="col-span-5">
+            <div className="relative aspect-[3/4] overflow-hidden rounded-t-full rounded-b-[24px] shadow-[0_20px_50px_-14px_rgba(23,2,4,0.2)]">
+              <img
+                src={manifesto.plateA.url}
+                alt={manifesto.plateA.caption}
+                className="h-full w-full object-cover grayscale contrast-115"
+              />
+            </div>
+            <figcaption className="font-hud mt-2 text-[9px] tracking-[0.16em] text-[#4F3F3C] uppercase">
+              {manifesto.plateA.caption}
+            </figcaption>
+          </figure>
+
+          <figure className="col-span-7">
+            <div className="relative aspect-[16/11] overflow-hidden rounded-[22px] shadow-[0_20px_50px_-14px_rgba(23,2,4,0.18)]">
+              <img
+                src={manifesto.plateB.url}
+                alt={manifesto.plateB.caption}
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <figcaption className="font-hud mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[8.5px] leading-snug tracking-[0.12em] text-[#4F3F3C] uppercase">
+              <span>{manifesto.plateB.caption}</span>
+              <span className="shrink-0 text-[#C22F29]">{manifesto.plateB.code}</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div className="mt-9 grid grid-cols-3 gap-3 border-t border-[#170204]/18 pt-5">
+          {manifesto.counters.map((counter, idx) => (
+            <div
+              key={counter.label}
+              className={idx > 0 ? 'border-l border-[#170204]/15 pl-3' : ''}
+            >
+              <span className="font-display block text-2xl font-bold tracking-tight text-[#170204]">
+                {counter.value}
+              </span>
+              <span className="font-hud mt-1 block text-[8.5px] leading-snug tracking-[0.16em] text-[#4F3F3C] uppercase">
+                {counter.label}
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

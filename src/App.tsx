@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { HOME_DATA } from './data/homeData';
 import { fetchHomeContent } from './lib/wixHeadless';
@@ -30,6 +30,58 @@ import { IndustryEscuelasPage } from './pages/IndustryEscuelasPage';
 import { IndustryBancosPage } from './pages/IndustryBancosPage';
 import { IndustryEmpresasPage } from './pages/IndustryEmpresasPage';
 import { IndustryEventosPage } from './pages/IndustryEventosPage';
+
+function BrochurePopupAutoTrigger({
+  drawerOpen,
+  brochureOpen,
+  onAutoOpen,
+}: {
+  drawerOpen: boolean;
+  brochureOpen: boolean;
+  onAutoOpen: () => void;
+}) {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    const isLightRoute =
+      pathname === '/propuesta-clara' || pathname === '/inicio-claro';
+    const isHomeRoute = pathname === '/';
+    if (!isLightRoute && !isHomeRoute) return;
+
+    const storageKey = isLightRoute
+      ? 'alerta_brochure_pop_clara'
+      : 'alerta_brochure_pop_home';
+
+    try {
+      if (window.sessionStorage.getItem('alerta_brochure_downloaded') === '1') {
+        return;
+      }
+      if (brochureOpen) {
+        window.sessionStorage.setItem(storageKey, '1');
+        return;
+      }
+      if (window.sessionStorage.getItem(storageKey) === '1') {
+        return;
+      }
+    } catch {
+      // Proceed cleanly if sessionStorage is unavailable
+    }
+
+    const timer = window.setTimeout(() => {
+      if (drawerOpen || brochureOpen) return;
+      try {
+        window.sessionStorage.setItem(storageKey, '1');
+      } catch {
+        // Ignore storage errors
+      }
+      onAutoOpen();
+    }, 2400);
+
+    return () => window.clearTimeout(timer);
+  }, [pathname, drawerOpen, brochureOpen, onAutoOpen]);
+
+  return null;
+}
 
 export default function App() {
   const [content, setContent] = useState<HomePageData>(HOME_DATA);
@@ -64,6 +116,11 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
+        <BrochurePopupAutoTrigger
+          drawerOpen={drawerOpen}
+          brochureOpen={brochureOpen}
+          onAutoOpen={openBrochure}
+        />
         <SmoothScrollProvider>
           <div className="relative min-h-screen bg-[#170204] text-[#F7F5E4]">
             {/* Subtle architectural film grain */}
@@ -84,7 +141,11 @@ export default function App() {
                 <Route
                   path="/"
                   element={
-                    <HomePage content={content} onOpenContact={openContact} />
+                    <HomePage
+                      content={content}
+                      onOpenContact={openContact}
+                      onOpenBrochure={openBrochure}
+                    />
                   }
                 />
                 <Route
@@ -198,7 +259,11 @@ export default function App() {
                 <Route
                   path="*"
                   element={
-                    <HomePage content={content} onOpenContact={openContact} />
+                    <HomePage
+                      content={content}
+                      onOpenContact={openContact}
+                      onOpenBrochure={openBrochure}
+                    />
                   }
                 />
               </Routes>

@@ -343,7 +343,7 @@ export function ProtocolMonoliths({
           </h2>
         </div>
 
-        <div className="mt-14 space-y-20">
+        <div className="mt-14 space-y-16">
           {p1 && (
             <article>
               <img
@@ -358,17 +358,25 @@ export function ProtocolMonoliths({
                 <h3 className="font-display mt-2 text-2xl font-bold text-[#170204]">
                   {p1.title}
                 </h3>
-                <p className="font-sans-editorial mt-2 text-sm text-[#4F3F3C]">
+                <p className="font-sans-editorial mt-2 text-sm leading-relaxed text-[#4F3F3C]">
                   {p1.thesis}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => onSelectProtocol(p1.shortTitle)}
-                  className="font-hud mt-4 inline-flex items-center gap-2 border-b border-[#170204]/30 pb-1 text-[10px] tracking-[0.22em] text-[#170204] uppercase"
-                >
-                  <span>SOLICITAR PROTOCOLO</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </button>
+                <div className="mt-5 flex flex-wrap items-center gap-4">
+                  <button
+                    type="button"
+                    onClick={() => onSelectProtocol(p1.shortTitle)}
+                    className="font-hud inline-flex items-center gap-2 rounded-full bg-[#170204] px-5 py-2.5 text-[10px] tracking-[0.2em] text-[#F7F5E4] uppercase cursor-pointer"
+                  >
+                    <span>SOLICITAR PROTOCOLO</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 text-[#DF3733]" />
+                  </button>
+                  <Link
+                    to={p1.wixSlug}
+                    className="font-hud border-b border-[#170204]/30 pb-0.5 text-[10px] tracking-[0.22em] text-[#170204] uppercase"
+                  >
+                    VER PÁGINA →
+                  </Link>
+                </div>
               </div>
             </article>
           )}
@@ -378,7 +386,7 @@ export function ProtocolMonoliths({
               <img
                 src={p2.imageUrl}
                 alt={p2.imageAlt}
-                className="aspect-[3/4] w-full rounded-[36px] object-cover object-top shadow-[0_18px_45px_-12px_rgba(23,2,4,0.15)]"
+                className="aspect-[4/5] w-full rounded-[32px] object-cover object-top shadow-[0_18px_45px_-12px_rgba(23,2,4,0.15)]"
               />
               <div className="mt-5">
                 <span className="font-hud text-[10px] tracking-[0.24em] text-[#C22F29] uppercase">
@@ -387,25 +395,49 @@ export function ProtocolMonoliths({
                 <h3 className="font-display mt-2 text-2xl font-bold text-[#170204]">
                   {p2.title}
                 </h3>
-                <p className="font-sans-editorial mt-2 text-sm text-[#4F3F3C]">
+                <p className="font-sans-editorial mt-2 text-sm leading-relaxed text-[#4F3F3C]">
                   {p2.thesis}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => onSelectProtocol(p2.shortTitle)}
-                  className="font-hud mt-4 inline-flex items-center gap-2 border-b border-[#170204]/30 pb-1 text-[10px] tracking-[0.22em] text-[#170204] uppercase"
-                >
-                  <span>SOLICITAR PROTOCOLO</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </button>
+                <div className="mt-5 flex flex-wrap items-center gap-4">
+                  <button
+                    type="button"
+                    onClick={() => onSelectProtocol(p2.shortTitle)}
+                    className="font-hud inline-flex items-center gap-2 rounded-full bg-[#170204] px-5 py-2.5 text-[10px] tracking-[0.2em] text-[#F7F5E4] uppercase cursor-pointer"
+                  >
+                    <span>SOLICITAR PROTOCOLO</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 text-[#DF3733]" />
+                  </button>
+                  <Link
+                    to={p2.wixSlug}
+                    className="font-hud border-b border-[#170204]/30 pb-0.5 text-[10px] tracking-[0.22em] text-[#170204] uppercase"
+                  >
+                    VER PÁGINA →
+                  </Link>
+                </div>
               </div>
             </article>
           )}
 
           {p3 && (
             <article>
-              <div className="mx-auto flex h-68 w-68 items-center justify-center">
-                <div className="h-64 w-64 overflow-hidden rounded-full shadow-[0_18px_45px_-12px_rgba(23,2,4,0.15)]">
+              <div className="relative mx-auto flex h-72 w-72 items-center justify-center">
+                <svg
+                  viewBox="0 0 300 300"
+                  className="pointer-events-none absolute inset-0 h-full w-full"
+                  fill="none"
+                >
+                  <circle
+                    cx="150"
+                    cy="150"
+                    r="146"
+                    stroke="#170204"
+                    strokeOpacity="0.2"
+                    strokeWidth="1"
+                    strokeDasharray="3 8"
+                  />
+                  <circle cx="150" cy="4" r="3.5" fill="#C22F29" />
+                </svg>
+                <div className="h-60 w-60 overflow-hidden rounded-full shadow-[0_18px_45px_-12px_rgba(23,2,4,0.15)]">
                   <img
                     src={p3.imageUrl}
                     alt={p3.imageAlt}
@@ -413,24 +445,32 @@ export function ProtocolMonoliths({
                   />
                 </div>
               </div>
-              <div className="mt-4">
+              <div className="mt-5">
                 <span className="font-hud text-[10px] tracking-[0.24em] text-[#C22F29] uppercase">
                   03 · {p3.code}
                 </span>
                 <h3 className="font-display mt-2 text-2xl font-bold text-[#170204]">
                   {p3.title}
                 </h3>
-                <p className="font-sans-editorial mt-2 text-sm text-[#4F3F3C]">
+                <p className="font-sans-editorial mt-2 text-sm leading-relaxed text-[#4F3F3C]">
                   {p3.thesis}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => onSelectProtocol(p3.shortTitle)}
-                  className="font-hud mt-4 inline-flex items-center gap-2 border-b border-[#170204]/30 pb-1 text-[10px] tracking-[0.22em] text-[#170204] uppercase"
-                >
-                  <span>SOLICITAR PROTOCOLO</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </button>
+                <div className="mt-5 flex flex-wrap items-center gap-4">
+                  <button
+                    type="button"
+                    onClick={() => onSelectProtocol(p3.shortTitle)}
+                    className="font-hud inline-flex items-center gap-2 rounded-full bg-[#170204] px-5 py-2.5 text-[10px] tracking-[0.2em] text-[#F7F5E4] uppercase cursor-pointer"
+                  >
+                    <span>DESPLEGAR PROTOCOLO</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 text-[#DF3733]" />
+                  </button>
+                  <Link
+                    to={p3.wixSlug}
+                    className="font-hud border-b border-[#170204]/30 pb-0.5 text-[10px] tracking-[0.22em] text-[#170204] uppercase"
+                  >
+                    VER PÁGINA →
+                  </Link>
+                </div>
               </div>
             </article>
           )}

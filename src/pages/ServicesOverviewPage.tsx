@@ -268,15 +268,32 @@ export function ServicesOverviewPage({
             <h1 className="font-display mt-5 text-[clamp(2.5rem,6vw,5.4rem)] leading-[0.96] font-extrabold tracking-[-0.03em]">
               {overview.title}
             </h1>
-            <p className="font-sans-editorial mx-auto mt-6 max-w-2xl text-sm leading-relaxed font-light opacity-85 md:text-lg">
+            <p className="font-sans-editorial mx-auto mt-6 max-w-2xl text-sm leading-relaxed font-light opacity-85 md:text-lg max-md:mt-4">
               {overviewExcerpt}
             </p>
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            {/* Mobile Compact 4-Service Visual Strip */}
+            <div className="mt-5 grid grid-cols-4 gap-2 md:hidden">
+              {overview.satellites.slice(0, 4).map((sat, idx) => (
+                <Link key={sat.route} to={sat.route} className="group flex flex-col items-center gap-1.5">
+                  <div className="h-14 w-14 overflow-hidden rounded-full border border-[#C22F29]/45 shadow-md">
+                    <img
+                      src={sat.imageUrl}
+                      alt={sat.label}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <span className="font-hud text-[8.5px] tracking-[0.12em] uppercase opacity-80 line-clamp-1">
+                    0{idx + 1} · {sat.label.split(' ')[0]}
+                  </span>
+                </Link>
+              ))}
+            </div>
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3 max-sm:grid max-sm:grid-cols-2 max-sm:gap-2 max-md:mt-5">
               <button
                 type="button"
                 onClick={() => onOpenContact('Servicios')}
                 data-cursor="COTIZAR"
-                className="inline-flex items-center gap-2 rounded-full bg-[#C22F29] px-6 py-3 font-hud text-[11px] font-medium tracking-[0.2em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733] cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#C22F29] px-6 py-3 font-hud text-[11px] font-medium tracking-[0.2em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733] cursor-pointer max-sm:col-span-2"
               >
                 <span>COTIZAR SERVICIOS</span>
                 <ArrowUpRight className="h-4 w-4" />
@@ -284,13 +301,14 @@ export function ServicesOverviewPage({
               <WhatsAppInlineButton
                 topic="Servicios de Seguridad Privada"
                 variant="onDark"
+                className="max-sm:w-full max-sm:justify-center max-sm:!px-3"
               />
               {onOpenBrochure && (
                 <button
                   type="button"
                   onClick={onOpenBrochure}
                   data-cursor="BROCHURE"
-                  className="inline-flex items-center gap-2 rounded-full border border-current/25 px-5 py-3 font-hud text-[11px] font-medium tracking-[0.18em] uppercase transition-colors hover:border-[#DF3733] cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-current/25 px-5 py-3 font-hud text-[11px] font-medium tracking-[0.18em] uppercase transition-colors hover:border-[#DF3733] cursor-pointer max-sm:w-full max-sm:px-3 max-sm:text-[10px]"
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span>BROCHURE PDF</span>
@@ -613,7 +631,7 @@ export function ServicesOverviewPage({
                             className={`font-display text-2xl font-bold tracking-tight transition-transform duration-300 md:text-4xl ${
                               isActive
                                 ? 'translate-x-2 text-[#170204]'
-                                : 'text-[#4F3F3C]/70 group-hover:text-[#170204]'
+                                : 'text-[#4F3F3C]/70 max-lg:text-[#170204] group-hover:text-[#170204]'
                             }`}
                           >
                             {service.title}

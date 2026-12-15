@@ -29,7 +29,7 @@ export function CommandFinale({
   const [showPermitModal, setShowPermitModal] = useState(false);
 
   return (
-    <footer className="relative bg-[#170204] pt-16 pb-12 text-[#F7F5E4] md:pt-24 md:pb-14">
+    <footer className="relative bg-[#170204] pt-16 pb-12 text-[#F7F5E4] md:pt-24 md:pb-14 max-md:pb-24">
       <div className="mx-auto max-w-[1440px] px-6 md:px-14">
         {/* Top Row: Official Seal + Left-Side Regulatory Permit Badge + Route Navigation */}
         <div className="flex flex-col items-start justify-between gap-10 border-t border-b border-[#4F3F3C]/45 py-10 xl:flex-row xl:items-center">
@@ -73,7 +73,7 @@ export function CommandFinale({
 
           <nav
             aria-label="Navegación de pie de página"
-            className="flex flex-wrap items-center gap-x-5 gap-y-3"
+            className="flex flex-wrap items-center gap-x-5 gap-y-3 max-md:gap-x-4 max-md:gap-y-3.5"
           >
             {FOOTER_ROUTES.map((route) => (
               <Link

@@ -144,19 +144,30 @@ export function NosotrosPage({
               className="h-full w-full object-cover"
             />
           </div>
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-wrap gap-3 max-sm:grid max-sm:grid-cols-2">
             <button
               type="button"
               onClick={() => onOpenContact('Empresas')}
-              className="inline-flex items-center gap-2 rounded-full bg-[#C22F29] px-6 py-3 font-hud text-[11px] tracking-[0.2em] text-[#F7F5E4] uppercase"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#C22F29] px-6 py-3 font-hud text-[11px] tracking-[0.2em] text-[#F7F5E4] uppercase max-sm:col-span-2"
             >
-              <span>COTIZAR</span>
+              <span>COTIZAR COBERTURA</span>
               <ArrowUpRight className="h-4 w-4" />
             </button>
             <WhatsAppInlineButton
               topic="Nosotros — ALERTA Seguridad"
               variant="onDark"
+              className="max-sm:w-full max-sm:justify-center max-sm:!px-3"
             />
+            {onOpenBrochure && (
+              <button
+                type="button"
+                onClick={onOpenBrochure}
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-[#F7F5E4]/25 px-5 py-3 font-hud text-[11px] tracking-[0.18em] text-[#F7F5E4] uppercase max-sm:w-full max-sm:px-3 max-sm:text-[10px]"
+              >
+                <Download className="h-3.5 w-3.5 text-[#DF3733]" />
+                <span>BROCHURE</span>
+              </button>
+            )}
           </div>
         </div>
       </section>
@@ -188,7 +199,7 @@ export function NosotrosPage({
             {IDENTITY_PILLARS.map((pillar) => (
               <article
                 key={pillar.code}
-                className="rounded-[32px] border border-[#170204]/12 bg-white/75 p-8 shadow-[0_18px_45px_-15px_rgba(23,2,4,0.08)]"
+                className="rounded-[32px] border border-[#170204]/12 bg-white/75 p-8 shadow-[0_18px_45px_-15px_rgba(23,2,4,0.08)] max-md:rounded-[26px] max-md:p-6"
               >
                 <span className="font-hud text-[10px] tracking-[0.24em] text-[#C22F29] uppercase">
                   {pillar.code}

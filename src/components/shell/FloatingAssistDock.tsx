@@ -367,7 +367,7 @@ export function FloatingAssistDock({
   };
 
   return (
-    <div className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end pointer-events-none">
+    <div className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end pointer-events-none max-md:bottom-4 max-md:right-3.5">
       {/* Floating Live Chat Panel */}
       <AnimatePresence>
         {chatOpen && (
@@ -377,7 +377,7 @@ export function FloatingAssistDock({
             exit={{ opacity: 0, y: 12, scale: 0.96 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             aria-label="Chat en línea de ALERTA Seguridad"
-            className="pointer-events-auto mb-3 w-[calc(100vw-2.5rem)] max-w-[375px] overflow-hidden rounded-[28px] bg-[#170204]/96 backdrop-blur-2xl border border-[#F7F5E4]/16 shadow-[0_28px_70px_rgba(23,2,4,0.72)]"
+            className="pointer-events-auto mb-3 w-[calc(100vw-2.5rem)] max-w-[375px] overflow-hidden rounded-[28px] bg-[#170204]/96 backdrop-blur-2xl border border-[#F7F5E4]/16 shadow-[0_28px_70px_rgba(23,2,4,0.72)] max-md:w-[calc(100vw-1.75rem)] max-md:max-h-[calc(100dvh-9.5rem)] max-md:flex max-md:flex-col"
           >
             {/* Header */}
             <div className="flex items-center justify-between gap-3 border-b border-[#F7F5E4]/12 px-4 py-3.5">
@@ -426,7 +426,7 @@ export function FloatingAssistDock({
               <form
                 onSubmit={handleLeadSubmit}
                 data-lenis-prevent
-                className="p-4 space-y-3"
+                className="p-4 space-y-3 max-md:overflow-y-auto"
               >
                 <p className="font-sans-editorial text-[12.5px] leading-relaxed text-[#BFB8AC]">
                   Antes de iniciar conversación directa con un asesor operativo, compártenos tus datos de contacto:
@@ -439,7 +439,7 @@ export function FloatingAssistDock({
                   onChange={(e) => setLeadName(e.target.value)}
                   placeholder="Nombre completo *"
                   aria-label="Nombre completo"
-                  className="w-full rounded-xl bg-[#F7F5E4]/8 border border-[#F7F5E4]/14 px-3.5 py-2.5 font-sans-editorial text-[12.5px] text-[#F7F5E4] placeholder:text-[#F7F5E4]/45 focus:outline-none focus:border-[#DF3733]"
+                  className="w-full rounded-xl bg-[#F7F5E4]/8 border border-[#F7F5E4]/14 px-3.5 py-2.5 font-sans-editorial text-[12.5px] max-md:text-base text-[#F7F5E4] placeholder:text-[#F7F5E4]/45 focus:outline-none focus:border-[#DF3733]"
                 />
 
                 <input
@@ -449,7 +449,7 @@ export function FloatingAssistDock({
                   onChange={(e) => setLeadPhone(e.target.value)}
                   placeholder="Teléfono / WhatsApp *"
                   aria-label="Teléfono"
-                  className="w-full rounded-xl bg-[#F7F5E4]/8 border border-[#F7F5E4]/14 px-3.5 py-2.5 font-sans-editorial text-[12.5px] text-[#F7F5E4] placeholder:text-[#F7F5E4]/45 focus:outline-none focus:border-[#DF3733]"
+                  className="w-full rounded-xl bg-[#F7F5E4]/8 border border-[#F7F5E4]/14 px-3.5 py-2.5 font-sans-editorial text-[12.5px] max-md:text-base text-[#F7F5E4] placeholder:text-[#F7F5E4]/45 focus:outline-none focus:border-[#DF3733]"
                 />
 
                 <input
@@ -459,14 +459,14 @@ export function FloatingAssistDock({
                   onChange={(e) => setLeadEmail(e.target.value)}
                   placeholder="Correo electrónico *"
                   aria-label="Correo electrónico"
-                  className="w-full rounded-xl bg-[#F7F5E4]/8 border border-[#F7F5E4]/14 px-3.5 py-2.5 font-sans-editorial text-[12.5px] text-[#F7F5E4] placeholder:text-[#F7F5E4]/45 focus:outline-none focus:border-[#DF3733]"
+                  className="w-full rounded-xl bg-[#F7F5E4]/8 border border-[#F7F5E4]/14 px-3.5 py-2.5 font-sans-editorial text-[12.5px] max-md:text-base text-[#F7F5E4] placeholder:text-[#F7F5E4]/45 focus:outline-none focus:border-[#DF3733]"
                 />
 
                 <select
                   value={leadCity}
                   onChange={(e) => setLeadCity(e.target.value)}
                   aria-label="Ciudad o municipio"
-                  className="w-full rounded-xl bg-[#220609] border border-[#F7F5E4]/14 px-3.5 py-2.5 font-sans-editorial text-[12.5px] text-[#F7F5E4] focus:outline-none focus:border-[#DF3733]"
+                  className="w-full rounded-xl bg-[#220609] border border-[#F7F5E4]/14 px-3.5 py-2.5 font-sans-editorial text-[12.5px] max-md:text-base text-[#F7F5E4] focus:outline-none focus:border-[#DF3733]"
                 >
                   {NL_CITY_OPTIONS.map((cityOption) => (
                     <option
@@ -617,7 +617,7 @@ export function FloatingAssistDock({
                     onChange={(event) => setDraft(event.target.value)}
                     placeholder="Escribe tu mensaje..."
                     aria-label="Escribe tu mensaje"
-                    className="flex-1 rounded-full bg-[#F7F5E4]/8 border border-[#F7F5E4]/14 px-4 py-2 font-sans-editorial text-[12.5px] text-[#F7F5E4] placeholder:text-[#F7F5E4]/45 focus:outline-none focus:border-[#DF3733]"
+                    className="flex-1 rounded-full bg-[#F7F5E4]/8 border border-[#F7F5E4]/14 px-4 py-2 font-sans-editorial text-[12.5px] max-md:text-base text-[#F7F5E4] placeholder:text-[#F7F5E4]/45 focus:outline-none focus:border-[#DF3733]"
                   />
                   <button
                     type="submit"
@@ -635,16 +635,16 @@ export function FloatingAssistDock({
       </AnimatePresence>
 
       {/* Two Floating Action Controls: WhatsApp + Live Chat */}
-      <div className="pointer-events-auto flex items-center gap-3">
+      <div className="pointer-events-auto flex items-center gap-3 max-md:gap-2">
         <a
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Contactar por WhatsApp al ${phoneDisplay}`}
           data-cursor="WHATSAPP"
-          className="group relative inline-flex h-[52px] w-[52px] items-center justify-center rounded-full bg-[#25D366] hover:bg-[#20BD5A] text-white ring-1 ring-[#F7F5E4]/25 shadow-[0_14px_34px_rgba(23,2,4,0.45)] transition-transform duration-200 hover:-translate-y-0.5 cursor-pointer"
+          className="group relative inline-flex h-[52px] w-[52px] items-center justify-center rounded-full bg-[#25D366] hover:bg-[#20BD5A] text-white ring-1 ring-[#F7F5E4]/25 shadow-[0_14px_34px_rgba(23,2,4,0.45)] transition-transform duration-200 hover:-translate-y-0.5 cursor-pointer max-md:h-11 max-md:w-11"
         >
-          <WhatsAppIcon className="h-6 w-6" />
+          <WhatsAppIcon className="h-6 w-6 max-md:h-5 max-md:w-5" />
           <span className="pointer-events-none absolute bottom-full right-0 mb-2.5 hidden whitespace-nowrap rounded-full bg-[#170204]/95 border border-[#F7F5E4]/16 px-3 py-1 font-sans-editorial text-[11.5px] font-medium text-[#F7F5E4] opacity-0 shadow-lg transition-all duration-200 group-hover:opacity-100 sm:block">
             WhatsApp · {phoneDisplay}
           </span>
@@ -656,7 +656,7 @@ export function FloatingAssistDock({
           aria-expanded={chatOpen}
           aria-label={chatOpen ? 'Cerrar chat en línea' : 'Abrir chat en línea'}
           data-cursor="CHAT"
-          className="group inline-flex h-[52px] items-center gap-2.5 rounded-full bg-[#170204]/95 backdrop-blur-xl border border-[#F7F5E4]/18 hover:border-[#DF3733]/65 text-[#F7F5E4] px-4 sm:px-5 shadow-[0_18px_42px_rgba(23,2,4,0.55)] transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+          className="group inline-flex h-[52px] items-center gap-2.5 rounded-full bg-[#170204]/95 backdrop-blur-xl border border-[#F7F5E4]/18 hover:border-[#DF3733]/65 text-[#F7F5E4] px-4 sm:px-5 shadow-[0_18px_42px_rgba(23,2,4,0.55)] transition-all duration-200 hover:-translate-y-0.5 cursor-pointer max-md:h-11 max-md:px-3.5 max-md:gap-2"
         >
           <span className="relative flex h-2.5 w-2.5 shrink-0">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#DF3733] opacity-75" />

@@ -186,11 +186,29 @@ export function IndustryBancosPage({
             Precisión silenciosa de grado financiero
             <span className="text-[#C22F29]">.</span>
           </h1>
+          <p className="font-sans-editorial mt-3 text-sm leading-relaxed text-[#BFB8AC]">
+            Elementos evaluados en traje ejecutivo o uniforme para sucursales, exclusas, apertura y cierre seguro.
+          </p>
           <div className="mt-6 aspect-[16/10] overflow-hidden rounded-[28px]">
             <img
               src={INDUSTRIES_MEDIA.bancosVault}
               alt="Seguridad privada para bancos"
               className="h-full w-full object-cover"
+            />
+          </div>
+          <div className="mt-6 flex flex-wrap items-center gap-3 max-sm:flex-col max-sm:items-stretch">
+            <button
+              type="button"
+              onClick={() => onOpenContact('Bancos')}
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#C22F29] px-6 py-3.5 font-hud text-[11px] tracking-[0.2em] text-[#F7F5E4] uppercase cursor-pointer"
+            >
+              <span>COTIZAR SUCURSAL</span>
+              <ArrowUpRight className="h-4 w-4" />
+            </button>
+            <WhatsAppInlineButton
+              topic="Seguridad Privada para Bancos"
+              variant="onDark"
+              className="max-sm:w-full max-sm:justify-center"
             />
           </div>
         </div>

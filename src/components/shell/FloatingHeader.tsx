@@ -126,7 +126,7 @@ export function FloatingHeader({
         className="max-w-7xl mx-auto pointer-events-auto relative"
       >
         <div
-          className={`flex items-center justify-between gap-3 rounded-full backdrop-blur-xl px-4 sm:px-5 py-2.5 transition-colors duration-300 ${
+          className={`flex items-center justify-between gap-3 rounded-full backdrop-blur-xl px-4 sm:px-5 py-2.5 transition-colors duration-300 max-sm:px-3.5 max-sm:py-2 ${
             isLightProposal
               ? 'bg-[#FAF8EE]/92 border border-[#170204]/16 shadow-[0_18px_45px_rgba(23,2,4,0.12)]'
               : 'bg-[#170204]/94 border border-[#F7F5E4]/16 shadow-[0_18px_45px_rgba(23,2,4,0.45)]'
@@ -502,6 +502,27 @@ export function FloatingHeader({
 
           {/* Right Action Controls */}
           <div className="flex items-center gap-2 shrink-0">
+            {onOpenBrochure && (
+              <button
+                type="button"
+                onClick={() => {
+                  setOpenDropdown(null);
+                  setMobileOpen(false);
+                  onOpenBrochure();
+                }}
+                aria-label="Descargar Brochure PDF"
+                title="Descargar Brochure PDF"
+                className={`hidden sm:inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 font-sans-editorial text-[12.5px] font-medium transition-colors cursor-pointer ${
+                  isLightProposal
+                    ? 'border-[#170204]/20 text-[#170204] hover:border-[#C22F29] hover:bg-[#170204]/5'
+                    : 'border-[#F7F5E4]/22 text-[#F7F5E4] hover:border-[#F7F5E4] hover:bg-[#F7F5E4]/10'
+                }`}
+              >
+                <Download className="w-3.5 h-3.5 text-[#DF3733]" />
+                <span className="lg:hidden xl:inline">Brochure</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => {
@@ -540,7 +561,8 @@ export function FloatingHeader({
               exit={{ opacity: 0, y: -8, scale: 0.98 }}
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
               aria-label="Navegación móvil"
-              className="lg:hidden mt-2.5 rounded-3xl bg-[#170204]/96 backdrop-blur-xl border border-[#F7F5E4]/16 p-3 shadow-[0_24px_50px_rgba(23,2,4,0.55)]"
+              data-lenis-prevent
+              className="lg:hidden mt-2.5 max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain rounded-3xl bg-[#170204]/96 backdrop-blur-xl border border-[#F7F5E4]/16 p-3 shadow-[0_24px_50px_rgba(23,2,4,0.55)]"
             >
               <div className="flex flex-col gap-1">
                 <Link

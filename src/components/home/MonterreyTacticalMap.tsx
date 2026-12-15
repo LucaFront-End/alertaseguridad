@@ -626,7 +626,7 @@ export function MonterreyTacticalMap({
   return (
     <div ref={stageRef} className="relative mt-8 border-b border-[#170204]/15 pb-10">
       {/* 3D Isometric WebGL Maquette Stage */}
-      <div className="relative h-[500px] w-full overflow-hidden rounded-[32px] bg-[#F7F5E4] md:h-[620px]">
+      <div className="relative h-[500px] w-full overflow-hidden rounded-[32px] bg-[#F7F5E4] md:h-[620px] max-md:h-[370px] max-md:rounded-[24px]">
         {webglError ? (
           <div className="flex h-full w-full items-center justify-center border border-[#170204]/15 bg-[#ECE8D5] p-8 text-center">
             <p className="font-sans-editorial text-sm text-[#4F3F3C]">
@@ -692,12 +692,12 @@ export function MonterreyTacticalMap({
         </div>
 
         {/* Top-Right Minimal Architectural Camera Controls */}
-        <div className="absolute top-4 right-4 z-20 flex flex-wrap items-center justify-end gap-2">
+        <div className="absolute top-4 right-4 z-20 flex flex-wrap items-center justify-end gap-2 max-md:top-3 max-md:right-3 max-md:left-3 max-md:justify-between max-md:gap-1.5">
           <button
             type="button"
             onClick={() => setIsOrbiting((prev) => !prev)}
             data-cursor="ÓRBITA"
-            className="flex items-center gap-2 rounded-full border border-[#170204]/25 bg-[#F7F5E4]/90 px-3.5 py-2 font-hud text-[10px] font-medium tracking-[0.2em] text-[#170204] uppercase backdrop-blur-sm transition-colors hover:border-[#C22F29] hover:text-[#C22F29]"
+            className="flex items-center gap-2 rounded-full border border-[#170204]/25 bg-[#F7F5E4]/90 px-3.5 py-2 font-hud text-[10px] font-medium tracking-[0.2em] text-[#170204] uppercase backdrop-blur-sm transition-colors hover:border-[#C22F29] hover:text-[#C22F29] max-md:px-2.5 max-md:py-1.5 max-md:text-[9px] max-md:tracking-[0.14em]"
           >
             {isOrbiting ? (
               <Pause className="h-3 w-3 text-[#C22F29]" />
@@ -715,7 +715,7 @@ export function MonterreyTacticalMap({
               )
             }
             data-cursor="CÁMARA"
-            className="flex items-center gap-2 rounded-full border border-[#170204]/25 bg-[#F7F5E4]/90 px-3.5 py-2 font-hud text-[10px] font-medium tracking-[0.2em] text-[#170204] uppercase backdrop-blur-sm transition-colors hover:border-[#C22F29] hover:text-[#C22F29]"
+            className="flex items-center gap-2 rounded-full border border-[#170204]/25 bg-[#F7F5E4]/90 px-3.5 py-2 font-hud text-[10px] font-medium tracking-[0.2em] text-[#170204] uppercase backdrop-blur-sm transition-colors hover:border-[#C22F29] hover:text-[#C22F29] max-md:px-2.5 max-md:py-1.5 max-md:text-[9px] max-md:tracking-[0.14em]"
           >
             {viewMode === 'isometric' ? (
               <>
@@ -735,7 +735,7 @@ export function MonterreyTacticalMap({
               type="button"
               onClick={() => handleZoom(0.75)}
               aria-label="Acercar"
-              className="flex h-8 w-8 items-center justify-center text-[#170204] transition-colors hover:bg-[#170204] hover:text-[#F7F5E4]"
+              className="flex h-8 w-8 items-center justify-center text-[#170204] transition-colors hover:bg-[#170204] hover:text-[#F7F5E4] max-md:h-7 max-md:w-7"
             >
               <Plus className="h-3.5 w-3.5" />
             </button>
@@ -743,7 +743,7 @@ export function MonterreyTacticalMap({
               type="button"
               onClick={() => handleZoom(-0.75)}
               aria-label="Alejar"
-              className="flex h-8 w-8 items-center justify-center border-l border-[#170204]/20 text-[#170204] transition-colors hover:bg-[#170204] hover:text-[#F7F5E4]"
+              className="flex h-8 w-8 items-center justify-center border-l border-[#170204]/20 text-[#170204] transition-colors hover:bg-[#170204] hover:text-[#F7F5E4] max-md:h-7 max-md:w-7"
             >
               <Minus className="h-3.5 w-3.5" />
             </button>
@@ -779,7 +779,7 @@ export function MonterreyTacticalMap({
       </div>
 
       {/* Minimal Interactive City Index Strip with Shared Layout Indicator */}
-      <div className="mt-6 grid grid-cols-2 gap-3 border-t border-[#170204]/15 pt-5 sm:grid-cols-4 lg:grid-cols-7">
+      <div className="mt-6 grid grid-cols-2 gap-3 border-t border-[#170204]/15 pt-5 sm:grid-cols-4 lg:grid-cols-7 max-sm:gap-2.5">
         {orderedNodes.map((node, idx) => {
           const isSelected = selectedNode.id === node.id;
           return (
@@ -791,7 +791,11 @@ export function MonterreyTacticalMap({
                 onSelectNode(node);
               }}
               data-cursor="VOLAR"
-              className="group relative flex flex-col items-start pt-2 text-left focus:outline-none"
+              className={`group relative flex flex-col items-start pt-2 text-left focus:outline-none max-sm:overflow-hidden max-sm:rounded-2xl max-sm:border max-sm:p-3 max-sm:transition-colors ${
+                isSelected
+                  ? 'max-sm:border-[#C22F29] max-sm:bg-white/85'
+                  : 'max-sm:border-[#170204]/12 max-sm:bg-white/45'
+              }`}
             >
               {isSelected && (
                 <motion.span

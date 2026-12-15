@@ -58,6 +58,7 @@ export function HomeLightProposalPage({
       <FinalCtaSection
         brand={content.brand}
         onOpenContact={() => onOpenContact()}
+        onOpenBrochure={onOpenBrochure}
       />
     </div>
   );

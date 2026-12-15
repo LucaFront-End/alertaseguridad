@@ -180,11 +180,29 @@ export function IndustryEventosPage({
             Seguridad invisible que eleva la experiencia
             <span className="text-[#C22F29]">.</span>
           </h1>
+          <p className="font-sans-editorial mt-3 text-sm leading-relaxed text-[#BFB8AC]">
+            Proyectos temporales y activaciones de urgencia con porte en traje, acreditación VIP y control de aforos sin fricción.
+          </p>
           <div className="mt-6 aspect-[16/10] overflow-hidden rounded-[28px]">
             <img
               src={INDUSTRIES_MEDIA.eventosGala}
               alt="Seguridad privada para eventos"
               className="h-full w-full object-cover"
+            />
+          </div>
+          <div className="mt-6 flex flex-wrap items-center gap-3 max-sm:flex-col max-sm:items-stretch">
+            <button
+              type="button"
+              onClick={() => onOpenContact('Eventos VIP')}
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#C22F29] px-6 py-3.5 font-hud text-[11px] tracking-[0.2em] text-[#F7F5E4] uppercase cursor-pointer"
+            >
+              <span>COTIZAR EVENTO</span>
+              <ArrowUpRight className="h-4 w-4" />
+            </button>
+            <WhatsAppInlineButton
+              topic="Seguridad Privada para Eventos VIP"
+              variant="onDark"
+              className="max-sm:w-full max-sm:justify-center"
             />
           </div>
         </div>

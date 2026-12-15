@@ -103,14 +103,14 @@ export function ServiceSupervisionOperacionesPage({
       {/* ACT 1: Opposing Counter-Scroll Filmstrips Sticky Hero */}
       <section
         ref={counterRef}
-        className="relative h-[250vh] w-full bg-[#170204] text-[#F7F5E4]"
+        className="relative h-[250vh] w-full bg-[#170204] text-[#F7F5E4] max-lg:h-auto"
       >
-        <div className="sticky top-0 h-dvh w-full overflow-hidden px-6 pt-24 pb-8 md:px-14">
-          <div className="mx-auto grid h-full max-w-[1440px] grid-cols-1 items-center gap-10 lg:grid-cols-12">
+        <div className="sticky top-0 h-dvh w-full overflow-hidden px-6 pt-24 pb-8 md:px-14 max-lg:relative max-lg:h-auto max-lg:pt-28 max-lg:pb-16">
+          <div className="mx-auto grid h-full max-w-[1440px] grid-cols-1 items-center gap-10 lg:grid-cols-12 max-lg:h-auto max-lg:gap-8">
             {/* Left Column Gliding UPWARD */}
             <motion.div
               style={{ y: leftColY }}
-              className="will-change-transform lg:col-span-6"
+              className="will-change-transform lg:col-span-6 max-lg:!transform-none"
             >
               <span className="font-hud text-[10px] font-medium tracking-[0.26em] text-[#DF3733] uppercase">
                 SERVICIO 04 · SUPERVISIÓN EN OPERACIONES
@@ -123,8 +123,26 @@ export function ServiceSupervisionOperacionesPage({
                 {serviceExcerpt}
               </p>
 
+              {/* Mobile Compact Dual Photos & CTAs */}
+              <div className="mt-6 grid grid-cols-2 gap-3 lg:hidden">
+                <div className="overflow-hidden rounded-[22px] border border-[#F7F5E4]/12">
+                  <img
+                    src={SERVICES_MEDIA.roadCheck}
+                    alt="Supervisión en ruta"
+                    className="aspect-[16/10] w-full object-cover"
+                  />
+                </div>
+                <div className="overflow-hidden rounded-[22px] border border-[#F7F5E4]/12">
+                  <img
+                    src={SERVICES_MEDIA.fieldProtection}
+                    alt="Auditoría en campo"
+                    className="aspect-[16/10] w-full object-cover"
+                  />
+                </div>
+              </div>
+
               {/* Timestamp Log Pills */}
-              <div className="mt-10 space-y-3 border-t border-[#4F3F3C]/45 pt-6">
+              <div className="mt-10 space-y-3 border-t border-[#4F3F3C]/45 pt-6 max-lg:mt-6 max-lg:pt-5">
                 {[
                   { time: '02:15 HRS', msg: 'Visita sorpresa en caseta norte' },
                   { time: '11:30 HRS', msg: 'Auditoría de consignas y bitácora' },
@@ -132,9 +150,9 @@ export function ServiceSupervisionOperacionesPage({
                 ].map((log) => (
                   <div
                     key={log.time}
-                    className="flex items-center gap-4 font-hud text-[11px] tracking-[0.2em]"
+                    className="flex items-center gap-4 font-hud text-[11px] tracking-[0.2em] max-sm:gap-2.5 max-sm:text-[10px] max-sm:tracking-[0.14em]"
                   >
-                    <span className="rounded-full bg-[#220609] px-3 py-1 text-[#DF3733]">
+                    <span className="shrink-0 rounded-full bg-[#220609] px-3 py-1 text-[#DF3733]">
                       {log.time}
                     </span>
                     <span className="text-[#F7F5E4]/85 uppercase">{log.msg}</span>
@@ -174,7 +192,7 @@ export function ServiceSupervisionOperacionesPage({
         ref={waveRef}
         className="relative h-[270vh] w-full bg-[#F7F5E4] text-[#170204]"
       >
-        <div className="sticky top-0 flex h-dvh w-full flex-col justify-between overflow-hidden px-6 pt-24 pb-10 md:px-14">
+        <div className="sticky top-0 flex h-dvh w-full flex-col justify-between overflow-hidden px-6 pt-24 pb-10 md:px-14 max-md:pt-20 max-md:pb-18">
           <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between">
             <span className="font-hud text-[10px] font-medium tracking-[0.26em] text-[#C22F29] uppercase">
               PULSO OPERATIVO 24/7
@@ -186,8 +204,8 @@ export function ServiceSupervisionOperacionesPage({
 
           <div className="relative mx-auto flex w-full max-w-[1360px] flex-1 flex-col justify-center">
             {/* SVG Sinusoidal Telemetry Wave */}
-            <div className="pointer-events-none relative mb-6 w-full">
-              <svg viewBox="0 0 1200 130" className="h-24 w-full" fill="none">
+            <div className="pointer-events-none relative mb-6 w-full max-md:mb-2">
+              <svg viewBox="0 0 1200 130" className="h-24 w-full max-md:h-12" fill="none">
                 <path
                   d="M 0 65 Q 150 10, 300 65 T 600 65 T 900 65 T 1200 65"
                   stroke="#170204"
@@ -203,9 +221,9 @@ export function ServiceSupervisionOperacionesPage({
               </svg>
             </div>
 
-            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 max-lg:gap-4">
               <div className="lg:col-span-5">
-                <span className="font-display text-5xl font-extrabold text-[#C22F29]">
+                <span className="font-display text-5xl font-extrabold text-[#C22F29] max-md:text-3xl">
                   {activeCp.index}
                 </span>
                 <motion.h2
@@ -213,18 +231,18 @@ export function ServiceSupervisionOperacionesPage({
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.35 }}
-                  className="font-display mt-3 text-3xl leading-[1.04] font-extrabold tracking-tight md:text-5xl"
+                  className="font-display mt-3 text-3xl leading-[1.04] font-extrabold tracking-tight md:text-5xl max-md:mt-1.5 max-md:text-2xl"
                 >
                   {activeCp.title}
                   <span className="text-[#C22F29]">.</span>
                 </motion.h2>
-                <p className="font-sans-editorial mt-4 text-base text-[#4F3F3C] md:text-lg">
+                <p className="font-sans-editorial mt-4 text-base text-[#4F3F3C] md:text-lg max-md:mt-2 max-md:text-sm">
                   {activeCp.thesis}
                 </p>
               </div>
 
               <div className="lg:col-span-7">
-                <div className="relative h-[40vh] w-full overflow-hidden rounded-[44px] shadow-[0_30px_70px_-15px_rgba(23,2,4,0.2)] md:h-[46vh]">
+                <div className="relative h-[40vh] w-full overflow-hidden rounded-[44px] shadow-[0_30px_70px_-15px_rgba(23,2,4,0.2)] md:h-[46vh] max-md:h-[26vh] max-md:rounded-[26px]">
                   <AnimatePresence mode="wait">
                     <motion.img
                       key={activeCp.index}
@@ -242,7 +260,7 @@ export function ServiceSupervisionOperacionesPage({
             </div>
           </div>
 
-          <div className="mx-auto grid w-full max-w-[1440px] grid-cols-3 gap-4 border-t border-[#170204]/15 pt-4">
+          <div className="mx-auto grid w-full max-w-[1440px] grid-cols-3 gap-4 border-t border-[#170204]/15 pt-4 max-md:gap-2 max-md:pt-2.5">
             {TELEMETRY_CHECKPOINTS.map((cp, idx) => (
               <div key={cp.index} className="flex flex-col gap-1.5">
                 <div className="h-[2px] w-full overflow-hidden rounded-full bg-[#170204]/15">
@@ -253,7 +271,7 @@ export function ServiceSupervisionOperacionesPage({
                   />
                 </div>
                 <span
-                  className={`font-hud text-[10px] tracking-[0.2em] uppercase ${
+                  className={`font-hud text-[10px] tracking-[0.2em] uppercase max-md:text-[8.5px] max-md:tracking-[0.12em] max-md:truncate ${
                     idx === cpIdx ? 'text-[#170204]' : 'text-[#877C74]'
                   }`}
                 >

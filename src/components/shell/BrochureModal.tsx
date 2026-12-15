@@ -46,6 +46,11 @@ export function BrochureModal({ isOpen, onClose }: BrochureModalProps) {
 
     setSubmitting(false);
     if (result.ok) {
+      try {
+        window.sessionStorage.setItem('alerta_brochure_downloaded', '1');
+      } catch {
+        // Ignore storage errors
+      }
       setDownloadedRef(result.referenceCode);
       triggerDownload();
     }
@@ -76,7 +81,8 @@ export function BrochureModal({ isOpen, onClose }: BrochureModalProps) {
             role="dialog"
             aria-modal="true"
             aria-label="Descargar Brochure de Servicios"
-            className="relative z-10 w-full max-w-lg overflow-hidden rounded-[32px] border border-[#F7F5E4]/16 bg-[#170204] p-7 text-[#F7F5E4] shadow-[0_32px_90px_rgba(0,0,0,0.65)] md:p-9"
+            data-lenis-prevent
+            className="relative z-10 w-full max-w-lg overflow-hidden rounded-[32px] border border-[#F7F5E4]/16 bg-[#170204] p-7 text-[#F7F5E4] shadow-[0_32px_90px_rgba(0,0,0,0.65)] md:p-9 max-md:max-h-[88dvh] max-md:overflow-y-auto max-md:p-5"
           >
             <div className="flex items-start justify-between gap-4 border-b border-[#4F3F3C]/45 pb-5">
               <div>
@@ -155,7 +161,7 @@ export function BrochureModal({ isOpen, onClose }: BrochureModalProps) {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Ej. Sofía Villarreal"
-                    className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm text-[#F7F5E4] placeholder:text-[#877C74]/70 focus:border-[#DF3733] focus:outline-none"
+                    className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm max-md:text-base text-[#F7F5E4] placeholder:text-[#877C74]/70 focus:border-[#DF3733] focus:outline-none"
                   />
                 </div>
 
@@ -174,7 +180,7 @@ export function BrochureModal({ isOpen, onClose }: BrochureModalProps) {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+52 (81) ..."
-                      className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm text-[#F7F5E4] placeholder:text-[#877C74]/70 focus:border-[#DF3733] focus:outline-none"
+                      className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm max-md:text-base text-[#F7F5E4] placeholder:text-[#877C74]/70 focus:border-[#DF3733] focus:outline-none"
                     />
                   </div>
 
@@ -192,7 +198,7 @@ export function BrochureModal({ isOpen, onClose }: BrochureModalProps) {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="correo@empresa.mx"
-                      className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm text-[#F7F5E4] placeholder:text-[#877C74]/70 focus:border-[#DF3733] focus:outline-none"
+                      className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm max-md:text-base text-[#F7F5E4] placeholder:text-[#877C74]/70 focus:border-[#DF3733] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -208,7 +214,7 @@ export function BrochureModal({ isOpen, onClose }: BrochureModalProps) {
                     id="brochure-city"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    className="mt-1.5 w-full border-b border-[#4F3F3C] bg-[#170204] py-2 text-sm text-[#F7F5E4] focus:border-[#DF3733] focus:outline-none"
+                    className="mt-1.5 w-full border-b border-[#4F3F3C] bg-[#170204] py-2 text-sm max-md:text-base text-[#F7F5E4] focus:border-[#DF3733] focus:outline-none"
                   >
                     {NL_CITY_OPTIONS.map((c) => (
                       <option key={c} value={c} className="bg-[#170204]">

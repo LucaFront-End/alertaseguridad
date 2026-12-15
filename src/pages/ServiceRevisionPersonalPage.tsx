@@ -117,19 +117,19 @@ export function ServiceRevisionPersonalPage({
         ref={focusRef}
         className="relative h-[220vh] w-full bg-[#170204] text-[#F7F5E4]"
       >
-        <div className="sticky top-0 flex h-dvh w-full flex-col justify-between overflow-hidden px-6 pt-24 pb-10 md:px-14">
-          <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between">
-            <span className="font-hud text-[10px] font-medium tracking-[0.26em] text-[#DF3733] uppercase">
+        <div className="sticky top-0 flex h-dvh w-full flex-col justify-between overflow-hidden px-6 pt-24 pb-10 md:px-14 max-md:pt-20 max-md:pb-18">
+          <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-2">
+            <span className="font-hud text-[10px] font-medium tracking-[0.26em] text-[#DF3733] uppercase max-md:text-[9px] max-md:tracking-[0.16em]">
               SERVICIO 03 · REVISIÓN DE PERSONAL
             </span>
-            <span className="font-hud text-[10px] tracking-[0.24em] text-[#BFB8AC] uppercase">
+            <span className="font-hud text-[10px] tracking-[0.24em] text-[#BFB8AC] uppercase max-md:hidden">
               FILTRO HUMANO DE PRECISIÓN
             </span>
           </div>
 
           {/* 3 Tall Stadium Capsules + Monumental Overlaid Headline */}
-          <div className="relative mx-auto flex w-full max-w-[1320px] flex-1 items-center justify-center">
-            <div className="grid w-full max-w-4xl grid-cols-3 items-center gap-4 md:gap-8">
+          <div className="relative mx-auto flex w-full max-w-[1320px] flex-1 items-center justify-center max-md:flex-col max-md:justify-center max-md:gap-4">
+            <div className="grid w-full max-w-4xl grid-cols-3 items-center gap-4 md:gap-8 max-md:max-w-[300px] max-md:gap-2.5">
               <motion.div
                 style={{ opacity: sideOpacity, y: leftY }}
                 className="aspect-[3/4] overflow-hidden rounded-full bg-[#220609] shadow-2xl"
@@ -164,20 +164,20 @@ export function ServiceRevisionPersonalPage({
               </motion.div>
             </div>
 
-            <div className="pointer-events-none absolute inset-x-0 bottom-6 z-20 text-center">
-              <h1 className="font-display mx-auto max-w-4xl text-[clamp(2.4rem,5.4vw,5rem)] leading-[0.96] font-extrabold tracking-[-0.03em] text-[#F7F5E4] drop-shadow-[0_12px_36px_rgba(23,2,4,0.9)]">
+            <div className="pointer-events-none absolute inset-x-0 bottom-6 z-20 text-center max-md:static">
+              <h1 className="font-display mx-auto max-w-4xl text-[clamp(2.4rem,5.4vw,5rem)] max-md:text-[clamp(1.95rem,8.5vw,2.6rem)] leading-[0.96] font-extrabold tracking-[-0.03em] text-[#F7F5E4] drop-shadow-[0_12px_36px_rgba(23,2,4,0.9)]">
                 El equipo correcto, desde el inicio
                 <span className="text-[#C22F29]">.</span>
               </h1>
-              <p className="font-sans-editorial mx-auto mt-3 max-w-2xl rounded-full bg-[#170204]/75 px-5 py-2 text-xs leading-relaxed text-[#F7F5E4]/90 backdrop-blur-md md:text-sm">
+              <p className="font-sans-editorial mx-auto mt-3 max-w-2xl rounded-2xl bg-[#170204]/75 px-5 py-2 text-xs leading-relaxed text-[#F7F5E4]/90 backdrop-blur-md md:rounded-full md:text-sm max-md:px-4 max-md:py-2.5 max-md:text-[12px] max-md:leading-snug">
                 {serviceExcerpt}
               </p>
             </div>
           </div>
 
-          <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between border-t border-[#4F3F3C]/45 pt-4 font-hud text-[10px] tracking-[0.24em] text-[#BFB8AC] uppercase">
+          <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between border-t border-[#4F3F3C]/45 pt-4 font-hud text-[10px] tracking-[0.24em] text-[#BFB8AC] uppercase max-md:pt-2.5 max-md:text-[9px] max-md:tracking-[0.14em]">
             <span>CONFIABILIDAD HUMANA EN PRIMERA LÍNEA</span>
-            <span>DESLIZA PARA VERIFICAR</span>
+            <span className="max-sm:hidden">DESLIZA PARA VERIFICAR</span>
           </div>
         </div>
       </section>
@@ -187,7 +187,7 @@ export function ServiceRevisionPersonalPage({
         ref={sealRef}
         className="relative h-[290vh] w-full bg-[#F7F5E4] text-[#170204]"
       >
-        <div className="sticky top-0 flex h-dvh w-full flex-col justify-between overflow-hidden px-6 pt-24 pb-10 md:px-14">
+        <div className="sticky top-0 flex h-dvh w-full flex-col justify-between overflow-hidden px-6 pt-24 pb-10 md:px-14 max-md:pt-20 max-md:pb-18">
           <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between">
             <span className="font-hud text-[10px] font-medium tracking-[0.26em] text-[#C22F29] uppercase">
               TRES ANILLOS DE VALIDACIÓN
@@ -197,10 +197,10 @@ export function ServiceRevisionPersonalPage({
             </span>
           </div>
 
-          <div className="mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-1 items-center gap-10 lg:grid-cols-12">
+          <div className="mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-1 items-center gap-10 lg:grid-cols-12 max-lg:gap-4 max-lg:content-center">
             {/* Left: Animated Concentric Verification Seal */}
             <div className="flex flex-col items-center lg:col-span-6 lg:items-start">
-              <div className="relative flex h-64 w-64 items-center justify-center md:h-80 md:w-80">
+              <div className="relative flex h-64 w-64 items-center justify-center md:h-80 md:w-80 max-md:h-32 max-md:w-32">
                 <svg viewBox="0 0 320 320" className="h-full w-full" fill="none">
                   <circle
                     cx="160"
@@ -264,12 +264,12 @@ export function ServiceRevisionPersonalPage({
                 </div>
               </div>
 
-              <div className="mt-6 max-w-md text-center lg:text-left">
-                <h2 className="font-display text-3xl font-extrabold tracking-tight text-[#170204] md:text-4xl">
+              <div className="mt-6 max-w-md text-center lg:text-left max-md:mt-3">
+                <h2 className="font-display text-3xl font-extrabold tracking-tight text-[#170204] md:text-4xl max-md:text-2xl">
                   {activeRing.title}
                   <span className="text-[#C22F29]">.</span>
                 </h2>
-                <p className="font-sans-editorial mt-3 text-sm leading-relaxed text-[#4F3F3C] md:text-base">
+                <p className="font-sans-editorial mt-3 text-sm leading-relaxed text-[#4F3F3C] md:text-base max-md:mt-1.5 max-md:text-xs">
                   {activeRing.thesis}
                 </p>
               </div>
@@ -277,7 +277,7 @@ export function ServiceRevisionPersonalPage({
 
             {/* Right: Sculpted Arch Image Drum */}
             <div className="flex justify-center lg:col-span-6">
-              <div className="relative h-[44vh] w-full max-w-md overflow-hidden rounded-t-full rounded-b-[36px] shadow-[0_30px_70px_-15px_rgba(23,2,4,0.2)] md:h-[56vh]">
+              <div className="relative h-[44vh] w-full max-w-md overflow-hidden rounded-t-full rounded-b-[36px] shadow-[0_30px_70px_-15px_rgba(23,2,4,0.2)] md:h-[56vh] max-md:h-[27vh] max-md:max-w-[260px]">
                 <AnimatePresence mode="wait">
                   <motion.img
                     key={activeRing.index}

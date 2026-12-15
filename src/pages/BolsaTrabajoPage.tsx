@@ -11,7 +11,7 @@ import {
 import { ArrowUpRight, Check, ChevronDown, MapPin } from 'lucide-react';
 import { fetchJobVacancies, submitJobApplication } from '../lib/wixHeadless';
 import { buildJobSummaryWhatsAppUrl, NL_CITY_OPTIONS } from '../lib/whatsapp';
-import { WhatsAppIcon } from '../components/shared/WhatsAppInlineButton';
+import { WhatsAppIcon, WhatsAppInlineButton } from '../components/shared/WhatsAppInlineButton';
 import type { JobVacancy } from '../types/cms';
 
 const AREAS = [
@@ -320,6 +320,26 @@ export function BolsaTrabajoPage() {
               className="aspect-[4/5] rounded-b-full rounded-t-2xl object-cover"
             />
           </div>
+          <div className="mt-6 flex flex-col gap-3">
+            <button
+              type="button"
+              onClick={() =>
+                vacanciesRef.current?.scrollIntoView({
+                  behavior: 'smooth',
+                  block: 'start',
+                })
+              }
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-[#C22F29] px-6 py-3.5 font-hud text-[11px] font-medium tracking-[0.2em] text-[#F7F5E4] uppercase cursor-pointer"
+            >
+              <span>VER VACANTES ACTIVAS ↓</span>
+            </button>
+            <WhatsAppInlineButton
+              topic="Bolsa de Trabajo ALERTA — Nuevo León"
+              label="WHATSAPP RECLUTAMIENTO"
+              variant="onDark"
+              className="w-full justify-center"
+            />
+          </div>
         </div>
       </section>
 
@@ -411,6 +431,55 @@ export function BolsaTrabajoPage() {
             </div>
           </div>
         </div>
+
+        {/* Mobile Career Tracks Showcase */}
+        <div className="px-6 py-16 md:hidden">
+          <div className="border-b border-[#170204]/15 pb-5">
+            <span className="font-hud text-[10px] font-medium tracking-[0.24em] text-[#C22F29] uppercase">
+              RUTAS DE CRECIMIENTO PROFESIONAL
+            </span>
+            <h2 className="font-display mt-2 text-3xl leading-[1.06] font-extrabold text-[#170204]">
+              Cuatro caminos para hacer carrera<span className="text-[#C22F29]">.</span>
+            </h2>
+          </div>
+
+          <div className="mt-8 space-y-6">
+            {CAREER_TRACKS.map((tr) => (
+              <article
+                key={tr.index}
+                className="overflow-hidden rounded-[28px] border border-[#170204]/12 bg-white/65 p-4 shadow-[0_14px_35px_-12px_rgba(23,2,4,0.12)]"
+              >
+                <div className="relative aspect-[16/10] overflow-hidden rounded-2xl">
+                  <img
+                    src={tr.imageUrl}
+                    alt={tr.title}
+                    className="h-full w-full object-cover"
+                  />
+                  <span className="absolute top-3 left-3 rounded-full bg-[#170204]/85 px-3 py-1 font-hud text-[9px] tracking-[0.2em] text-[#F7F5E4] uppercase">
+                    {tr.index} · {tr.area}
+                  </span>
+                </div>
+                <span className="font-hud mt-4 block text-[9.5px] tracking-[0.2em] text-[#877C74] uppercase">
+                  {tr.shift}
+                </span>
+                <h3 className="font-display mt-1 text-xl font-extrabold text-[#170204]">
+                  {tr.title}
+                </h3>
+                <p className="font-sans-editorial mt-2 text-sm leading-relaxed text-[#4F3F3C]">
+                  {tr.thesis}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => handleFilterAreaFromTrack(tr.area)}
+                  className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#170204]/25 px-4 py-2 font-hud text-[10px] tracking-[0.18em] text-[#170204] uppercase cursor-pointer"
+                >
+                  <span>FILTRAR VACANTES DE {tr.area}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-[#C22F29]" />
+                </button>
+              </article>
+            ))}
+          </div>
+        </div>
       </section>
 
       {/* ACT 3: Minimalist Architectural Vacancies Index (#EFECE0) */}
@@ -437,7 +506,7 @@ export function BolsaTrabajoPage() {
 
           {/* Minimalist Filter Strip */}
           <div className="mt-8 flex flex-col justify-between gap-4 md:flex-row md:items-center">
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 max-md:flex-nowrap max-md:overflow-x-auto max-md:pb-1.5 max-md:-mx-6 max-md:px-6 max-md:[scrollbar-width:none] max-md:[&::-webkit-scrollbar]:hidden">
               {AREAS.map((area) => {
                 const active = selectedArea === area;
                 return (
@@ -445,7 +514,7 @@ export function BolsaTrabajoPage() {
                     key={area}
                     type="button"
                     onClick={() => setSelectedArea(area)}
-                    className={`rounded-full px-4 py-2 font-hud text-[10.5px] tracking-[0.18em] uppercase transition-colors cursor-pointer ${
+                    className={`rounded-full px-4 py-2 font-hud text-[10.5px] tracking-[0.18em] uppercase transition-colors cursor-pointer shrink-0 ${
                       active
                         ? 'bg-[#170204] text-[#F7F5E4]'
                         : 'border border-[#170204]/20 text-[#4F3F3C] hover:border-[#C22F29]'
@@ -457,8 +526,8 @@ export function BolsaTrabajoPage() {
               })}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-hud text-[10px] tracking-[0.2em] text-[#877C74] uppercase mr-1">
+            <div className="flex flex-wrap items-center gap-2 max-md:flex-nowrap max-md:overflow-x-auto max-md:pb-1.5 max-md:-mx-6 max-md:px-6 max-md:[scrollbar-width:none] max-md:[&::-webkit-scrollbar]:hidden">
+              <span className="font-hud text-[10px] tracking-[0.2em] text-[#877C74] uppercase mr-1 shrink-0">
                 MUNICIPIO:
               </span>
               {cityFilterOptions.map((c) => {
@@ -468,7 +537,7 @@ export function BolsaTrabajoPage() {
                     key={c}
                     type="button"
                     onClick={() => setSelectedCityFilter(c)}
-                    className={`rounded-full px-3.5 py-1.5 font-hud text-[10px] tracking-[0.16em] uppercase transition-colors cursor-pointer ${
+                    className={`rounded-full px-3.5 py-1.5 font-hud text-[10px] tracking-[0.16em] uppercase transition-colors cursor-pointer shrink-0 ${
                       active
                         ? 'bg-[#C22F29] text-[#F7F5E4]'
                         : 'border border-[#170204]/18 text-[#4F3F3C] hover:border-[#170204]'
@@ -657,7 +726,7 @@ export function BolsaTrabajoPage() {
           </div>
 
           <div className="lg:col-span-7">
-            <div className="rounded-[36px] border border-[#F7F5E4]/16 bg-[#220609] p-7 md:p-10">
+            <div className="rounded-[36px] border border-[#F7F5E4]/16 bg-[#220609] p-7 md:p-10 max-md:rounded-[28px] max-md:p-5">
               {appRef ? (
                 <div className="space-y-5">
                   <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#C22F29] text-[#F7F5E4]">
@@ -705,7 +774,7 @@ export function BolsaTrabajoPage() {
                       id="job-vacancy"
                       value={vacancyId}
                       onChange={(e) => setVacancyId(e.target.value)}
-                      className="mt-2 w-full border-b border-[#4F3F3C] bg-[#220609] py-2.5 text-sm text-[#F7F5E4] focus:border-[#DF3733] focus:outline-none"
+                      className="mt-2 w-full border-b border-[#4F3F3C] bg-[#220609] py-2.5 text-sm max-md:text-base text-[#F7F5E4] focus:border-[#DF3733] focus:outline-none"
                     >
                       {vacancies.map((v) => (
                         <option key={v.id} value={v.id} className="bg-[#170204]">
@@ -733,7 +802,7 @@ export function BolsaTrabajoPage() {
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="Ej. Roberto Cantú"
-                        className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm text-[#F7F5E4] placeholder:text-[#877C74] focus:border-[#DF3733] focus:outline-none"
+                        className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm max-md:text-base text-[#F7F5E4] placeholder:text-[#877C74] focus:border-[#DF3733] focus:outline-none"
                       />
                     </div>
 
@@ -751,7 +820,7 @@ export function BolsaTrabajoPage() {
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="+52 (81) ..."
-                        className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm text-[#F7F5E4] placeholder:text-[#877C74] focus:border-[#DF3733] focus:outline-none"
+                        className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm max-md:text-base text-[#F7F5E4] placeholder:text-[#877C74] focus:border-[#DF3733] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -771,7 +840,7 @@ export function BolsaTrabajoPage() {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="correo@ejemplo.com"
-                        className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm text-[#F7F5E4] placeholder:text-[#877C74] focus:border-[#DF3733] focus:outline-none"
+                        className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm max-md:text-base text-[#F7F5E4] placeholder:text-[#877C74] focus:border-[#DF3733] focus:outline-none"
                       />
                     </div>
 
@@ -786,7 +855,7 @@ export function BolsaTrabajoPage() {
                         id="job-city"
                         value={city}
                         onChange={(e) => setCity(e.target.value)}
-                        className="mt-1.5 w-full border-b border-[#4F3F3C] bg-[#220609] py-2 text-sm text-[#F7F5E4] focus:border-[#DF3733] focus:outline-none"
+                        className="mt-1.5 w-full border-b border-[#4F3F3C] bg-[#220609] py-2 text-sm max-md:text-base text-[#F7F5E4] focus:border-[#DF3733] focus:outline-none"
                       >
                         {NL_CITY_OPTIONS.map((c) => (
                           <option key={c} value={c} className="bg-[#170204]">
@@ -809,7 +878,7 @@ export function BolsaTrabajoPage() {
                         id="job-shift"
                         value={shiftPreference}
                         onChange={(e) => setShiftPreference(e.target.value)}
-                        className="mt-1.5 w-full border-b border-[#4F3F3C] bg-[#220609] py-2 text-sm text-[#F7F5E4] focus:border-[#DF3733] focus:outline-none"
+                        className="mt-1.5 w-full border-b border-[#4F3F3C] bg-[#220609] py-2 text-sm max-md:text-base text-[#F7F5E4] focus:border-[#DF3733] focus:outline-none"
                       >
                         <option value="Turnos 12x12" className="bg-[#170204]">
                           Turnos 12x12
@@ -837,7 +906,7 @@ export function BolsaTrabajoPage() {
                         id="job-attire"
                         value={attirePreference}
                         onChange={(e) => setAttirePreference(e.target.value)}
-                        className="mt-1.5 w-full border-b border-[#4F3F3C] bg-[#220609] py-2 text-sm text-[#F7F5E4] focus:border-[#DF3733] focus:outline-none"
+                        className="mt-1.5 w-full border-b border-[#4F3F3C] bg-[#220609] py-2 text-sm max-md:text-base text-[#F7F5E4] focus:border-[#DF3733] focus:outline-none"
                       >
                         <option value="Uniforme Táctico" className="bg-[#170204]">
                           Uniforme Táctico
@@ -869,7 +938,7 @@ export function BolsaTrabajoPage() {
                         value={experience}
                         onChange={(e) => setExperience(e.target.value)}
                         placeholder="Ej. 2 años en caseta / Sin experiencia"
-                        className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm text-[#F7F5E4] placeholder:text-[#877C74] focus:border-[#DF3733] focus:outline-none"
+                        className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm max-md:text-base text-[#F7F5E4] placeholder:text-[#877C74] focus:border-[#DF3733] focus:outline-none"
                       />
                     </div>
 
@@ -886,16 +955,16 @@ export function BolsaTrabajoPage() {
                         value={cvUrl}
                         onChange={(e) => setCvUrl(e.target.value)}
                         placeholder="https://drive.google.com/..."
-                        className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm text-[#F7F5E4] placeholder:text-[#877C74] focus:border-[#DF3733] focus:outline-none"
+                        className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm max-md:text-base text-[#F7F5E4] placeholder:text-[#877C74] focus:border-[#DF3733] focus:outline-none"
                       />
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <div className="flex flex-wrap items-center gap-3 pt-2 max-sm:flex-col max-sm:items-stretch">
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="inline-flex items-center gap-2.5 rounded-full bg-[#C22F29] px-7 py-3.5 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733] disabled:opacity-50 cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2.5 rounded-full bg-[#C22F29] px-7 py-3.5 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733] disabled:opacity-50 cursor-pointer"
                     >
                       <span>
                         {submitting ? 'ENVIANDO POSTULACIÓN...' : 'ENVIAR POSTULACIÓN'}
@@ -907,7 +976,7 @@ export function BolsaTrabajoPage() {
                       href={whatsappSummaryUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full border border-[#25D366]/55 bg-[#25D366]/10 px-5 py-3.5 font-hud text-[11px] font-medium tracking-[0.18em] text-[#25D366] uppercase transition-colors hover:bg-[#25D366] hover:text-[#170204]"
+                      className="inline-flex items-center justify-center gap-2 rounded-full border border-[#25D366]/55 bg-[#25D366]/10 px-5 py-3.5 font-hud text-[11px] font-medium tracking-[0.18em] text-[#25D366] uppercase transition-colors hover:bg-[#25D366] hover:text-[#170204]"
                     >
                       <WhatsAppIcon className="h-4 w-4" />
                       <span>ENVIAR RESUMEN POR WHATSAPP</span>

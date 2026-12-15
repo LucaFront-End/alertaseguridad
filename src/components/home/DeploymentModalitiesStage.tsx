@@ -296,11 +296,11 @@ export function DeploymentModalitiesStage({
           Adaptamos imagen, urgencia y duración<span className="text-[#C22F29]">.</span>
         </h2>
 
-        <div className="mt-10 space-y-10">
+        <div className="mt-10 space-y-8">
           {MODALITIES.map((item) => (
             <article
               key={item.index}
-              className="overflow-hidden rounded-[28px] border border-[#F7F5E4]/14 bg-[#220609] p-5"
+              className="overflow-hidden rounded-[28px] border border-[#F7F5E4]/14 bg-[#220609] p-4 sm:p-5"
             >
               <div className="grid grid-cols-2 gap-3">
                 <div className="relative aspect-[4/5] overflow-hidden rounded-t-full rounded-b-[18px]">
@@ -309,7 +309,8 @@ export function DeploymentModalitiesStage({
                     alt={item.leftPhoto.alt}
                     className="h-full w-full object-cover"
                   />
-                  <span className="absolute bottom-2.5 left-2.5 rounded-full bg-[#170204]/85 px-2.5 py-1 font-hud text-[8.5px] tracking-[0.16em] text-[#F7F5E4] uppercase">
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#170204]/85 to-transparent" />
+                  <span className="absolute inset-x-2 bottom-2.5 rounded-full bg-[#170204]/90 border border-[#F7F5E4]/15 px-2 py-1 text-center font-hud text-[7.5px] leading-tight tracking-[0.1em] text-[#F7F5E4] uppercase backdrop-blur-sm">
                     {item.leftPhoto.badge}
                   </span>
                 </div>
@@ -319,7 +320,8 @@ export function DeploymentModalitiesStage({
                     alt={item.rightPhoto.alt}
                     className="h-full w-full object-cover"
                   />
-                  <span className="absolute top-2.5 right-2.5 rounded-full bg-[#C22F29]/90 px-2.5 py-1 font-hud text-[8.5px] tracking-[0.16em] text-[#F7F5E4] uppercase">
+                  <div className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-[#170204]/80 to-transparent" />
+                  <span className="absolute inset-x-2 top-2.5 rounded-full bg-[#C22F29]/95 px-2 py-1 text-center font-hud text-[7.5px] leading-tight tracking-[0.1em] text-[#F7F5E4] uppercase backdrop-blur-sm">
                     {item.rightPhoto.badge}
                   </span>
                 </div>
@@ -329,16 +331,26 @@ export function DeploymentModalitiesStage({
                 <span className="font-hud text-[10px] tracking-[0.22em] text-[#DF3733] uppercase">
                   {item.index} · {item.eyebrow}
                 </span>
-                <h3 className="font-display mt-2 text-2xl font-bold text-[#F7F5E4]">
+                <h3 className="font-display mt-2 text-2xl leading-[1.08] font-bold text-[#F7F5E4]">
                   {item.title}
                 </h3>
                 <p className="font-sans-editorial mt-2 text-sm leading-relaxed text-[#BFB8AC]">
                   {item.thesis}
                 </p>
+                <div className="mt-4 flex flex-wrap gap-1.5">
+                  {item.pills.map((pill) => (
+                    <span
+                      key={pill}
+                      className="rounded-full border border-[#F7F5E4]/18 px-3 py-1 font-hud text-[9px] tracking-[0.16em] text-[#F7F5E4]/90 uppercase"
+                    >
+                      {pill}
+                    </span>
+                  ))}
+                </div>
                 <button
                   type="button"
                   onClick={() => onOpenContact(item.contactTopic)}
-                  className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#C22F29] px-5 py-2.5 font-hud text-[10px] tracking-[0.2em] text-[#F7F5E4] uppercase"
+                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#C22F29] px-5 py-3 font-hud text-[10.5px] tracking-[0.2em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733] cursor-pointer"
                 >
                   <span>SOLICITAR MODALIDAD</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />

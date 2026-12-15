@@ -141,7 +141,7 @@ export function ContactDrawer({
             exit={{ x: '100%' }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             data-lenis-prevent
-            className="fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col justify-between overflow-y-auto border-l border-[#4F3F3C] bg-[#170204] p-6 text-[#F7F5E4] md:rounded-l-[32px] md:p-10"
+            className="fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col justify-between overflow-y-auto border-l border-[#4F3F3C] bg-[#170204] p-6 text-[#F7F5E4] md:rounded-l-[32px] md:p-10 max-md:p-5"
           >
             <div>
               <div className="flex items-center justify-between border-b border-[#4F3F3C]/50 pb-5">
@@ -293,7 +293,7 @@ export function ContactDrawer({
                         value={companyOrName}
                         onChange={(e) => setCompanyOrName(e.target.value)}
                         placeholder="Ej. Parque Industrial Pesquería / Carlos Garza"
-                        className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm text-[#F7F5E4] placeholder:text-[#877C74]/70 focus:border-[#DF3733] focus:outline-none"
+                        className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm max-md:text-base text-[#F7F5E4] placeholder:text-[#877C74]/70 focus:border-[#DF3733] focus:outline-none"
                       />
                     </div>
 
@@ -312,7 +312,7 @@ export function ContactDrawer({
                           value={phone}
                           onChange={(e) => setPhone(e.target.value)}
                           placeholder="+52 (81) ..."
-                          className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm text-[#F7F5E4] placeholder:text-[#877C74]/70 focus:border-[#DF3733] focus:outline-none"
+                          className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm max-md:text-base text-[#F7F5E4] placeholder:text-[#877C74]/70 focus:border-[#DF3733] focus:outline-none"
                         />
                       </div>
 
@@ -330,7 +330,7 @@ export function ContactDrawer({
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           placeholder="nombre@empresa.mx"
-                          className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm text-[#F7F5E4] placeholder:text-[#877C74]/70 focus:border-[#DF3733] focus:outline-none"
+                          className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm max-md:text-base text-[#F7F5E4] placeholder:text-[#877C74]/70 focus:border-[#DF3733] focus:outline-none"
                         />
                       </div>
                     </div>
@@ -348,7 +348,7 @@ export function ContactDrawer({
                         value={promoCode}
                         onChange={(e) => setPromoCode(e.target.value)}
                         placeholder="Ej. REPSE-ALERTA"
-                        className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm text-[#F7F5E4] placeholder:text-[#877C74]/70 focus:border-[#DF3733] focus:outline-none uppercase"
+                        className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm max-md:text-base text-[#F7F5E4] placeholder:text-[#877C74]/70 focus:border-[#DF3733] focus:outline-none uppercase"
                       />
                     </div>
                   </div>

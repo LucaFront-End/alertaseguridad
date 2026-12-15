@@ -87,7 +87,7 @@ export function ContactoPage({ onOpenBrochure }: ContactoPageProps) {
 
   return (
     <div className="w-full">
-      <section className="relative bg-[#F7F5E4] px-6 pt-32 pb-24 text-[#170204] md:px-14 md:pt-40 md:pb-32">
+      <section className="relative bg-[#F7F5E4] px-6 pt-32 pb-24 text-[#170204] md:px-14 md:pt-40 md:pb-32 max-md:pt-28 max-md:pb-16">
         <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-14 lg:grid-cols-12">
           {/* Left Column: Direct Command Contact Hub */}
           <div className="lg:col-span-5">
@@ -177,7 +177,7 @@ export function ContactoPage({ onOpenBrochure }: ContactoPageProps) {
 
           {/* Right Column: Complete Embedded Quote Form + WhatsApp Summary */}
           <div className="lg:col-span-7">
-            <div className="rounded-[36px] bg-[#170204] p-7 text-[#F7F5E4] shadow-[0_32px_90px_rgba(23,2,4,0.22)] md:p-10">
+            <div className="rounded-[36px] bg-[#170204] p-7 text-[#F7F5E4] shadow-[0_32px_90px_rgba(23,2,4,0.22)] md:p-10 max-md:rounded-[28px] max-md:p-5">
               {referenceCode ? (
                 <div className="space-y-5 py-4">
                   <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#C22F29] text-[#F7F5E4]">
@@ -278,7 +278,7 @@ export function ContactoPage({ onOpenBrochure }: ContactoPageProps) {
                         value={companyOrName}
                         onChange={(e) => setCompanyOrName(e.target.value)}
                         placeholder="Ej. Planta Pesquería / Laura Treviño"
-                        className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm text-[#F7F5E4] placeholder:text-[#877C74] focus:border-[#DF3733] focus:outline-none"
+                        className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm max-md:text-base text-[#F7F5E4] placeholder:text-[#877C74] focus:border-[#DF3733] focus:outline-none"
                       />
                     </div>
 
@@ -296,7 +296,7 @@ export function ContactoPage({ onOpenBrochure }: ContactoPageProps) {
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="+52 (81) ..."
-                        className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm text-[#F7F5E4] placeholder:text-[#877C74] focus:border-[#DF3733] focus:outline-none"
+                        className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm max-md:text-base text-[#F7F5E4] placeholder:text-[#877C74] focus:border-[#DF3733] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -316,7 +316,7 @@ export function ContactoPage({ onOpenBrochure }: ContactoPageProps) {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="correo@empresa.mx"
-                        className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm text-[#F7F5E4] placeholder:text-[#877C74] focus:border-[#DF3733] focus:outline-none"
+                        className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm max-md:text-base text-[#F7F5E4] placeholder:text-[#877C74] focus:border-[#DF3733] focus:outline-none"
                       />
                     </div>
 
@@ -331,7 +331,7 @@ export function ContactoPage({ onOpenBrochure }: ContactoPageProps) {
                         id="contact-city"
                         value={city}
                         onChange={(e) => setCity(e.target.value)}
-                        className="mt-1.5 w-full border-b border-[#4F3F3C] bg-[#170204] py-2 text-sm text-[#F7F5E4] focus:border-[#DF3733] focus:outline-none"
+                        className="mt-1.5 w-full border-b border-[#4F3F3C] bg-[#170204] py-2 text-sm max-md:text-base text-[#F7F5E4] focus:border-[#DF3733] focus:outline-none"
                       >
                         {NL_CITY_OPTIONS.map((c) => (
                           <option key={c} value={c} className="bg-[#170204]">
@@ -354,16 +354,16 @@ export function ContactoPage({ onOpenBrochure }: ContactoPageProps) {
                         value={promoCode}
                         onChange={(e) => setPromoCode(e.target.value)}
                         placeholder="Ej. REPSE-ALERTA"
-                        className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm text-[#F7F5E4] placeholder:text-[#877C74] focus:border-[#DF3733] focus:outline-none uppercase"
+                        className="mt-1.5 w-full border-b border-[#4F3F3C] bg-transparent py-2 text-sm max-md:text-base text-[#F7F5E4] placeholder:text-[#877C74] focus:border-[#DF3733] focus:outline-none uppercase"
                       />
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <div className="flex flex-wrap items-center gap-3 pt-2 max-sm:flex-col max-sm:items-stretch">
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="inline-flex items-center gap-2.5 rounded-full bg-[#C22F29] px-7 py-3.5 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733] disabled:opacity-50 cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2.5 rounded-full bg-[#C22F29] px-7 py-3.5 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733] disabled:opacity-50 cursor-pointer"
                     >
                       <span>
                         {submitting ? 'REGISTRANDO...' : 'ENVIAR SOLICITUD'}
@@ -375,7 +375,7 @@ export function ContactoPage({ onOpenBrochure }: ContactoPageProps) {
                       href={whatsappSummaryUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full border border-[#25D366]/55 bg-[#25D366]/10 px-5 py-3.5 font-hud text-[11px] font-medium tracking-[0.18em] text-[#25D366] uppercase transition-colors hover:bg-[#25D366] hover:text-[#170204]"
+                      className="inline-flex items-center justify-center gap-2 rounded-full border border-[#25D366]/55 bg-[#25D366]/10 px-5 py-3.5 font-hud text-[11px] font-medium tracking-[0.18em] text-[#25D366] uppercase transition-colors hover:bg-[#25D366] hover:text-[#170204]"
                     >
                       <WhatsAppIcon className="h-4 w-4" />
                       <span>ENVIAR RESUMEN POR WHATSAPP</span>

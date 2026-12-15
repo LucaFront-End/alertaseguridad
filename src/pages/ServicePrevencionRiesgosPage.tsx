@@ -105,27 +105,27 @@ export function ServicePrevencionRiesgosPage({
         ref={scannerRef}
         className="relative h-[250vh] w-full bg-[#F7F5E4] text-[#170204]"
       >
-        <div className="sticky top-0 flex h-dvh w-full flex-col justify-between overflow-hidden px-6 pt-24 pb-8 md:px-14">
-          <div className="mx-auto flex w-full max-w-[1440px] flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div className="sticky top-0 flex h-dvh w-full flex-col justify-between overflow-hidden px-6 pt-24 pb-8 md:px-14 max-md:pt-20 max-md:pb-18">
+          <div className="mx-auto flex w-full max-w-[1440px] flex-col justify-between gap-4 md:flex-row md:items-end max-md:gap-2">
             <div>
               <span className="font-hud text-[10px] font-medium tracking-[0.26em] text-[#C22F29] uppercase">
                 SERVICIO 02 · PREVENCIÓN Y RIESGOS
               </span>
-              <h1 className="font-display mt-2 text-[clamp(2.2rem,4.6vw,4.3rem)] leading-[0.98] font-extrabold tracking-[-0.03em]">
+              <h1 className="font-display mt-2 text-[clamp(2.2rem,4.6vw,4.3rem)] max-md:text-[clamp(1.9rem,8vw,2.6rem)] leading-[0.98] font-extrabold tracking-[-0.03em]">
                 Anticiparse es proteger mejor
                 <span className="text-[#C22F29]">.</span>
               </h1>
-              <p className="font-sans-editorial mt-3 max-w-2xl text-sm leading-relaxed text-[#4F3F3C] md:text-base">
+              <p className="font-sans-editorial mt-3 max-w-2xl text-sm leading-relaxed text-[#4F3F3C] md:text-base max-md:mt-2 max-md:text-[12.5px] max-md:leading-snug">
                 {serviceExcerpt}
               </p>
             </div>
-            <div className="font-hud text-[11px] tracking-[0.24em] text-[#4F3F3C] uppercase">
+            <div className="font-hud text-[11px] tracking-[0.24em] text-[#4F3F3C] uppercase max-md:text-[10px]">
               ESCANEO PERIMETRAL · <span className="text-[#C22F29]">{scanPct}%</span>
             </div>
           </div>
 
           {/* Central Laser-Scanned Architectural Stage */}
-          <div className="relative mx-auto my-auto h-[50vh] w-full max-w-[1360px] overflow-hidden rounded-[36px] shadow-[0_28px_70px_-15px_rgba(23,2,4,0.2)]">
+          <div className="relative mx-auto my-auto h-[50vh] w-full max-w-[1360px] overflow-hidden rounded-[36px] shadow-[0_28px_70px_-15px_rgba(23,2,4,0.2)] max-md:h-[34vh] max-md:rounded-[24px]">
             {/* Base Natural Facility Photo */}
             <img
               src={SERVICES_MEDIA.facilityDiagA}
@@ -185,10 +185,10 @@ export function ServicePrevencionRiesgosPage({
                       isRevealed ? 'scale-100 opacity-100' : 'scale-75 opacity-0'
                     }`}
                   >
-                    <div className="flex items-center gap-2.5 rounded-full bg-[#170204]/90 px-3.5 py-2 text-[#F7F5E4] ring-1 ring-[#DF3733]/70 backdrop-blur-md">
-                      <span className="h-2 w-2 animate-ping rounded-full bg-[#DF3733]" />
+                    <div className="flex items-center gap-2.5 rounded-full bg-[#170204]/90 px-3.5 py-2 text-[#F7F5E4] ring-1 ring-[#DF3733]/70 backdrop-blur-md max-md:gap-1.5 max-md:px-2.5 max-md:py-1">
+                      <span className="h-2 w-2 animate-ping rounded-full bg-[#DF3733] max-md:h-1.5 max-md:w-1.5" />
                       <div className="leading-tight">
-                        <span className="font-hud block text-[9px] tracking-[0.2em] text-[#DF3733] uppercase">
+                        <span className="font-hud block text-[9px] tracking-[0.2em] text-[#DF3733] uppercase max-md:text-[8px] max-md:tracking-[0.14em] whitespace-nowrap">
                           {pin.num} · {pin.label}
                         </span>
                         <span className="font-sans-editorial hidden text-[11px] text-[#BFB8AC] sm:block">
@@ -220,7 +220,7 @@ export function ServicePrevencionRiesgosPage({
         ref={pullbackRef}
         className="relative h-[270vh] w-full bg-[#170204] text-[#F7F5E4]"
       >
-        <div className="sticky top-0 flex h-dvh w-full flex-col justify-between overflow-hidden px-6 pt-24 pb-10 md:px-14">
+        <div className="sticky top-0 flex h-dvh w-full flex-col justify-between overflow-hidden px-6 pt-24 pb-10 md:px-14 max-md:pt-20 max-md:pb-18">
           <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between">
             <span className="font-hud text-[10px] tracking-[0.26em] text-[#DF3733] uppercase">
               APLICACIONES CLAVE
@@ -276,7 +276,7 @@ export function ServicePrevencionRiesgosPage({
             {/* Center Zooming Lens Plate */}
             <motion.div
               style={{ scale: centerScale }}
-              className="relative z-10 w-[78vw] max-w-md overflow-hidden rounded-[36px] shadow-[0_30px_90px_rgba(0,0,0,0.65)] will-change-transform"
+              className="relative z-10 w-[78vw] max-w-md overflow-hidden rounded-[36px] shadow-[0_30px_90px_rgba(0,0,0,0.65)] will-change-transform max-md:w-[54vw] max-md:rounded-[26px]"
             >
               <img
                 src={SERVICES_MEDIA.facilityDiagB}
@@ -284,7 +284,7 @@ export function ServicePrevencionRiesgosPage({
                 className="aspect-[4/3] w-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#170204]/80 via-transparent to-transparent" />
-              <p className="font-display absolute inset-x-6 bottom-5 text-center text-lg font-bold text-[#F7F5E4]">
+              <p className="font-display absolute inset-x-6 bottom-5 text-center text-lg font-bold text-[#F7F5E4] max-md:inset-x-3 max-md:bottom-3 max-md:text-xs">
                 Cada hallazgo se convierte en acción concreta.
               </p>
             </motion.div>
@@ -317,14 +317,14 @@ export function ServicePrevencionRiesgosPage({
             </span>
           </div>
 
-          <div className="relative mt-10 aspect-[16/9] w-full overflow-hidden rounded-[36px] shadow-[0_24px_60px_-15px_rgba(23,2,4,0.2)]">
+          <div className="relative mt-10 aspect-[16/9] w-full overflow-hidden rounded-[36px] shadow-[0_24px_60px_-15px_rgba(23,2,4,0.2)] max-md:aspect-[4/3] max-md:rounded-[24px]">
             {/* Right: Protected Standard */}
             <img
               src={SERVICES_MEDIA.tacticalHorizon}
               alt="Perímetro protegido con estudio aplicado"
               className="h-full w-full object-cover"
             />
-            <span className="absolute right-5 bottom-5 rounded-full bg-[#170204]/90 px-4 py-1.5 font-hud text-[10px] tracking-[0.22em] text-[#F7F5E4] uppercase">
+            <span className="absolute right-5 bottom-5 rounded-full bg-[#170204]/90 px-4 py-1.5 font-hud text-[10px] tracking-[0.22em] text-[#F7F5E4] uppercase max-md:right-3 max-md:bottom-3 max-md:px-2.5 max-md:py-1 max-md:text-[8px] max-md:tracking-[0.14em]">
               CON ESTUDIO PREVENTIVO
             </span>
 
@@ -338,7 +338,7 @@ export function ServicePrevencionRiesgosPage({
                 alt="Instalación sin evaluación de riesgo"
                 className="h-full w-full object-cover opacity-80 contrast-75 grayscale"
               />
-              <span className="absolute bottom-5 left-5 rounded-full bg-[#C22F29] px-4 py-1.5 font-hud text-[10px] tracking-[0.22em] text-[#F7F5E4] uppercase">
+              <span className="absolute bottom-5 left-5 rounded-full bg-[#C22F29] px-4 py-1.5 font-hud text-[10px] tracking-[0.22em] text-[#F7F5E4] uppercase max-md:bottom-3 max-md:left-3 max-md:px-2.5 max-md:py-1 max-md:text-[8px] max-md:tracking-[0.14em]">
                 SIN DIAGNÓSTICO
               </span>
             </div>

@@ -293,6 +293,42 @@ export function IndustriesOverviewPage({
           <p className="font-sans-editorial mt-4 text-sm leading-relaxed text-[#BFB8AC]">
             {overview.subtitle}
           </p>
+
+          <div className="mt-6 aspect-[16/10] overflow-hidden rounded-[28px] border border-[#F7F5E4]/14">
+            <img
+              src={industries[0]?.heroImage}
+              alt={industries[0]?.title || 'Industrias ALERTA'}
+              className="h-full w-full object-cover"
+            />
+          </div>
+
+          <div className="mt-5 flex gap-2 overflow-x-auto pb-1 -mx-6 px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {industries.map((ind) => (
+              <Link
+                key={ind.id}
+                to={ind.route}
+                className="shrink-0 rounded-full border border-[#F7F5E4]/20 bg-[#220609] px-3.5 py-2 font-hud text-[9.5px] tracking-[0.18em] text-[#F7F5E4] uppercase"
+              >
+                {ind.index} · {ind.shortTitle}
+              </Link>
+            ))}
+          </div>
+
+          <div className="mt-6 flex flex-col gap-2.5">
+            <button
+              type="button"
+              onClick={() => onOpenContact('Fábricas')}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#C22F29] px-6 py-3.5 font-hud text-[11px] font-medium tracking-[0.2em] text-[#F7F5E4] uppercase"
+            >
+              <span>COTIZAR POR INDUSTRIA</span>
+              <ArrowUpRight className="h-4 w-4" />
+            </button>
+            <WhatsAppInlineButton
+              topic="Seguridad por Industria ALERTA"
+              variant="onDark"
+              className="w-full justify-center"
+            />
+          </div>
         </div>
       </section>
 
@@ -502,12 +538,12 @@ export function IndustriesOverviewPage({
                     </span>
                   </div>
 
-                  <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                  <div className="mt-8 flex flex-wrap items-center gap-3.5 max-sm:flex-col max-sm:items-stretch">
                     <button
                       type="button"
                       onClick={() => onOpenContact(selectedSector.contactTopic)}
                       data-cursor="COTIZAR"
-                      className="inline-flex items-center gap-2.5 rounded-full bg-[#C22F29] px-7 py-4 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733] cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2.5 rounded-full bg-[#C22F29] px-7 py-4 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:bg-[#DF3733] cursor-pointer"
                     >
                       <span>DISEÑAR ESQUEMA PARA MI SECTOR</span>
                       <ArrowUpRight className="h-4 w-4" />
@@ -516,11 +552,12 @@ export function IndustriesOverviewPage({
                     <WhatsAppInlineButton
                       topic={`Industria ${selectedSector.shortTitle}`}
                       variant="onDark"
+                      className="max-sm:w-full max-sm:justify-center"
                     />
 
                     <Link
                       to={selectedSector.route}
-                      className="inline-flex items-center gap-2 rounded-full border border-[#F7F5E4]/25 px-6 py-4 font-hud text-[11px] tracking-[0.2em] text-[#F7F5E4] uppercase transition-colors hover:border-[#DF3733] hover:text-[#DF3733]"
+                      className="inline-flex items-center justify-center gap-2 rounded-full border border-[#F7F5E4]/25 px-6 py-4 font-hud text-[11px] tracking-[0.2em] text-[#F7F5E4] uppercase transition-colors hover:border-[#DF3733] hover:text-[#DF3733]"
                     >
                       <span>VER PÁGINA DE {selectedSector.shortTitle} →</span>
                     </Link>
