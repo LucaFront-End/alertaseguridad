@@ -5,6 +5,7 @@ import {
   getLandingBySlug,
   type DynamicLandingEntry,
 } from '../lib/landingService';
+import { trackViewContent } from '../lib/metaPixel';
 import type { HomePageData } from '../types/cms';
 import { HomePage } from './HomePage';
 
@@ -70,6 +71,15 @@ export function DynamicLandingPage({
       onLandingChange?.(null, false);
     };
   }, [loadLanding, onLandingChange]);
+
+  useEffect(() => {
+    if (!landing) return;
+    trackViewContent({
+      contentId: landing.slug,
+      contentName: landing.title,
+      contentCategory: landing.ciudad,
+    });
+  }, [landing?.slug]);
 
   if (loading) {
     return (

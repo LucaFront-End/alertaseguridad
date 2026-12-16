@@ -14,12 +14,14 @@ import { RepseFloatingCard } from './components/shell/RepseFloatingCard';
 import { BrochureModal } from './components/shell/BrochureModal';
 import { ScrollSectorRail } from './components/shell/ScrollSectorRail';
 import { SeoManager } from './components/shell/SeoManager';
+import { TrackingScriptsManager } from './components/shell/TrackingScriptsManager';
 import { CommandFinale } from './components/home/CommandFinale';
 import { ContactDrawer } from './components/home/ContactDrawer';
 import { HomePage } from './pages/HomePage';
 import { HomeLightProposalPage } from './pages/HomeLightProposalPage';
 import { ZonasPage } from './pages/ZonasPage';
 import { DynamicLandingPage } from './pages/DynamicLandingPage';
+import { MetaAdminPage } from './pages/MetaAdminPage';
 import { NosotrosPage } from './pages/NosotrosPage';
 import { BolsaTrabajoPage } from './pages/BolsaTrabajoPage';
 import { ContactoPage } from './pages/ContactoPage';
@@ -87,6 +89,299 @@ function BrochurePopupAutoTrigger({
   return null;
 }
 
+function AppShell({
+  content,
+  drawerOpen,
+  setDrawerOpen,
+  brochureOpen,
+  setBrochureOpen,
+  selectedVertical,
+  selectedCity,
+  openContact,
+  openBrochure,
+  activeDynamicLanding,
+  dynamicLandingLoading,
+  handleLandingChange,
+}: {
+  content: HomePageData;
+  drawerOpen: boolean;
+  setDrawerOpen: (v: boolean) => void;
+  brochureOpen: boolean;
+  setBrochureOpen: (v: boolean) => void;
+  selectedVertical: string;
+  selectedCity: string;
+  openContact: (verticalTitle?: string, city?: string) => void;
+  openBrochure: () => void;
+  activeDynamicLanding: DynamicLandingEntry | null;
+  dynamicLandingLoading: boolean;
+  handleLandingChange: (
+    entry: DynamicLandingEntry | null,
+    isLoading: boolean
+  ) => void;
+}) {
+  const { pathname } = useLocation();
+  const cleanPath = (pathname || '/').replace(/\/+$/, '') || '/';
+  const isMetaAdminRoute =
+    cleanPath === '/meta-admin' || cleanPath === '/admin-meta';
+
+  if (isMetaAdminRoute) {
+    return (
+      <>
+        <SeoManager
+          activeLanding={activeDynamicLanding}
+          dynamicLoading={dynamicLandingLoading}
+        />
+        <TrackingScriptsManager />
+        <Routes>
+          <Route path="/meta-admin" element={<MetaAdminPage />} />
+          <Route path="/admin-meta" element={<MetaAdminPage />} />
+          <Route path="*" element={<MetaAdminPage />} />
+        </Routes>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <SeoManager
+        activeLanding={activeDynamicLanding}
+        dynamicLoading={dynamicLandingLoading}
+      />
+      <TrackingScriptsManager />
+      <BrochurePopupAutoTrigger
+        drawerOpen={drawerOpen}
+        brochureOpen={brochureOpen}
+        onAutoOpen={openBrochure}
+      />
+      <SmoothScrollProvider>
+        <div className="relative min-h-screen bg-[#170204] text-[#F7F5E4]">
+          {/* Subtle architectural film grain */}
+          <div className="film-grain fixed inset-0 z-30" />
+
+          <TacticalCursor />
+
+          <FloatingHeader
+            emblemUrl={content.brand.emblemUrl}
+            onOpenContact={() => openContact()}
+            onOpenBrochure={openBrochure}
+          />
+
+          <ScrollSectorRail />
+
+          <main>
+            <Routes>
+              <Route
+                path="/"
+                element={
+                  <HomePage
+                    content={content}
+                    onOpenContact={openContact}
+                    onOpenBrochure={openBrochure}
+                  />
+                }
+              />
+              <Route
+                path="/propuesta-clara"
+                element={
+                  <HomeLightProposalPage
+                    content={content}
+                    onOpenContact={openContact}
+                    onOpenBrochure={openBrochure}
+                  />
+                }
+              />
+              <Route
+                path="/inicio-claro"
+                element={
+                  <HomeLightProposalPage
+                    content={content}
+                    onOpenContact={openContact}
+                    onOpenBrochure={openBrochure}
+                  />
+                }
+              />
+              <Route
+                path="/nosotros"
+                element={
+                  <NosotrosPage
+                    onOpenContact={openContact}
+                    onOpenBrochure={openBrochure}
+                  />
+                }
+              />
+              <Route path="/bolsa-de-trabajo" element={<BolsaTrabajoPage />} />
+              <Route
+                path="/contacto"
+                element={<ContactoPage onOpenBrochure={openBrochure} />}
+              />
+              <Route
+                path="/servicios"
+                element={
+                  <ServicesOverviewPage
+                    onOpenContact={openContact}
+                    onOpenBrochure={openBrochure}
+                  />
+                }
+              />
+              <Route
+                path="/servicios/seguridad-privada"
+                element={
+                  <ServiceSeguridadPrivadaPage
+                    onOpenContact={openContact}
+                    onOpenBrochure={openBrochure}
+                  />
+                }
+              />
+              <Route
+                path="/servicios/estudio-de-prevencion-y-riesgos"
+                element={
+                  <ServicePrevencionRiesgosPage
+                    onOpenContact={openContact}
+                    onOpenBrochure={openBrochure}
+                  />
+                }
+              />
+              <Route
+                path="/servicios/revision-de-personal"
+                element={
+                  <ServiceRevisionPersonalPage
+                    onOpenContact={openContact}
+                    onOpenBrochure={openBrochure}
+                  />
+                }
+              />
+              <Route
+                path="/servicios/supervision-en-operaciones"
+                element={
+                  <ServiceSupervisionOperacionesPage
+                    onOpenContact={openContact}
+                    onOpenBrochure={openBrochure}
+                  />
+                }
+              />
+              <Route
+                path="/industrias"
+                element={<IndustriesOverviewPage onOpenContact={openContact} />}
+              />
+              <Route
+                path="/industrias/fabricas"
+                element={<IndustryFabricasPage onOpenContact={openContact} />}
+              />
+              <Route
+                path="/industrias/escuelas"
+                element={<IndustryEscuelasPage onOpenContact={openContact} />}
+              />
+              <Route
+                path="/industrias/bancos"
+                element={<IndustryBancosPage onOpenContact={openContact} />}
+              />
+              <Route
+                path="/industrias/empresas"
+                element={<IndustryEmpresasPage onOpenContact={openContact} />}
+              />
+              <Route
+                path="/industrias/eventos"
+                element={<IndustryEventosPage onOpenContact={openContact} />}
+              />
+              <Route
+                path="/zonas"
+                element={<ZonasPage onOpenContact={openContact} />}
+              />
+              <Route
+                path="/ciudades"
+                element={<ZonasPage onOpenContact={openContact} />}
+              />
+              <Route
+                path="/ciudades/:slug"
+                element={
+                  <DynamicLandingPage
+                    content={content}
+                    onOpenContact={openContact}
+                    onOpenBrochure={openBrochure}
+                    onLandingChange={handleLandingChange}
+                  />
+                }
+              />
+              <Route
+                path="/zonas/:slug"
+                element={
+                  <DynamicLandingPage
+                    content={content}
+                    onOpenContact={openContact}
+                    onOpenBrochure={openBrochure}
+                    onLandingChange={handleLandingChange}
+                  />
+                }
+              />
+              <Route
+                path="/cobertura/:slug"
+                element={
+                  <DynamicLandingPage
+                    content={content}
+                    onOpenContact={openContact}
+                    onOpenBrochure={openBrochure}
+                    onLandingChange={handleLandingChange}
+                  />
+                }
+              />
+              <Route
+                path="/landing/:slug"
+                element={
+                  <DynamicLandingPage
+                    content={content}
+                    onOpenContact={openContact}
+                    onOpenBrochure={openBrochure}
+                    onLandingChange={handleLandingChange}
+                  />
+                }
+              />
+              <Route
+                path="*"
+                element={
+                  <HomePage
+                    content={content}
+                    onOpenContact={openContact}
+                    onOpenBrochure={openBrochure}
+                  />
+                }
+              />
+            </Routes>
+          </main>
+
+          <CommandFinale
+            brand={content.brand}
+            onOpenContact={() => openContact()}
+            onOpenBrochure={openBrochure}
+          />
+
+          <RepseFloatingCard />
+
+          <FloatingAssistDock
+            emblemUrl={content.brand.emblemUrl}
+            whatsappUrl={
+              activeDynamicLanding?.whatsappUrl || content.brand.whatsappUrl
+            }
+            phoneDisplay={content.brand.phoneDisplay}
+          />
+
+          <BrochureModal
+            isOpen={brochureOpen}
+            onClose={() => setBrochureOpen(false)}
+          />
+
+          <ContactDrawer
+            isOpen={drawerOpen}
+            initialVertical={selectedVertical}
+            initialCity={selectedCity}
+            onClose={() => setDrawerOpen(false)}
+            phoneDisplay={content.brand.phoneDisplay}
+          />
+        </div>
+      </SmoothScrollProvider>
+    </>
+  );
+}
+
 export default function App() {
   const [content, setContent] = useState<HomePageData>(HOME_DATA);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -131,245 +426,20 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
-        <SeoManager
-          activeLanding={activeDynamicLanding}
-          dynamicLoading={dynamicLandingLoading}
-        />
-        <BrochurePopupAutoTrigger
+        <AppShell
+          content={content}
           drawerOpen={drawerOpen}
+          setDrawerOpen={setDrawerOpen}
           brochureOpen={brochureOpen}
-          onAutoOpen={openBrochure}
+          setBrochureOpen={setBrochureOpen}
+          selectedVertical={selectedVertical}
+          selectedCity={selectedCity}
+          openContact={openContact}
+          openBrochure={openBrochure}
+          activeDynamicLanding={activeDynamicLanding}
+          dynamicLandingLoading={dynamicLandingLoading}
+          handleLandingChange={handleLandingChange}
         />
-        <SmoothScrollProvider>
-          <div className="relative min-h-screen bg-[#170204] text-[#F7F5E4]">
-            {/* Subtle architectural film grain */}
-            <div className="film-grain fixed inset-0 z-30" />
-
-            <TacticalCursor />
-
-            <FloatingHeader
-              emblemUrl={content.brand.emblemUrl}
-              onOpenContact={() => openContact()}
-              onOpenBrochure={openBrochure}
-            />
-
-            <ScrollSectorRail />
-
-            <main>
-              <Routes>
-                <Route
-                  path="/"
-                  element={
-                    <HomePage
-                      content={content}
-                      onOpenContact={openContact}
-                      onOpenBrochure={openBrochure}
-                    />
-                  }
-                />
-                <Route
-                  path="/propuesta-clara"
-                  element={
-                    <HomeLightProposalPage
-                      content={content}
-                      onOpenContact={openContact}
-                      onOpenBrochure={openBrochure}
-                    />
-                  }
-                />
-                <Route
-                  path="/inicio-claro"
-                  element={
-                    <HomeLightProposalPage
-                      content={content}
-                      onOpenContact={openContact}
-                      onOpenBrochure={openBrochure}
-                    />
-                  }
-                />
-                <Route
-                  path="/nosotros"
-                  element={
-                    <NosotrosPage
-                      onOpenContact={openContact}
-                      onOpenBrochure={openBrochure}
-                    />
-                  }
-                />
-                <Route
-                  path="/bolsa-de-trabajo"
-                  element={<BolsaTrabajoPage />}
-                />
-                <Route
-                  path="/contacto"
-                  element={<ContactoPage onOpenBrochure={openBrochure} />}
-                />
-                <Route
-                  path="/servicios"
-                  element={
-                    <ServicesOverviewPage
-                      onOpenContact={openContact}
-                      onOpenBrochure={openBrochure}
-                    />
-                  }
-                />
-                <Route
-                  path="/servicios/seguridad-privada"
-                  element={
-                    <ServiceSeguridadPrivadaPage
-                      onOpenContact={openContact}
-                      onOpenBrochure={openBrochure}
-                    />
-                  }
-                />
-                <Route
-                  path="/servicios/estudio-de-prevencion-y-riesgos"
-                  element={
-                    <ServicePrevencionRiesgosPage
-                      onOpenContact={openContact}
-                      onOpenBrochure={openBrochure}
-                    />
-                  }
-                />
-                <Route
-                  path="/servicios/revision-de-personal"
-                  element={
-                    <ServiceRevisionPersonalPage
-                      onOpenContact={openContact}
-                      onOpenBrochure={openBrochure}
-                    />
-                  }
-                />
-                <Route
-                  path="/servicios/supervision-en-operaciones"
-                  element={
-                    <ServiceSupervisionOperacionesPage
-                      onOpenContact={openContact}
-                      onOpenBrochure={openBrochure}
-                    />
-                  }
-                />
-                <Route
-                  path="/industrias"
-                  element={
-                    <IndustriesOverviewPage onOpenContact={openContact} />
-                  }
-                />
-                <Route
-                  path="/industrias/fabricas"
-                  element={<IndustryFabricasPage onOpenContact={openContact} />}
-                />
-                <Route
-                  path="/industrias/escuelas"
-                  element={<IndustryEscuelasPage onOpenContact={openContact} />}
-                />
-                <Route
-                  path="/industrias/bancos"
-                  element={<IndustryBancosPage onOpenContact={openContact} />}
-                />
-                <Route
-                  path="/industrias/empresas"
-                  element={<IndustryEmpresasPage onOpenContact={openContact} />}
-                />
-                <Route
-                  path="/industrias/eventos"
-                  element={<IndustryEventosPage onOpenContact={openContact} />}
-                />
-                <Route
-                  path="/zonas"
-                  element={<ZonasPage onOpenContact={openContact} />}
-                />
-                <Route
-                  path="/ciudades"
-                  element={<ZonasPage onOpenContact={openContact} />}
-                />
-                <Route
-                  path="/ciudades/:slug"
-                  element={
-                    <DynamicLandingPage
-                      content={content}
-                      onOpenContact={openContact}
-                      onOpenBrochure={openBrochure}
-                      onLandingChange={handleLandingChange}
-                    />
-                  }
-                />
-                <Route
-                  path="/zonas/:slug"
-                  element={
-                    <DynamicLandingPage
-                      content={content}
-                      onOpenContact={openContact}
-                      onOpenBrochure={openBrochure}
-                      onLandingChange={handleLandingChange}
-                    />
-                  }
-                />
-                <Route
-                  path="/cobertura/:slug"
-                  element={
-                    <DynamicLandingPage
-                      content={content}
-                      onOpenContact={openContact}
-                      onOpenBrochure={openBrochure}
-                      onLandingChange={handleLandingChange}
-                    />
-                  }
-                />
-                <Route
-                  path="/landing/:slug"
-                  element={
-                    <DynamicLandingPage
-                      content={content}
-                      onOpenContact={openContact}
-                      onOpenBrochure={openBrochure}
-                      onLandingChange={handleLandingChange}
-                    />
-                  }
-                />
-                <Route
-                  path="*"
-                  element={
-                    <HomePage
-                      content={content}
-                      onOpenContact={openContact}
-                      onOpenBrochure={openBrochure}
-                    />
-                  }
-                />
-              </Routes>
-            </main>
-
-            <CommandFinale
-              brand={content.brand}
-              onOpenContact={() => openContact()}
-              onOpenBrochure={openBrochure}
-            />
-
-            <RepseFloatingCard />
-
-            <FloatingAssistDock
-              emblemUrl={content.brand.emblemUrl}
-              whatsappUrl={
-                activeDynamicLanding?.whatsappUrl || content.brand.whatsappUrl
-              }
-              phoneDisplay={content.brand.phoneDisplay}
-            />
-
-            <BrochureModal
-              isOpen={brochureOpen}
-              onClose={() => setBrochureOpen(false)}
-            />
-
-            <ContactDrawer
-              isOpen={drawerOpen}
-              initialVertical={selectedVertical}
-              initialCity={selectedCity}
-              onClose={() => setDrawerOpen(false)}
-              phoneDisplay={content.brand.phoneDisplay}
-            />
-          </div>
-        </SmoothScrollProvider>
       </BrowserRouter>
     </MotionConfig>
   );

@@ -19,6 +19,76 @@ interface HeroApertureProps {
   landing?: DynamicLandingEntry | null;
 }
 
+function deriveLandingSplitWords(landing: DynamicLandingEntry): {
+  leftWord: string;
+  rightWord: string;
+} {
+  const normalized = (landing.fraseBusqueda || landing.title || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+
+  if (normalized.includes('cotizacion')) {
+    return { leftWord: 'COTIZACIÓN', rightWord: 'SEGURIDAD' };
+  }
+  if (normalized.includes('empresas de seguridad')) {
+    return { leftWord: 'EMPRESAS', rightWord: 'SEGURIDAD' };
+  }
+  if (normalized.includes('guardias') && normalized.includes('condominio')) {
+    return { leftWord: 'GUARDIAS', rightWord: 'CONDOMINIO' };
+  }
+  if (normalized.includes('guardias') && normalized.includes('empresas')) {
+    return { leftWord: 'GUARDIAS', rightWord: 'EMPRESAS' };
+  }
+  if (normalized.includes('guardias')) {
+    return { leftWord: 'GUARDIAS', rightWord: 'PRIVADOS' };
+  }
+  if (normalized.includes('24 horas')) {
+    return { leftWord: 'SEGURIDAD', rightWord: '24 HORAS' };
+  }
+  if (normalized.includes('naves industriales')) {
+    return { leftWord: 'SEGURIDAD', rightWord: 'NAVES' };
+  }
+  if (normalized.includes('parques industriales')) {
+    return { leftWord: 'SEGURIDAD', rightWord: 'PARQUES' };
+  }
+  if (normalized.includes('industrial')) {
+    return { leftWord: 'SEGURIDAD', rightWord: 'INDUSTRIAL' };
+  }
+  if (normalized.includes('intramuros')) {
+    return { leftWord: 'SEGURIDAD', rightWord: 'INTRAMUROS' };
+  }
+  if (normalized.includes('bodegas')) {
+    return { leftWord: 'SEGURIDAD', rightWord: 'BODEGAS' };
+  }
+  if (normalized.includes('condominios')) {
+    return { leftWord: 'SEGURIDAD', rightWord: 'CONDOMINIO' };
+  }
+  if (normalized.includes('constructoras')) {
+    return { leftWord: 'SEGURIDAD', rightWord: 'OBRAS' };
+  }
+  if (normalized.includes('corporativos')) {
+    return { leftWord: 'SEGURIDAD', rightWord: 'CORPORATIVA' };
+  }
+  if (normalized.includes('para empresas')) {
+    return { leftWord: 'SEGURIDAD', rightWord: 'EMPRESAS' };
+  }
+  if (normalized.includes('fraccionamientos')) {
+    return { leftWord: 'SEGURIDAD', rightWord: 'RESIDENCIAL' };
+  }
+  if (normalized.includes('oficinas')) {
+    return { leftWord: 'SEGURIDAD', rightWord: 'OFICINAS' };
+  }
+  if (normalized.includes('plazas comerciales')) {
+    return { leftWord: 'SEGURIDAD', rightWord: 'COMERCIAL' };
+  }
+  if (normalized.includes('vigilancia')) {
+    return { leftWord: 'VIGILANCIA', rightWord: 'PRIVADA' };
+  }
+
+  return { leftWord: 'SERVICIOS', rightWord: 'SEGURIDAD' };
+}
+
 export function HeroAperture({
   hero,
   onOpenContact,
@@ -27,6 +97,14 @@ export function HeroAperture({
 }: HeroApertureProps) {
   const trackRef = useRef<HTMLElement>(null);
   const [lockupActive, setLockupActive] = useState(false);
+  const splitWords = landing
+    ? deriveLandingSplitWords(landing)
+    : { leftWord: hero.leftWord, rightWord: hero.rightWord };
+  const isLongSplitWord =
+    splitWords.leftWord.length >= 10 || splitWords.rightWord.length >= 10;
+  const landingSplitClassName = isLongSplitWord
+    ? 'font-display text-[clamp(2.35rem,8.5vw,8rem)] max-sm:text-[clamp(1.9rem,8.5vw,3.1rem)] leading-[0.88] font-extrabold tracking-[-0.03em] text-[#F7F5E4] uppercase'
+    : 'font-display text-[clamp(3rem,10.5vw,9.5rem)] max-sm:text-[clamp(2.45rem,11.5vw,3.8rem)] leading-[0.88] font-extrabold tracking-[-0.03em] text-[#F7F5E4] uppercase';
 
   const { scrollYProgress } = useScroll({
     target: trackRef,
@@ -83,7 +161,11 @@ export function HeroAperture({
         >
           <motion.img
             src={hero.imageUrl}
-            alt="ALERTA Seguridad Privada — Arquitectura y vigilancia"
+            alt={
+              landing
+                ? `${landing.hook} — ALERTA Seguridad Privada`
+                : 'ALERTA Seguridad Privada — Arquitectura y vigilancia'
+            }
             style={{ scale: imgScale }}
             className="h-full w-full object-cover object-center will-change-transform"
           />
@@ -106,173 +188,169 @@ export function HeroAperture({
         </motion.div>
 
         {/* Minimal HUD Readout around initial aperture */}
-        {!landing && (
-          <motion.div
-            style={{ opacity: reticleOpacity }}
-            className="pointer-events-none absolute top-[32%] right-[22%] bottom-[32%] left-[22%] hidden md:block"
-          >
-            <div className="absolute top-4 left-5 font-hud text-[9px] tracking-[0.26em] text-[#F7F5E4]/80 uppercase">
-              CAM-01 · MONTERREY · EN LÍNEA
-            </div>
-          </motion.div>
-        )}
+        <motion.div
+          style={{ opacity: reticleOpacity }}
+          className="pointer-events-none absolute top-[32%] right-[22%] bottom-[32%] left-[22%] hidden md:block"
+        >
+          <div className="absolute top-4 left-5 font-hud text-[9px] tracking-[0.26em] text-[#F7F5E4]/80 uppercase">
+            CAM-01 · {landing ? landing.ciudad.toUpperCase() : 'MONTERREY'} · EN LÍNEA
+          </div>
+        </motion.div>
 
-        {/* Dynamic Regional Landing Immediate Above-The-Fold Editorial Lockup */}
-        {landing && (
-          <>
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#170204]/95 via-[#170204]/55 to-[#170204]/45" />
-            <div className="absolute inset-0 z-20 flex flex-col justify-between px-6 pt-24 pb-12 md:px-14 md:pt-28 md:pb-60 max-md:pt-22 max-md:pb-24">
-              <div className="mx-auto w-full max-w-[1440px]">
+        {/* Split Typography + Emergent Statement Lockup (Unified Across Home & Regional Landings) */}
+        <motion.div
+          style={{ opacity: splitOpacity }}
+          className="pointer-events-none absolute inset-0 flex flex-col justify-between px-6 pt-24 pb-16 md:px-14 md:pt-24 md:pb-14 max-md:pb-28"
+        >
+          <motion.div style={{ x: leftWordX }} className="will-change-transform">
+            {landing ? (
+              <Link
+                to="/zonas"
+                className="pointer-events-auto mb-2 inline-flex items-center gap-1.5 font-hud text-[10px] tracking-[0.28em] text-[#C22F29] uppercase transition-colors hover:text-[#DF3733] md:text-xs"
+              >
+                <MapPin className="h-3 w-3 shrink-0" />
+                <span>
+                  01 · PERÍMETRO ACTIVO · {landing.ciudad.toUpperCase()}
+                </span>
+              </Link>
+            ) : (
+              <p className="font-hud mb-2 text-[10px] tracking-[0.28em] text-[#C22F29] uppercase md:text-xs">
+                01 · PERÍMETRO ACTIVO
+              </p>
+            )}
+
+            {landing ? (
+              <p aria-hidden="true" className={landingSplitClassName}>
+                {splitWords.leftWord}
+              </p>
+            ) : (
+              <h1 className="font-display text-[clamp(3rem,10.5vw,9.5rem)] max-sm:text-[clamp(2.45rem,11.5vw,3.8rem)] leading-[0.88] font-extrabold tracking-[-0.03em] text-[#F7F5E4] uppercase">
+                {hero.leftWord}
+              </h1>
+            )}
+          </motion.div>
+
+          <motion.div
+            style={{ x: rightWordX }}
+            className="self-end text-right will-change-transform"
+          >
+            {landing ? (
+              <p aria-hidden="true" className={landingSplitClassName}>
+                {splitWords.rightWord}
+                <span className="text-[#C22F29]">.</span>
+              </p>
+            ) : (
+              <h2 className="font-display text-[clamp(3rem,10.5vw,9.5rem)] max-sm:text-[clamp(2.45rem,11.5vw,3.8rem)] leading-[0.88] font-extrabold tracking-[-0.03em] text-[#F7F5E4] uppercase">
+                {hero.rightWord}
+                <span className="text-[#C22F29]">.</span>
+              </h2>
+            )}
+            <p className="font-hud mt-2 text-[10px] tracking-[0.28em] text-[#BFB8AC] uppercase md:text-xs">
+              {landing
+                ? `DESLIZA · COBERTURA EN ${landing.ciudad.toUpperCase()}`
+                : 'DESLIZA PARA INGRESAR AL PERÍMETRO'}
+            </p>
+          </motion.div>
+        </motion.div>
+
+        {/* Emergent Statement Lockup (scroll >= 0.48) */}
+        <motion.div
+          style={{ opacity: lockupOpacity, y: lockupY }}
+          className={`absolute inset-x-0 bottom-0 z-20 px-6 pb-12 md:px-14 max-md:pb-20 ${
+            landing ? 'md:pb-64' : 'md:pb-16'
+          } ${lockupActive ? 'pointer-events-auto' : 'pointer-events-none'}`}
+        >
+          <div className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-8 border-t border-[#F7F5E4]/20 pt-7 lg:flex-row lg:items-end max-md:gap-5 max-md:pt-5">
+            <div className="max-w-3xl">
+              {landing ? (
                 <Link
                   to="/zonas"
-                  className="inline-flex items-center gap-2 rounded-full border border-[#DF3733]/50 bg-[#170204]/85 px-4 py-1.5 font-hud text-[10px] tracking-[0.22em] text-[#F7F5E4] uppercase backdrop-blur-md transition-colors hover:border-[#DF3733] hover:text-[#DF3733]"
+                  className="font-hud mb-3 inline-flex items-center gap-1.5 text-[11px] font-medium tracking-[0.28em] text-[#DF3733] uppercase transition-colors hover:text-[#F7F5E4] max-md:mb-2 max-md:text-[10px]"
                 >
-                  <MapPin className="h-3.5 w-3.5 text-[#DF3733]" />
+                  <MapPin className="h-3.5 w-3.5 shrink-0" />
                   <span>
-                    {landing.ciudad}, {landing.estado} · COBERTURA REPSE 24/7
+                    {landing.ciudad.toUpperCase()} ·{' '}
+                    {landing.estado.toUpperCase()} · REPSE 24/7
                   </span>
                 </Link>
-              </div>
+              ) : (
+                <p className="font-hud mb-3 text-[11px] font-medium tracking-[0.28em] text-[#DF3733] uppercase max-md:mb-2 max-md:text-[10px]">
+                  {hero.hudTag}
+                </p>
+              )}
 
-              <div className="mx-auto flex w-full max-w-[1440px] flex-col items-start justify-between gap-7 border-t border-[#F7F5E4]/20 pt-6 lg:flex-row lg:items-end max-md:gap-5 max-md:pt-5">
-                <div className="max-w-3xl">
-                  <span className="font-hud mb-2.5 block text-[10.5px] font-medium tracking-[0.26em] text-[#DF3733] uppercase">
-                    {landing.fraseBusqueda} · DESPLIEGUE EN {landing.ciudad}
-                  </span>
-                  <h1 className="font-display text-[clamp(1.95rem,3.5vw,3.35rem)] max-md:text-[clamp(1.7rem,7.2vw,2.45rem)] leading-[1.01] font-extrabold tracking-[-0.025em] text-[#F7F5E4]">
+              {landing ? (
+                <>
+                  <h1 className="font-display text-[clamp(1.85rem,3.15vw,3.05rem)] max-md:text-[clamp(1.55rem,6.6vw,2.25rem)] leading-[1.03] font-bold tracking-[-0.025em] text-[#F7F5E4]">
                     {landing.hook}
                     <span className="text-[#C22F29]">.</span>
                   </h1>
-                  <p className="font-sans-editorial mt-3.5 max-w-2xl text-sm leading-relaxed text-[#BFB8AC] md:text-base max-md:mt-2.5 max-md:text-[13.5px]">
+                  <p className="font-sans-editorial mt-3 max-w-2xl text-sm leading-relaxed text-[#BFB8AC] md:text-[15px] max-md:mt-2 max-md:text-[13px]">
                     {landing.excerpt}
                   </p>
-                </div>
-
-                <div className="flex shrink-0 flex-wrap items-center gap-3 max-sm:w-full max-sm:flex-col max-sm:items-stretch">
-                  <button
-                    type="button"
-                    onClick={onOpenContact}
-                    data-cursor="COTIZAR"
-                    className="group flex shrink-0 items-center justify-center gap-2.5 rounded-full bg-[#C22F29] px-7 py-4 font-hud text-[11px] font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors duration-300 hover:bg-[#DF3733] cursor-pointer max-md:py-3.5"
-                  >
-                    <span>COTIZAR EN {landing.ciudad.toUpperCase()}</span>
-                    <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </button>
-
-                  <WhatsAppInlineButton
-                    href={landing.whatsappUrl}
-                    label="WHATSAPP DIRECTO"
-                    variant="onDark"
-                    className="max-sm:justify-center max-md:!py-3.5"
-                  />
-
-                  {onOpenBrochure && (
-                    <button
-                      type="button"
-                      onClick={onOpenBrochure}
-                      data-cursor="BROCHURE"
-                      className="inline-flex items-center justify-center gap-2 rounded-full border border-[#F7F5E4]/30 px-5 py-4 font-hud text-[11px] font-medium tracking-[0.2em] text-[#F7F5E4] uppercase transition-colors hover:border-[#F7F5E4] hover:bg-[#F7F5E4] hover:text-[#170204] cursor-pointer max-md:py-3.5"
-                    >
-                      <Download className="h-4 w-4" />
-                      <span>BROCHURE PDF</span>
-                    </button>
-                  )}
-                </div>
-              </div>
+                </>
+              ) : (
+                <p className="font-display text-[clamp(2rem,4.8vw,4.35rem)] max-md:text-[clamp(1.65rem,7vw,2.4rem)] leading-[1.02] font-bold tracking-[-0.025em] text-[#F7F5E4]">
+                  {hero.statement}
+                </p>
+              )}
             </div>
-          </>
-        )}
 
-        {/* Default Home Split Typography + Emergent Statement Lockup */}
-        {!landing && (
-          <>
-            <motion.div
-              style={{ opacity: splitOpacity }}
-              className="pointer-events-none absolute inset-0 flex flex-col justify-between px-6 pt-24 pb-16 md:px-14 md:pt-24 md:pb-14 max-md:pb-28"
-            >
-              <motion.div style={{ x: leftWordX }} className="will-change-transform">
-                <p className="font-hud mb-2 text-[10px] tracking-[0.28em] text-[#C22F29] uppercase md:text-xs">
-                  01 · PERÍMETRO ACTIVO
-                </p>
-                <h1 className="font-display text-[clamp(3rem,10.5vw,9.5rem)] max-sm:text-[clamp(2.45rem,11.5vw,3.8rem)] leading-[0.88] font-extrabold tracking-[-0.03em] text-[#F7F5E4] uppercase">
-                  {hero.leftWord}
-                </h1>
-              </motion.div>
-
-              <motion.div
-                style={{ x: rightWordX }}
-                className="self-end text-right will-change-transform"
+            <div className="flex flex-wrap items-center gap-3 shrink-0 max-sm:w-full max-sm:flex-col max-sm:items-stretch">
+              <button
+                type="button"
+                onClick={onOpenContact}
+                data-cursor={landing ? 'COTIZAR' : 'PROTOCOLO'}
+                className="group flex shrink-0 items-center justify-center gap-3 rounded-full bg-[#C22F29] px-7 py-4 font-hud text-xs font-medium tracking-[0.24em] text-[#F7F5E4] uppercase transition-colors duration-300 hover:bg-[#DF3733] cursor-pointer max-md:py-3.5"
               >
-                <h2 className="font-display text-[clamp(3rem,10.5vw,9.5rem)] max-sm:text-[clamp(2.45rem,11.5vw,3.8rem)] leading-[0.88] font-extrabold tracking-[-0.03em] text-[#F7F5E4] uppercase">
-                  {hero.rightWord}
-                  <span className="text-[#C22F29]">.</span>
-                </h2>
-                <p className="font-hud mt-2 text-[10px] tracking-[0.28em] text-[#BFB8AC] uppercase md:text-xs">
-                  DESLIZA PARA INGRESAR AL PERÍMETRO
-                </p>
-              </motion.div>
-            </motion.div>
+                <span>
+                  {landing
+                    ? `COTIZAR EN ${landing.ciudad.toUpperCase()}`
+                    : hero.ctaLabel}
+                </span>
+                <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </button>
 
-            {/* Emergent Statement Lockup (scroll >= 0.48) */}
-            <motion.div
-              style={{ opacity: lockupOpacity, y: lockupY }}
-              className={`absolute inset-x-0 bottom-0 z-20 px-6 pb-12 md:px-14 md:pb-16 max-md:pb-20 ${
-                lockupActive ? 'pointer-events-auto' : 'pointer-events-none'
-              }`}
-            >
-              <div className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-8 border-t border-[#F7F5E4]/20 pt-7 lg:flex-row lg:items-end max-md:gap-5 max-md:pt-5">
-                <div className="max-w-3xl">
-                  <p className="font-hud mb-3 text-[11px] font-medium tracking-[0.28em] text-[#DF3733] uppercase max-md:mb-2 max-md:text-[10px]">
-                    {hero.hudTag}
-                  </p>
-                  <p className="font-display text-[clamp(2rem,4.8vw,4.35rem)] max-md:text-[clamp(1.65rem,7vw,2.4rem)] leading-[1.02] font-bold tracking-[-0.025em] text-[#F7F5E4]">
-                    {hero.statement}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3 shrink-0 max-sm:w-full max-sm:flex-col max-sm:items-stretch">
-                  <button
-                    type="button"
-                    onClick={onOpenContact}
-                    data-cursor="PROTOCOLO"
-                    className="group flex shrink-0 items-center justify-center gap-3 rounded-full bg-[#C22F29] px-7 py-4 font-hud text-xs font-medium tracking-[0.24em] text-[#F7F5E4] uppercase transition-colors duration-300 hover:bg-[#DF3733] cursor-pointer max-md:py-3.5"
-                  >
-                    <span>{hero.ctaLabel}</span>
-                    <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </button>
-                  {onOpenBrochure && (
-                    <button
-                      type="button"
-                      onClick={onOpenBrochure}
-                      data-cursor="BROCHURE"
-                      className="inline-flex items-center justify-center gap-2 rounded-full border border-[#F7F5E4]/30 px-6 py-4 font-hud text-xs font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:border-[#F7F5E4] hover:bg-[#F7F5E4] hover:text-[#170204] cursor-pointer max-md:py-3.5"
-                    >
-                      <Download className="h-4 w-4" />
-                      <span>BROCHURE PDF</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Initial Bottom Center Scroll Pulse */}
-            <motion.div
-              style={{ opacity: cueOpacity }}
-              className="pointer-events-none absolute bottom-5 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 max-md:bottom-18 max-md:gap-0"
-            >
-              <span className="font-hud text-[9px] tracking-[0.3em] text-[#BFB8AC] uppercase max-md:hidden">
-                SCROLL
-              </span>
-              <div className="h-7 w-[1px] overflow-hidden bg-[#4F3F3C] max-md:h-5">
-                <motion.div
-                  animate={{ y: ['-100%', '100%'] }}
-                  transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
-                  className="h-1/2 w-full bg-[#DF3733]"
+              {landing && (
+                <WhatsAppInlineButton
+                  href={landing.whatsappUrl}
+                  label="WHATSAPP DIRECTO"
+                  variant="onDark"
+                  className="max-sm:justify-center max-md:!py-3.5"
                 />
-              </div>
-            </motion.div>
-          </>
-        )}
+              )}
+
+              {onOpenBrochure && (
+                <button
+                  type="button"
+                  onClick={onOpenBrochure}
+                  data-cursor="BROCHURE"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-[#F7F5E4]/30 px-6 py-4 font-hud text-xs font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:border-[#F7F5E4] hover:bg-[#F7F5E4] hover:text-[#170204] cursor-pointer max-md:py-3.5"
+                >
+                  <Download className="h-4 w-4" />
+                  <span>BROCHURE PDF</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Initial Bottom Center Scroll Pulse */}
+        <motion.div
+          style={{ opacity: cueOpacity }}
+          className="pointer-events-none absolute bottom-5 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 max-md:bottom-18 max-md:gap-0"
+        >
+          <span className="font-hud text-[9px] tracking-[0.3em] text-[#BFB8AC] uppercase max-md:hidden">
+            SCROLL
+          </span>
+          <div className="h-7 w-[1px] overflow-hidden bg-[#4F3F3C] max-md:h-5">
+            <motion.div
+              animate={{ y: ['-100%', '100%'] }}
+              transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
+              className="h-1/2 w-full bg-[#DF3733]"
+            />
+          </div>
+        </motion.div>
       </div>
     </section>
   );

@@ -85,6 +85,73 @@ function wixChatApiDevPlugin(env: Record<string, string>): Plugin {
         }
       });
 
+      server.middlewares.use('/api/tracking-config', async (req, res, next) => {
+        if (!req.url) return next();
+
+        const proc = (
+          globalThis as unknown as {
+            process?: { env: Record<string, string | undefined> };
+          }
+        ).process;
+
+        if (proc?.env) {
+          for (const [k, v] of Object.entries(env)) {
+            if (proc.env[k] === undefined) {
+              proc.env[k] = v;
+            }
+          }
+        }
+
+        const parsedUrl = new URL(req.url, 'http://localhost');
+        const query: Record<string, string> = {};
+        parsedUrl.searchParams.forEach((value, key) => {
+          query[key] = value;
+        });
+
+        let rawBody = '';
+        await new Promise<void>((resolve) => {
+          req.on('data', (chunk: unknown) => {
+            rawBody += String(chunk);
+          });
+          req.on('end', () => resolve());
+        });
+
+        let parsedBody: Record<string, unknown> = {};
+        if (rawBody.trim()) {
+          try {
+            parsedBody = JSON.parse(rawBody) as Record<string, unknown>;
+          } catch {
+            parsedBody = {};
+          }
+        }
+
+        const apiReq = Object.assign(req, {
+          query,
+          body: parsedBody,
+        });
+
+        try {
+          const handlerUrl = new URL('./api/tracking-config.js', import.meta.url).href;
+          const mod = (await import(/* @vite-ignore */ handlerUrl)) as {
+            default: (r: typeof apiReq, s: typeof res) => Promise<unknown>;
+          };
+          await mod.default(apiReq, res);
+        } catch (err) {
+          if (!res.headersSent) {
+            res.statusCode = 500;
+            res.setHeader('Content-Type', 'application/json');
+            res.end(
+              JSON.stringify({
+                error:
+                  err instanceof Error
+                    ? err.message
+                    : 'Local tracking-config handler error',
+              })
+            );
+          }
+        }
+      });
+
       server.middlewares.use(async (req, res, next) => {
         if (!req.url) return next();
         const parsedUrl = new URL(req.url, 'http://localhost');

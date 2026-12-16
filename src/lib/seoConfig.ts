@@ -14,7 +14,10 @@ export interface SeoMetadataSpec {
   jsonLd?: Record<string, unknown>;
 }
 
-const STATIC_ROUTE_SEO: Record<string, Omit<SeoMetadataSpec, 'robots' | 'ogImage'>> = {
+const STATIC_ROUTE_SEO: Record<
+  string,
+  Omit<SeoMetadataSpec, 'robots' | 'ogImage'> & { robots?: string }
+> = {
   '/': {
     title: 'ALERTA® Seguridad Privada — Monterrey y Nuevo León | REPSE Vigente',
     description:
@@ -167,6 +170,22 @@ const STATIC_ROUTE_SEO: Record<string, Omit<SeoMetadataSpec, 'robots' | 'ogImage
       'seguridad para eventos vip monterrey, guardias traje sastre eventos empresariales',
     canonicalPath: '/industrias/eventos',
   },
+  '/meta-admin': {
+    title: 'Administrador Meta Pixel & Tracking | ALERTA® Seguridad Privada',
+    description:
+      'Consola privada de administración de Meta Pixel, scripts globales y sitemaps SEO de ALERTA® Seguridad Privada.',
+    keywords: 'alerta seguridad meta admin',
+    canonicalPath: '/meta-admin',
+    robots: 'noindex, nofollow',
+  },
+  '/admin-meta': {
+    title: 'Administrador Meta Pixel & Tracking | ALERTA® Seguridad Privada',
+    description:
+      'Consola privada de administración de Meta Pixel, scripts globales y sitemaps SEO de ALERTA® Seguridad Privada.',
+    keywords: 'alerta seguridad meta admin',
+    canonicalPath: '/admin-meta',
+    robots: 'noindex, nofollow',
+  },
 };
 
 function buildOrganizationSchema(origin: string): Record<string, unknown> {
@@ -265,7 +284,7 @@ export function resolveAlertaSeoMetadata(params: {
   const staticEntry = STATIC_ROUTE_SEO[cleanPath] || STATIC_ROUTE_SEO['/'];
   return {
     ...staticEntry,
-    robots: 'index, follow',
+    robots: staticEntry.robots || 'index, follow',
     ogImage: `${origin}${DEFAULT_OG_IMAGE}`,
     jsonLd: {
       '@context': 'https://schema.org',

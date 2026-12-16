@@ -4,6 +4,12 @@ import { HOME_DATA } from '../data/homeData';
 import { SERVICES_CATALOG } from '../data/servicesData';
 import { CAREERS_VACANCIES } from '../data/careersData';
 import { getInitialLandingOrigin } from './whatsapp';
+import {
+  trackContactChannel,
+  trackJobApplication,
+  trackLeadBrochure,
+  trackLeadCotizacion,
+} from './metaPixel';
 import type {
   HomePageData,
   JobVacancy,
@@ -351,6 +357,13 @@ export async function submitSecurityInquiry(
 
   const res = await insertWixCollectionItem(WIX_CONTACT_COLLECTION, record);
 
+  trackLeadCotizacion({
+    vertical: payload.vertical,
+    city: payload.city,
+    sourcePage: payload.sourcePage,
+    referenceCode: ref,
+  });
+
   return {
     ok: true,
     wixId: res.wixId,
@@ -386,6 +399,12 @@ export async function submitBrochureLead(
 
   const res = await insertWixCollectionItem(WIX_CONTACT_COLLECTION, record);
 
+  trackLeadBrochure({
+    city: payload.city,
+    sourcePage: payload.sourcePage,
+    referenceCode: ref,
+  });
+
   return {
     ok: true,
     wixId: res.wixId,
@@ -418,6 +437,12 @@ export async function registerChatLead(
   };
 
   const res = await insertWixCollectionItem(WIX_CONTACT_COLLECTION, record);
+
+  trackContactChannel({
+    channel: 'Chat en Línea ALERTA',
+    city: payload.city,
+    sourcePage: payload.currentPage,
+  });
 
   return {
     ok: true,
@@ -473,6 +498,13 @@ export async function submitJobApplication(
   };
 
   const res = await insertWixCollectionItem(WIX_CAREERS_COLLECTION, record);
+
+  trackJobApplication({
+    vacancyTitle: payload.vacancyTitle,
+    city: payload.city,
+    area: payload.area,
+    referenceCode: ref,
+  });
 
   return {
     ok: true,
