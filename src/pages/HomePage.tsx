@@ -73,6 +73,7 @@ export function HomePage({
 
       <FinalCtaSection
         brand={content.brand}
+        whatsappUrl={landing?.whatsappUrl}
         onOpenContact={() => openRegionalContact()}
         onOpenBrochure={onOpenBrochure}
       />

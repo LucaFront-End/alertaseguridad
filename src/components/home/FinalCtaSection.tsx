@@ -2,9 +2,11 @@ import { useRef } from 'react';
 import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { ArrowUpRight, Download } from 'lucide-react';
 import type { HomePageData } from '../../types/cms';
+import { ensureSwWhatsAppPrefix } from '../../lib/whatsapp';
 
 interface FinalCtaSectionProps {
   brand: HomePageData['brand'];
+  whatsappUrl?: string;
   onOpenContact: () => void;
   onOpenBrochure?: () => void;
 }
@@ -14,6 +16,7 @@ const FINAL_CTA_IMAGE =
 
 export function FinalCtaSection({
   brand,
+  whatsappUrl,
   onOpenContact,
   onOpenBrochure,
 }: FinalCtaSectionProps) {
@@ -100,7 +103,7 @@ export function FinalCtaSection({
               </button>
 
               <a
-                href={brand.whatsappUrl}
+                href={ensureSwWhatsAppPrefix(whatsappUrl || brand.whatsappUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
                 data-cursor="WHATSAPP"

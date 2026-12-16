@@ -12,7 +12,8 @@ export const HOME_DATA: HomePageData = {
       'https://static.wixstatic.com/media/45119e_ec5a787f60bf418dbd702e8042d58989~mv2.png',
     faviconUrl:
       'https://static.wixstatic.com/media/45119e_c0ae61cabeb347cba52768b83e769b9e~mv2.png',
-    whatsappUrl: 'https://wa.link/whqqvx',
+    whatsappUrl:
+      'https://wa.me/528114808277?text=SW-%20Hola%2C%20quisiera%20m%C3%A1s%20informaci%C3%B3n%20sobre%20sus%20servicios%20de%20Seguridad%20Privada.',
     phoneDisplay: '+52 (81) 1480 8277',
     email: 'contacto@alertaseguridad.mx',
     address: 'Ramón Treviño 1840, Terminal, 64580 Monterrey, N.L.',
@@ -58,7 +59,8 @@ export const HOME_DATA: HomePageData = {
       imageUrl:
         'https://static.wixstatic.com/media/45119e_bd53401fc625480aa1e152dbfbdcb821~mv2.jpg/v1/fill/w_1800,h_1200,al_c,q_85/file.jpg',
       imageAlt: 'Guardia de seguridad industrial frente a perímetro protegido',
-      whatsappHref: 'https://wa.link/xp5act',
+      whatsappHref:
+        'https://wa.me/528114808277?text=SW-%20Hola%2C%20quisiera%20cotizar%20Seguridad%20Privada%20Industrial.',
     },
     {
       id: 'empresarial',
@@ -70,7 +72,8 @@ export const HOME_DATA: HomePageData = {
       imageUrl:
         'https://static.wixstatic.com/media/45119e_5246095ad17d475ba0f9e2b06eed7680~mv2.jpg/v1/fill/w_1800,h_1200,al_c,q_85/file.jpg',
       imageAlt: 'Oficial de seguridad corporativa custodiando acceso financiero',
-      whatsappHref: 'https://wa.link/xp5act',
+      whatsappHref:
+        'https://wa.me/528114808277?text=SW-%20Hola%2C%20quisiera%20cotizar%20Seguridad%20Privada%20Empresarial%20y%20Bancaria.',
     },
     {
       id: 'comercial',
@@ -82,7 +85,8 @@ export const HOME_DATA: HomePageData = {
       imageUrl:
         'https://static.wixstatic.com/media/45119e_5eb3b5efb19d4979a3c0c6e06ae37c48~mv2.avif',
       imageAlt: 'Patrullaje y seguridad comercial en instalaciones',
-      whatsappHref: 'https://wa.link/z1j15k',
+      whatsappHref:
+        'https://wa.me/528114808277?text=SW-%20Hola%2C%20quisiera%20cotizar%20Seguridad%20Privada%20Comercial.',
     },
     {
       id: 'residencial',
@@ -94,7 +98,8 @@ export const HOME_DATA: HomePageData = {
       imageUrl:
         'https://static.wixstatic.com/media/45119e_014a113286cc42878f314d0f52550dff~mv2.avif',
       imageAlt: 'Vigilancia residencial y control de acceso habitacional',
-      whatsappHref: 'https://wa.link/whqqvx',
+      whatsappHref:
+        'https://wa.me/528114808277?text=SW-%20Hola%2C%20quisiera%20cotizar%20Seguridad%20Privada%20Residencial.',
     },
     {
       id: 'eventos',
@@ -106,7 +111,8 @@ export const HOME_DATA: HomePageData = {
       imageUrl:
         'https://static.wixstatic.com/media/45119e_46d902e7a50c4b86976cc625a87211be~mv2.jpg/v1/fill/w_1800,h_1000,al_c,q_85/file.jpg',
       imageAlt: 'Seguridad discreta en evento corporativo y social de alto perfil',
-      whatsappHref: 'https://wa.link/pxkf0j',
+      whatsappHref:
+        'https://wa.me/528114808277?text=SW-%20Hola%2C%20quisiera%20cotizar%20Seguridad%20Privada%20para%20Eventos%20VIP.',
     },
   ],
   protocols: [

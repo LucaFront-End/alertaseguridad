@@ -1,5 +1,5 @@
 import { DEFAULT_LANDINGS_TABLE, isSupabaseConfigured, supabase } from './supabase';
-import { buildDirectWhatsAppUrl } from './whatsapp';
+import { buildDirectWhatsAppUrl, ensureSwWhatsAppPrefix } from './whatsapp';
 
 export interface DynamicFaqItem {
   question: string;
@@ -413,10 +413,12 @@ export function normalizeLandingData(
     'whatsappUrl',
     'whatsapp',
   ]);
-  const whatsappUrl =
-    /^https?:\/\//i.test(rawWhatsapp)
-      ? rawWhatsapp
-      : buildDirectWhatsAppUrl(`${fraseBusqueda} en ${ciudad}, ${estado}`);
+  const whatsappUrl = /^https?:\/\//i.test(rawWhatsapp)
+    ? ensureSwWhatsAppPrefix(
+        rawWhatsapp,
+        `${fraseBusqueda} en ${ciudad}, ${estado}`
+      )
+    : buildDirectWhatsAppUrl(`${fraseBusqueda} en ${ciudad}, ${estado}`);
 
   const id = pickField(raw, ['id', 'ID', 'uuid'], cleanSlug);
   const updatedAt = pickField(

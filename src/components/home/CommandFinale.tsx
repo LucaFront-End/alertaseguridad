@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Download, ShieldCheck } from 'lucide-react';
 import type { HomePageData } from '../../types/cms';
+import { ensureSwWhatsAppPrefix } from '../../lib/whatsapp';
 import { WhatsAppInlineButton } from '../shared/WhatsAppInlineButton';
 import { PERMIT_NUMBER, PermitModal } from '../shell/PermitModal';
 
@@ -19,7 +20,6 @@ const FOOTER_ROUTES = [
   { label: 'Zonas de Cobertura', to: '/zonas' },
   { label: 'Bolsa de Trabajo', to: '/bolsa-de-trabajo' },
   { label: 'Contacto', to: '/contacto' },
-  { label: 'Propuesta Clara', to: '/propuesta-clara' },
 ];
 
 export function CommandFinale({
@@ -122,7 +122,7 @@ export function CommandFinale({
               ATENCIÓN 24/7
             </p>
             <a
-              href={brand.whatsappUrl}
+              href={ensureSwWhatsAppPrefix(brand.whatsappUrl)}
               target="_blank"
               rel="noopener noreferrer"
               className="font-display mt-2 inline-block text-xl font-bold text-[#F7F5E4] transition-colors hover:text-[#DF3733]"

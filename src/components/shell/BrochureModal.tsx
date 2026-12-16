@@ -11,7 +11,7 @@ interface BrochureModalProps {
   onClose: () => void;
 }
 
-const BROCHURE_PDF_PATH = '/brochure-alerta-seguridad.pdf';
+const BROCHURE_PDF_PATH = '/brochure-alerta-seguridad.pdf?v=2027-2';
 
 export function BrochureModal({ isOpen, onClose }: BrochureModalProps) {
   const { pathname } = useLocation();
@@ -25,7 +25,7 @@ export function BrochureModal({ isOpen, onClose }: BrochureModalProps) {
   const triggerDownload = () => {
     const link = document.createElement('a');
     link.href = BROCHURE_PDF_PATH;
-    link.download = 'Brochure-Alerta-Seguridad-Privada.pdf';
+    link.download = 'Brochure-ALERTA-Seguridad-Privada-2027.pdf';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -123,7 +123,7 @@ export function BrochureModal({ isOpen, onClose }: BrochureModalProps) {
                 <div className="mt-6 flex flex-wrap gap-3">
                   <a
                     href={BROCHURE_PDF_PATH}
-                    download="Brochure-Alerta-Seguridad-Privada.pdf"
+                    download="Brochure-ALERTA-Seguridad-Privada-2027.pdf"
                     className="inline-flex items-center gap-2 rounded-full bg-[#C22F29] px-5 py-2.5 font-hud text-[10.5px] font-medium tracking-[0.2em] text-[#F7F5E4] uppercase hover:bg-[#DF3733]"
                   >
                     <Download className="h-3.5 w-3.5" />

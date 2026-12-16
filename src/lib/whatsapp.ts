@@ -3,8 +3,15 @@ export const ALERTA_WA_NUMBER = '528114808277';
 export const REPSE_WA_MESSAGE =
   'SWRPS- Hola quisiera más información sobre sus servicios de Seguridad Privada';
 
+export const GENERAL_SW_WA_MESSAGE =
+  'SW- Hola, quisiera más información sobre sus servicios de Seguridad Privada.';
+
 export function buildRepseWhatsAppUrl(): string {
   return `https://wa.me/${ALERTA_WA_NUMBER}?text=${encodeURIComponent(REPSE_WA_MESSAGE)}`;
+}
+
+export function buildGeneralWhatsAppUrl(): string {
+  return `https://wa.me/${ALERTA_WA_NUMBER}?text=${encodeURIComponent(GENERAL_SW_WA_MESSAGE)}`;
 }
 
 export const NL_CITY_OPTIONS = [
@@ -55,13 +62,48 @@ export function getCurrentPageOrigin(): string {
 export function buildDirectWhatsAppUrl(topic?: string): string {
   const origin = getCurrentPageOrigin();
   const lines = [
-    'Hola equipo de ALERTA Seguridad Privada,',
     topic
-      ? `me gustaría recibir información y cotización sobre: ${topic}.`
-      : 'me gustaría solicitar información y cotización de seguridad privada.',
+      ? 'SW- Hola equipo de ALERTA Seguridad Privada,'
+      : GENERAL_SW_WA_MESSAGE,
+    ...(topic
+      ? [`me gustaría recibir información y cotización sobre: ${topic}.`]
+      : []),
     `Página de origen: ${origin}`,
   ];
   return `https://wa.me/${ALERTA_WA_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+}
+
+export function ensureSwWhatsAppPrefix(
+  rawUrl?: string | null,
+  fallbackTopic?: string
+): string {
+  const clean = (rawUrl || '').trim();
+  if (!clean || /wa\.link\//i.test(clean)) {
+    return fallbackTopic
+      ? buildDirectWhatsAppUrl(fallbackTopic)
+      : buildGeneralWhatsAppUrl();
+  }
+
+  try {
+    const parsed = new URL(clean);
+    const host = parsed.hostname.toLowerCase();
+    if (host.includes('wa.me') || host.includes('whatsapp.com')) {
+      const text = (parsed.searchParams.get('text') || '').trim();
+      if (!text) {
+        return fallbackTopic
+          ? buildDirectWhatsAppUrl(fallbackTopic)
+          : buildGeneralWhatsAppUrl();
+      }
+      if (/^(SWRPS-|SW-)\s*/i.test(text)) {
+        return clean;
+      }
+      return `https://wa.me/${ALERTA_WA_NUMBER}?text=${encodeURIComponent(`SW- ${text}`)}`;
+    }
+  } catch {
+    // Fallback cleanly if malformed URL
+  }
+
+  return clean;
 }
 
 export interface FormSummaryWhatsAppParams {
@@ -80,7 +122,7 @@ export function buildFormSummaryWhatsAppUrl(
   data: FormSummaryWhatsAppParams
 ): string {
   const lines = [
-    'Hola equipo de ALERTA Seguridad Privada, envío el resumen de mi solicitud:',
+    'SW- Hola equipo de ALERTA Seguridad Privada, envío el resumen de mi solicitud:',
     `• Servicio / Sector: ${data.vertical || 'No especificado'}`,
     `• Esquema y Porte: ${data.scheme || 'Permanente 24/7'}`,
     `• Ciudad / Municipio: ${data.city || 'Monterrey'}`,
@@ -116,7 +158,7 @@ export function buildJobSummaryWhatsAppUrl(
   data: JobSummaryWhatsAppParams
 ): string {
   const lines = [
-    'Hola Reclutamiento ALERTA, envío mi postulación a Bolsa de Trabajo:',
+    'SW- Hola Reclutamiento ALERTA, envío mi postulación a Bolsa de Trabajo:',
     `• Vacante: ${data.vacancyTitle || 'Guardia de Seguridad'}`,
     `• Nombre completo: ${data.name.trim() || 'Pendiente'}`,
     `• Teléfono: ${data.phone.trim() || 'Pendiente'}`,

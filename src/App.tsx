@@ -4,7 +4,10 @@ import { MotionConfig } from 'framer-motion';
 import { HOME_DATA } from './data/homeData';
 import { fetchHomeContent } from './lib/wixHeadless';
 import type { DynamicLandingEntry } from './lib/landingService';
-import { captureInitialLandingOrigin } from './lib/whatsapp';
+import {
+  captureInitialLandingOrigin,
+  ensureSwWhatsAppPrefix,
+} from './lib/whatsapp';
 import type { HomePageData } from './types/cms';
 import { SmoothScrollProvider } from './components/shell/SmoothScrollProvider';
 import { TacticalCursor } from './components/shell/TacticalCursor';
@@ -358,9 +361,9 @@ function AppShell({
 
           <FloatingAssistDock
             emblemUrl={content.brand.emblemUrl}
-            whatsappUrl={
+            whatsappUrl={ensureSwWhatsAppPrefix(
               activeDynamicLanding?.whatsappUrl || content.brand.whatsappUrl
-            }
+            )}
             phoneDisplay={content.brand.phoneDisplay}
           />
 

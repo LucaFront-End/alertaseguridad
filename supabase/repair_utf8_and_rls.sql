@@ -128,4 +128,11 @@ SET
   "Frase de búsqueda"  = pg_temp.fix_alerta_spanish_utf8("Frase de búsqueda"),
   "Párrafo SEO amplio" = pg_temp.fix_alerta_spanish_utf8("Párrafo SEO amplio");
 
+-- 5. Prefix dynamic regional WhatsApp links with SW-
+UPDATE public."Landing dinámica principal"
+SET "Enlace de WhatsApp" = replace("Enlace de WhatsApp", '?text=Hola', '?text=SW-%20Hola')
+WHERE "Enlace de WhatsApp" LIKE '%?text=Hola%'
+  AND "Enlace de WhatsApp" NOT LIKE '%SW-%'
+  AND "Enlace de WhatsApp" NOT LIKE '%SWRPS-%';
+
 COMMIT;

@@ -81,7 +81,6 @@ function generatePagesSitemapXml(siteUrl) {
     { path: '/nosotros', changefreq: 'monthly', priority: '0.8' },
     { path: '/bolsa-de-trabajo', changefreq: 'weekly', priority: '0.8' },
     { path: '/contacto', changefreq: 'monthly', priority: '0.8' },
-    { path: '/propuesta-clara', changefreq: 'monthly', priority: '0.7' },
   ];
 
   return wrapUrlset(
