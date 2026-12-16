@@ -3,7 +3,11 @@ import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { HOME_DATA } from './data/homeData';
 import { fetchHomeContent } from './lib/wixHeadless';
-import type { DynamicLandingEntry } from './lib/landingService';
+import {
+  isDynamicLandingPathname,
+  readPrerenderedLanding,
+  type DynamicLandingEntry,
+} from './lib/landingService';
 import {
   captureInitialLandingOrigin,
   ensureSwWhatsAppPrefix,
@@ -416,8 +420,13 @@ export default function App() {
   const [selectedVertical, setSelectedVertical] = useState<string>('Fábricas');
   const [selectedCity, setSelectedCity] = useState<string>('Monterrey');
   const [activeDynamicLanding, setActiveDynamicLanding] =
-    useState<DynamicLandingEntry | null>(null);
-  const [dynamicLandingLoading, setDynamicLandingLoading] = useState(false);
+    useState<DynamicLandingEntry | null>(() => readPrerenderedLanding());
+  const [dynamicLandingLoading, setDynamicLandingLoading] = useState<boolean>(
+    () =>
+      typeof window !== 'undefined' &&
+      isDynamicLandingPathname(window.location.pathname) &&
+      !readPrerenderedLanding()
+  );
 
   const handleLandingChange = useCallback(
     (entry: DynamicLandingEntry | null, isLoading: boolean) => {

@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, MapPin, ShieldAlert } from 'lucide-react';
 import {
   getLandingBySlug,
+  readPrerenderedLanding,
   type DynamicLandingEntry,
 } from '../lib/landingService';
 import { trackViewContent } from '../lib/metaPixel';
@@ -26,10 +27,17 @@ export function DynamicLandingPage({
   onLandingChange,
 }: DynamicLandingPageProps) {
   const { slug = '' } = useParams<{ slug: string }>();
-  const [loading, setLoading] = useState(true);
-  const [landing, setLanding] = useState<DynamicLandingEntry | null>(null);
+  const [initialPrerendered] = useState<DynamicLandingEntry | null>(() =>
+    readPrerenderedLanding(slug)
+  );
+  const [loading, setLoading] = useState(!initialPrerendered);
+  const [landing, setLanding] = useState<DynamicLandingEntry | null>(
+    initialPrerendered
+  );
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const lastSerializedRef = useRef<string>('');
+  const lastSerializedRef = useRef<string>(
+    initialPrerendered ? JSON.stringify(initialPrerendered) : ''
+  );
 
   const loadLanding = useCallback(
     async (silent = false) => {
@@ -60,7 +68,16 @@ export function DynamicLandingPage({
   );
 
   useEffect(() => {
-    void loadLanding(false);
+    const prerendered = readPrerenderedLanding(slug);
+    if (prerendered) {
+      lastSerializedRef.current = JSON.stringify(prerendered);
+      setLanding(prerendered);
+      setLoading(false);
+      onLandingChange?.(prerendered, false);
+      void loadLanding(true);
+    } else {
+      void loadLanding(false);
+    }
 
     const handleFocus = () => {
       void loadLanding(true);

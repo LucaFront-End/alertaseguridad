@@ -715,6 +715,50 @@ export async function getLandingsHub({
   }
 }
 
+export function isDynamicLandingPathname(pathname: string): boolean {
+  const clean = (pathname || '/').replace(/\/+$/, '') || '/';
+  return /^\/(ciudades|zonas|cobertura|landing)\/[^/]+$/i.test(clean);
+}
+
+export function readPrerenderedLanding(
+  expectedSlug?: string
+): DynamicLandingEntry | null {
+  if (typeof document === 'undefined' || typeof window === 'undefined') {
+    return null;
+  }
+
+  try {
+    const el = document.getElementById('alerta-prerender-landing');
+    if (!el?.textContent) return null;
+    const parsed = JSON.parse(el.textContent) as DynamicLandingEntry | null;
+    if (!parsed || typeof parsed.slug !== 'string') return null;
+
+    const cleanTarget = expectedSlug
+      ? decodeURIComponent(expectedSlug)
+          .replace(/^\/?(ciudades|zonas|cobertura|landing)\//i, '')
+          .replace(/^\/+|\/+$/g, '')
+          .toLowerCase()
+      : decodeURIComponent(window.location.pathname || '')
+          .replace(/^\/?(ciudades|zonas|cobertura|landing)\//i, '')
+          .replace(/^\/+|\/+$/g, '')
+          .toLowerCase();
+
+    if (!cleanTarget || parsed.slug.toLowerCase() !== cleanTarget) {
+      return null;
+    }
+
+    return {
+      ...parsed,
+      whatsappUrl: ensureSwWhatsAppPrefix(
+        parsed.whatsappUrl,
+        `${parsed.fraseBusqueda} en ${parsed.ciudad}, ${parsed.estado}`
+      ),
+    };
+  } catch {
+    return null;
+  }
+}
+
 export async function getRelatedLandingsByZone(
   ciudad: string,
   excludeSlug: string,
