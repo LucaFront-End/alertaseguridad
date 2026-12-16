@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Download, FileText, X } from 'lucide-react';
@@ -8,19 +8,34 @@ import { WhatsAppIcon } from '../shared/WhatsAppInlineButton';
 
 interface BrochureModalProps {
   isOpen: boolean;
+  initialCity?: string;
   onClose: () => void;
 }
 
 const BROCHURE_PDF_PATH = '/brochure-alerta-seguridad.pdf?v=2027-2';
 
-export function BrochureModal({ isOpen, onClose }: BrochureModalProps) {
+export function BrochureModal({
+  isOpen,
+  initialCity,
+  onClose,
+}: BrochureModalProps) {
   const { pathname } = useLocation();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [city, setCity] = useState<string>('Monterrey');
+  const [city, setCity] = useState<string>(initialCity || 'Monterrey');
   const [submitting, setSubmitting] = useState(false);
   const [downloadedRef, setDownloadedRef] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (initialCity && initialCity.trim()) {
+      setCity(initialCity.trim());
+    }
+  }, [initialCity]);
+
+  const hasCustomCity =
+    Boolean(initialCity?.trim()) &&
+    !(NL_CITY_OPTIONS as readonly string[]).includes(initialCity!.trim());
 
   const triggerDownload = () => {
     const link = document.createElement('a');
@@ -216,6 +231,11 @@ export function BrochureModal({ isOpen, onClose }: BrochureModalProps) {
                     onChange={(e) => setCity(e.target.value)}
                     className="mt-1.5 w-full border-b border-[#4F3F3C] bg-[#170204] py-2 text-sm max-md:text-base text-[#F7F5E4] focus:border-[#DF3733] focus:outline-none"
                   >
+                    {hasCustomCity && initialCity && (
+                      <option value={initialCity.trim()} className="bg-[#170204]">
+                        {initialCity.trim()}
+                      </option>
+                    )}
                     {NL_CITY_OPTIONS.map((c) => (
                       <option key={c} value={c} className="bg-[#170204]">
                         {c}

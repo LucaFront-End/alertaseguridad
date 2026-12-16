@@ -43,23 +43,37 @@ import { IndustryEventosPage } from './pages/IndustryEventosPage';
 function BrochurePopupAutoTrigger({
   drawerOpen,
   brochureOpen,
+  activeLanding,
+  dynamicLoading,
   onAutoOpen,
 }: {
   drawerOpen: boolean;
   brochureOpen: boolean;
+  activeLanding: DynamicLandingEntry | null;
+  dynamicLoading: boolean;
   onAutoOpen: () => void;
 }) {
   const { pathname } = useLocation();
 
   useEffect(() => {
+    const cleanPath = (pathname || '/').replace(/\/+$/, '') || '/';
     const isLightRoute =
-      pathname === '/propuesta-clara' || pathname === '/inicio-claro';
-    const isHomeRoute = pathname === '/';
-    if (!isLightRoute && !isHomeRoute) return;
+      cleanPath === '/propuesta-clara' || cleanPath === '/inicio-claro';
+    const isHomeRoute = cleanPath === '/';
+    const isDynamicLandingRoute =
+      cleanPath.startsWith('/ciudades/') ||
+      cleanPath.startsWith('/zonas/') ||
+      cleanPath.startsWith('/cobertura/') ||
+      cleanPath.startsWith('/landing/');
+
+    if (!isLightRoute && !isHomeRoute && !isDynamicLandingRoute) return;
+    if (isDynamicLandingRoute && (dynamicLoading || !activeLanding)) return;
 
     const storageKey = isLightRoute
       ? 'alerta_brochure_pop_clara'
-      : 'alerta_brochure_pop_home';
+      : isDynamicLandingRoute
+        ? `alerta_brochure_pop_landing_${cleanPath}`
+        : 'alerta_brochure_pop_home';
 
     try {
       if (window.sessionStorage.getItem('alerta_brochure_downloaded') === '1') {
@@ -87,7 +101,14 @@ function BrochurePopupAutoTrigger({
     }, 2400);
 
     return () => window.clearTimeout(timer);
-  }, [pathname, drawerOpen, brochureOpen, onAutoOpen]);
+  }, [
+    pathname,
+    drawerOpen,
+    brochureOpen,
+    activeLanding,
+    dynamicLoading,
+    onAutoOpen,
+  ]);
 
   return null;
 }
@@ -154,6 +175,8 @@ function AppShell({
       <BrochurePopupAutoTrigger
         drawerOpen={drawerOpen}
         brochureOpen={brochureOpen}
+        activeLanding={activeDynamicLanding}
+        dynamicLoading={dynamicLandingLoading}
         onAutoOpen={openBrochure}
       />
       <SmoothScrollProvider>
@@ -369,6 +392,7 @@ function AppShell({
 
           <BrochureModal
             isOpen={brochureOpen}
+            initialCity={activeDynamicLanding?.ciudad}
             onClose={() => setBrochureOpen(false)}
           />
 

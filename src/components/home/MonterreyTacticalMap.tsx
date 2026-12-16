@@ -9,7 +9,16 @@ import {
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Globe, Layers, Minus, Pause, Play, Plus } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Globe,
+  Layers,
+  Minus,
+  Pause,
+  Play,
+  Plus,
+} from 'lucide-react';
 import type { TerritoryNode } from '../../types/cms';
 
 setWorkerUrl(maplibreWorkerUrl);
@@ -369,6 +378,8 @@ export function MonterreyTacticalMap({
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const markersRef = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const mobileCarouselRef = useRef<HTMLDivElement>(null);
+  const mobileBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const onSelectRef = useRef(onSelectNode);
   onSelectRef.current = onSelectNode;
 
@@ -381,6 +392,9 @@ export function MonterreyTacticalMap({
   const isVisibleRef = useRef(true);
   const isDraggingRef = useRef(false);
   const isFlyingRef = useRef(false);
+  const isInitialMountRef = useRef(true);
+  const flyTokenRef = useRef(0);
+  const flyUntilRef = useRef(0);
 
   // Initialize MapLibre 3D Isometric Diorama
   useEffect(() => {
@@ -540,7 +554,9 @@ export function MonterreyTacticalMap({
         if (
           isOrbitingRef.current &&
           !isDraggingRef.current &&
-          !isFlyingRef.current
+          !isFlyingRef.current &&
+          performance.now() > flyUntilRef.current &&
+          !map.isMoving()
         ) {
           map.setBearing(map.getBearing() + 0.05);
         }
@@ -572,9 +588,21 @@ export function MonterreyTacticalMap({
       el.style.color = active ? '#F7F5E4' : '#170204';
     });
 
+    if (isInitialMountRef.current) {
+      isInitialMountRef.current = false;
+      return;
+    }
+
+    const token = ++flyTokenRef.current;
+    // Stop any previous flight before attaching moveend so cancelling it never clears the new lock
+    map.stop();
     isFlyingRef.current = true;
+    flyUntilRef.current = performance.now() + 1500;
+
     const onMoveEnd = () => {
-      isFlyingRef.current = false;
+      if (flyTokenRef.current === token) {
+        isFlyingRef.current = false;
+      }
       map.off('moveend', onMoveEnd);
     };
     map.on('moveend', onMoveEnd);
@@ -585,10 +613,12 @@ export function MonterreyTacticalMap({
         zoom: 9.85,
         pitch: 48,
         bearing: 0,
-        duration: 2100,
+        duration: 1350,
         essential: true,
       });
-      return;
+      return () => {
+        map.off('moveend', onMoveEnd);
+      };
     }
 
     map.flyTo({
@@ -596,10 +626,37 @@ export function MonterreyTacticalMap({
       zoom: selectedNode.zoom,
       pitch: 62,
       bearing: selectedNode.bearing,
-      duration: 2100,
+      duration: 1350,
       essential: true,
     });
+
+    return () => {
+      map.off('moveend', onMoveEnd);
+    };
   }, [selectedNode, viewMode]);
+
+  // Horizontally center active city pill inside mobile carousel only (never vertical page scroll)
+  useEffect(() => {
+    const carousel = mobileCarouselRef.current;
+    const activeBtn = mobileBtnRefs.current[selectedNode.id];
+    if (!carousel || !activeBtn) return;
+
+    const targetLeft =
+      activeBtn.offsetLeft -
+      carousel.clientWidth / 2 +
+      activeBtn.clientWidth / 2;
+    carousel.scrollTo({
+      left: Math.max(0, targetLeft),
+      behavior: 'smooth',
+    });
+  }, [selectedNode.id]);
+
+  const scrollMobileCarousel = (deltaX: number) => {
+    mobileCarouselRef.current?.scrollBy({
+      left: deltaX,
+      behavior: 'smooth',
+    });
+  };
 
   const handleZoom = (delta: number) => {
     const map = mapRef.current;
@@ -778,8 +835,82 @@ export function MonterreyTacticalMap({
         </div>
       </div>
 
-      {/* Minimal Interactive City Index Strip with Shared Layout Indicator */}
-      <div className="mt-6 grid grid-cols-2 gap-3 border-t border-[#170204]/15 pt-5 sm:grid-cols-4 lg:grid-cols-7 max-sm:gap-2.5">
+      {/* Mobile: Compact Horizontal City Carousel + Slide Hint */}
+      <div className="mt-5 border-t border-[#170204]/15 pt-4 md:hidden">
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-hud inline-flex items-center gap-1.5 text-[9.5px] font-semibold tracking-[0.2em] text-[#877C74] uppercase">
+            <span>DESLIZA PARA EXPLORAR ZONAS</span>
+            <span className="inline-block animate-pulse text-[#C22F29]">→</span>
+          </span>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => scrollMobileCarousel(-180)}
+              aria-label="Deslizar zonas a la izquierda"
+              className="flex h-7 w-7 items-center justify-center rounded-full border border-[#170204]/16 bg-white/80 text-[#170204] active:border-[#C22F29] cursor-pointer"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollMobileCarousel(180)}
+              aria-label="Deslizar zonas a la derecha"
+              className="flex h-7 w-7 items-center justify-center rounded-full border border-[#170204]/16 bg-white/80 text-[#170204] active:border-[#C22F29] cursor-pointer"
+            >
+              <ChevronRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+
+        <div className="relative mt-2.5">
+          <div
+            ref={mobileCarouselRef}
+            className="no-scrollbar flex snap-x snap-mandatory items-center gap-2 overflow-x-auto py-1 pr-7"
+          >
+            {orderedNodes.map((node, idx) => {
+              const isSelected = selectedNode.id === node.id;
+              return (
+                <button
+                  key={`mobile-index-${node.id}`}
+                  ref={(el) => {
+                    mobileBtnRefs.current[node.id] = el;
+                  }}
+                  type="button"
+                  onClick={() => {
+                    setViewMode('isometric');
+                    onSelectNode(node);
+                  }}
+                  className={`shrink-0 snap-start rounded-xl border px-3.5 py-2 text-left transition-all duration-200 cursor-pointer ${
+                    isSelected
+                      ? 'border-[#C22F29] bg-[#170204] text-[#F7F5E4] shadow-[0_6px_16px_rgba(23,2,4,0.18)]'
+                      : 'border-[#170204]/15 bg-white/75 text-[#170204] hover:border-[#C22F29]/50'
+                  }`}
+                >
+                  <span
+                    className={`font-hud block text-[8.5px] tracking-[0.18em] uppercase ${
+                      isSelected ? 'text-[#DF3733]' : 'text-[#877C74]'
+                    }`}
+                  >
+                    0{idx + 1} · {node.responseTime}
+                  </span>
+                  <span
+                    className={`font-display mt-0.5 block text-[12.5px] leading-tight font-bold whitespace-nowrap ${
+                      isSelected ? 'text-[#F7F5E4]' : 'text-[#170204]'
+                    }`}
+                  >
+                    {node.name}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-[#F7F5E4] to-transparent" />
+        </div>
+      </div>
+
+      {/* Desktop: Interactive City Index Strip with Shared Layout Indicator (Untouched) */}
+      <div className="mt-6 hidden grid-cols-4 gap-3 border-t border-[#170204]/15 pt-5 md:grid lg:grid-cols-7">
         {orderedNodes.map((node, idx) => {
           const isSelected = selectedNode.id === node.id;
           return (
@@ -791,11 +922,7 @@ export function MonterreyTacticalMap({
                 onSelectNode(node);
               }}
               data-cursor="VOLAR"
-              className={`group relative flex flex-col items-start pt-2 text-left focus:outline-none max-sm:overflow-hidden max-sm:rounded-2xl max-sm:border max-sm:p-3 max-sm:transition-colors ${
-                isSelected
-                  ? 'max-sm:border-[#C22F29] max-sm:bg-white/85'
-                  : 'max-sm:border-[#170204]/12 max-sm:bg-white/45'
-              }`}
+              className="group relative flex flex-col items-start pt-2 text-left focus:outline-none cursor-pointer"
             >
               {isSelected && (
                 <motion.span

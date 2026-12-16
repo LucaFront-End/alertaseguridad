@@ -96,3 +96,13 @@
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-crimson);
 }
+
+/* Hidden horizontal scrollbar for compact mobile carousels */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
