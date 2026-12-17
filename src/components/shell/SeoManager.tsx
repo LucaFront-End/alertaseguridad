@@ -31,9 +31,13 @@ function upsertMetaTag(
 
 function upsertCanonical(href: string) {
   if (typeof document === 'undefined') return;
-  let link = document.head.querySelector(
-    'link[rel="canonical"]'
-  ) as HTMLLinkElement | null;
+  const links = document.head.querySelectorAll('link[rel="canonical"]');
+  if (links.length > 1) {
+    links.forEach((el, idx) => {
+      if (idx > 0) el.remove();
+    });
+  }
+  let link = (links[0] as HTMLLinkElement | undefined) || null;
   if (!link) {
     link = document.createElement('link');
     link.setAttribute('rel', 'canonical');
@@ -66,12 +70,7 @@ export function SeoManager({
   const { pathname } = useLocation();
 
   useEffect(() => {
-    const origin =
-      typeof window !== 'undefined' &&
-      !window.location.origin.includes('localhost') &&
-      !window.location.origin.startsWith('http://127.')
-        ? window.location.origin
-        : DEFAULT_SITE_ORIGIN;
+    const origin = DEFAULT_SITE_ORIGIN;
 
     const seo = resolveAlertaSeoMetadata({
       pathname,

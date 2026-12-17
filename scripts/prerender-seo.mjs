@@ -478,21 +478,37 @@ function safeJsonForHtmlScript(obj) {
   return JSON.stringify(obj).replace(/</g, '\\u003c');
 }
 
-function injectRouteSeoIntoHtml(baseHtml, { origin, spec, landing, noscriptHtml }) {
+function stripExistingSeoHeadTags(html) {
+  return html
+    .replace(/<title\b[^>]*>[\s\S]*?<\/title>\s*/gi, '')
+    .replace(
+      /<meta\b[^>]*\bname=["'](description|keywords|robots|twitter:[^"']+)["'][^>]*>\s*/gi,
+      ''
+    )
+    .replace(/<meta\b[^>]*\bproperty=["']og:[^"']+["'][^>]*>\s*/gi, '')
+    .replace(/<link\b[^>]*\brel=["']canonical["'][^>]*>\s*/gi, '')
+    .replace(
+      /<script\b[^>]*\bid=["'](alerta-seo-jsonld|alerta-prerender-landing)["'][^>]*>[\s\S]*?<\/script>\s*/gi,
+      ''
+    );
+}
+
+function injectRouteSeoIntoHtml(
+  baseHtml,
+  { origin, spec, landing, rootFallbackHtml, noscriptHtml }
+) {
   const canonicalUrl = `${origin}${spec.canonicalPath}`;
   const ogImage = `${origin}${DEFAULT_OG_IMAGE}`;
   const robots = spec.robots || 'index, follow';
 
-  let html = baseHtml
-    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(spec.title)}</title>`)
-    .replace(
-      /<meta\s+name=["']description["'][\s\S]*?>/i,
-      `<meta name="description" content="${escapeAttr(spec.description)}" />`
-    );
+  let html = stripExistingSeoHeadTags(baseHtml);
 
   const headTags = [
+    `    <title>${escapeHtml(spec.title)}</title>`,
+    `    <meta name="description" content="${escapeAttr(spec.description)}" />`,
     `    <meta name="keywords" content="${escapeAttr(spec.keywords)}" />`,
     `    <meta name="robots" content="${escapeAttr(robots)}" />`,
+    `    <link rel="canonical" href="${escapeAttr(canonicalUrl)}" />`,
     `    <meta property="og:title" content="${escapeAttr(spec.title)}" />`,
     `    <meta property="og:description" content="${escapeAttr(spec.description)}" />`,
     `    <meta property="og:url" content="${escapeAttr(canonicalUrl)}" />`,
@@ -504,7 +520,6 @@ function injectRouteSeoIntoHtml(baseHtml, { origin, spec, landing, noscriptHtml 
     `    <meta name="twitter:title" content="${escapeAttr(spec.title)}" />`,
     `    <meta name="twitter:description" content="${escapeAttr(spec.description)}" />`,
     `    <meta name="twitter:image" content="${escapeAttr(ogImage)}" />`,
-    `    <link rel="canonical" href="${escapeAttr(canonicalUrl)}" />`,
     `    <script id="alerta-seo-jsonld" type="application/ld+json">${safeJsonForHtmlScript(
       spec.jsonLd
     )}</script>`,
@@ -520,24 +535,34 @@ function injectRouteSeoIntoHtml(baseHtml, { origin, spec, landing, noscriptHtml 
 
   html = html.replace('</head>', `${headTags.join('\n')}\n  </head>`);
 
-  if (noscriptHtml) {
-    html = html.replace(
-      '<div id="root"></div>',
-      `<div id="root"></div>\n    <noscript id="alerta-seo-noscript">${noscriptHtml}</noscript>`
-    );
-  }
+  const rootInner = rootFallbackHtml || '';
+  const noscriptBlock = noscriptHtml
+    ? `\n    <noscript id="alerta-seo-noscript">${noscriptHtml}</noscript>`
+    : '';
+
+  html = html.replace(
+    /<div\s+id=["']root["']\s*><\/div>/i,
+    `<div id="root">${rootInner}</div>${noscriptBlock}`
+  );
 
   return html;
 }
 
-function writeRouteHtml(routePath, html) {
+async function writeRouteHtmlAsync(routePath, html) {
   const clean = (routePath || '/').replace(/\/+$/, '') || '/';
   const outFile =
     clean === '/'
       ? path.join(DIST_DIR, 'index.html')
       : path.join(DIST_DIR, ...clean.slice(1).split('/'), 'index.html');
-  fs.mkdirSync(path.dirname(outFile), { recursive: true });
-  fs.writeFileSync(outFile, html, 'utf8');
+  await fs.promises.mkdir(path.dirname(outFile), { recursive: true });
+  await fs.promises.writeFile(outFile, html, 'utf8');
+}
+
+async function runInBatches(items, batchSize, worker) {
+  for (let i = 0; i < items.length; i += batchSize) {
+    const chunk = items.slice(i, i + batchSize);
+    await Promise.all(chunk.map(worker));
+  }
 }
 
 async function fetchAllDynamicLandings(supabaseUrl, supabaseKey, tableName) {
@@ -614,7 +639,8 @@ async function main() {
     .trim();
 
   let staticCount = 0;
-  for (const [routePath, entry] of Object.entries(staticRoutes)) {
+  const staticEntries = Object.entries(staticRoutes);
+  await runInBatches(staticEntries, 80, async ([routePath, entry]) => {
     const canonicalPath = entry.canonicalPath || routePath;
     const spec = {
       title: entry.title,
@@ -636,6 +662,17 @@ async function main() {
       },
     };
 
+    const isHomeVariant =
+      routePath === '/' ||
+      routePath === '/propuesta-clara' ||
+      routePath === '/inicio-claro';
+
+    const rootFallbackHtml = isHomeVariant
+      ? ''
+      : `<main class="alerta-seo-static" style="padding:6rem 1.5rem 3rem;max-width:920px;margin:0 auto"><h1>${escapeHtml(
+          entry.title
+        )}</h1><p>${escapeHtml(entry.description)}</p></main>`;
+
     const noscriptHtml = `<main style="padding:2rem;max-width:920px;margin:0 auto"><h1>${escapeHtml(
       entry.title
     )}</h1><p>${escapeHtml(entry.description)}</p></main>`;
@@ -644,11 +681,12 @@ async function main() {
       origin,
       spec,
       landing: null,
+      rootFallbackHtml,
       noscriptHtml,
     });
-    writeRouteHtml(routePath, rendered);
+    await writeRouteHtmlAsync(routePath, rendered);
     staticCount += 1;
-  }
+  });
 
   let dynamicCount = 0;
   try {
@@ -657,7 +695,7 @@ async function main() {
       supabaseKey,
       tableName
     );
-    for (const landing of landings) {
+    await runInBatches(landings, 80, async (landing) => {
       const canonicalPath = `/ciudades/${landing.slug}`;
       const faqs = buildDynamicLandingFaqs(landing);
       const spec = {
@@ -701,23 +739,27 @@ async function main() {
         )
         .join('');
 
-      const noscriptHtml = `<main style="padding:2rem;max-width:920px;margin:0 auto"><h1>${escapeHtml(
+      const semanticBodyInner = `<h1>${escapeHtml(
         landing.hook
       )}</h1><p>${escapeHtml(landing.excerpt)}</p>${
         landing.parrafoSeo ? `<p>${escapeHtml(landing.parrafoSeo)}</p>` : ''
       }<dl>${faqListHtml}</dl><p><a href="${escapeAttr(
         canonicalPath
-      )}">${escapeHtml(landing.title)}</a> · <a href="/zonas">Ver zonas de cobertura</a></p></main>`;
+      )}">${escapeHtml(landing.title)}</a> · <a href="/zonas">Ver zonas de cobertura</a></p>`;
+
+      const rootFallbackHtml = `<main class="alerta-seo-static" style="padding:6rem 1.5rem 3rem;max-width:920px;margin:0 auto">${semanticBodyInner}</main>`;
+      const noscriptHtml = `<main style="padding:2rem;max-width:920px;margin:0 auto">${semanticBodyInner}</main>`;
 
       const rendered = injectRouteSeoIntoHtml(baseHtml, {
         origin,
         spec,
         landing,
+        rootFallbackHtml,
         noscriptHtml,
       });
-      writeRouteHtml(canonicalPath, rendered);
+      await writeRouteHtmlAsync(canonicalPath, rendered);
       dynamicCount += 1;
-    }
+    });
   } catch (err) {
     console.warn(
       `[prerender-seo] Warning: could not fetch Supabase landings during build (${
