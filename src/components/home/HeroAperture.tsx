@@ -256,16 +256,30 @@ export function HeroAperture({
         {/* Emergent Statement Lockup (scroll >= 0.48) */}
         <motion.div
           style={{ opacity: lockupOpacity, y: lockupY }}
-          className={`absolute inset-x-0 bottom-0 z-20 px-6 pb-12 md:px-14 max-md:pb-20 ${
-            landing ? 'md:pb-64' : 'md:pb-16'
-          } ${lockupActive ? 'pointer-events-auto' : 'pointer-events-none'}`}
+          className={
+            landing
+              ? `absolute inset-0 z-20 flex flex-col justify-end px-6 pt-24 pb-12 md:px-14 md:pt-28 md:pb-24 max-md:pb-20 ${
+                  lockupActive ? 'pointer-events-auto' : 'pointer-events-none'
+                }`
+              : `absolute inset-x-0 bottom-0 z-20 px-6 pb-12 md:px-14 md:pb-16 max-md:pb-20 ${
+                  lockupActive ? 'pointer-events-auto' : 'pointer-events-none'
+                }`
+          }
         >
-          <div className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-8 border-t border-[#F7F5E4]/20 pt-7 lg:flex-row lg:items-end max-md:gap-5 max-md:pt-5">
-            <div className="max-w-3xl">
+          <div
+            className={`mx-auto flex max-w-[1440px] flex-col items-start justify-between border-t border-[#F7F5E4]/20 lg:flex-row lg:items-end max-md:gap-5 max-md:pt-5 ${
+              landing ? 'w-full gap-6 pt-5 xl:gap-8 xl:pt-6' : 'gap-8 pt-7'
+            }`}
+          >
+            <div
+              className={
+                landing ? 'min-w-0 flex-1 max-w-2xl xl:max-w-3xl' : 'max-w-3xl'
+              }
+            >
               {landing ? (
                 <Link
                   to="/zonas"
-                  className="font-hud mb-3 inline-flex items-center gap-1.5 text-[11px] font-medium tracking-[0.28em] text-[#DF3733] uppercase transition-colors hover:text-[#F7F5E4] max-md:mb-2 max-md:text-[10px]"
+                  className="font-hud mb-2.5 inline-flex items-center gap-1.5 text-[11px] font-medium tracking-[0.28em] text-[#DF3733] uppercase transition-colors hover:text-[#F7F5E4] max-md:mb-2 max-md:text-[10px]"
                 >
                   <MapPin className="h-3.5 w-3.5 shrink-0" />
                   <span>
@@ -281,11 +295,11 @@ export function HeroAperture({
 
               {landing ? (
                 <>
-                  <h1 className="font-display text-[clamp(1.85rem,3.15vw,3.05rem)] max-md:text-[clamp(1.55rem,6.6vw,2.25rem)] leading-[1.03] font-bold tracking-[-0.025em] text-[#F7F5E4]">
+                  <h1 className="font-display text-[clamp(1.65rem,2.6vw,2.85rem)] max-md:text-[clamp(1.5rem,6.4vw,2.2rem)] leading-[1.05] font-bold tracking-[-0.025em] text-[#F7F5E4]">
                     {landing.hook}
                     <span className="text-[#C22F29]">.</span>
                   </h1>
-                  <p className="font-sans-editorial mt-3 max-w-2xl text-sm leading-relaxed text-[#BFB8AC] md:text-[15px] max-md:mt-2 max-md:text-[13px]">
+                  <p className="font-sans-editorial mt-2.5 max-w-2xl line-clamp-4 text-[13.5px] leading-relaxed text-[#BFB8AC] xl:text-[14.5px] max-md:mt-2 max-md:text-[13px]">
                     {landing.excerpt}
                   </p>
                 </>
@@ -296,12 +310,22 @@ export function HeroAperture({
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 shrink-0 max-sm:w-full max-sm:flex-col max-sm:items-stretch">
+            <div
+              className={
+                landing
+                  ? 'flex flex-wrap items-center gap-2.5 xl:gap-3 shrink-0 lg:justify-end max-sm:w-full max-sm:flex-col max-sm:items-stretch'
+                  : 'flex flex-wrap items-center gap-3 shrink-0 max-sm:w-full max-sm:flex-col max-sm:items-stretch'
+              }
+            >
               <button
                 type="button"
                 onClick={onOpenContact}
                 data-cursor={landing ? 'COTIZAR' : 'PROTOCOLO'}
-                className="group flex shrink-0 items-center justify-center gap-3 rounded-full bg-[#C22F29] px-7 py-4 font-hud text-xs font-medium tracking-[0.24em] text-[#F7F5E4] uppercase transition-colors duration-300 hover:bg-[#DF3733] cursor-pointer max-md:py-3.5"
+                className={
+                  landing
+                    ? 'group flex shrink-0 items-center justify-center gap-2.5 rounded-full bg-[#C22F29] px-5 py-3.5 font-hud text-[11px] font-medium tracking-[0.2em] text-[#F7F5E4] uppercase transition-colors duration-300 hover:bg-[#DF3733] cursor-pointer xl:gap-3 xl:px-6 xl:py-4 xl:text-xs xl:tracking-[0.24em] max-md:py-3.5'
+                    : 'group flex shrink-0 items-center justify-center gap-3 rounded-full bg-[#C22F29] px-7 py-4 font-hud text-xs font-medium tracking-[0.24em] text-[#F7F5E4] uppercase transition-colors duration-300 hover:bg-[#DF3733] cursor-pointer max-md:py-3.5'
+                }
               >
                 <span>
                   {landing
@@ -316,7 +340,7 @@ export function HeroAperture({
                   href={landing.whatsappUrl}
                   label="WHATSAPP DIRECTO"
                   variant="onDark"
-                  className="max-sm:justify-center max-md:!py-3.5"
+                  className="max-sm:justify-center !px-4 !py-3.5 !text-[11px] !tracking-[0.18em] xl:!px-5 xl:!py-4 max-md:!py-3.5"
                 />
               )}
 
@@ -325,7 +349,11 @@ export function HeroAperture({
                   type="button"
                   onClick={onOpenBrochure}
                   data-cursor="BROCHURE"
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-[#F7F5E4]/30 px-6 py-4 font-hud text-xs font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:border-[#F7F5E4] hover:bg-[#F7F5E4] hover:text-[#170204] cursor-pointer max-md:py-3.5"
+                  className={
+                    landing
+                      ? 'inline-flex items-center justify-center gap-2 rounded-full border border-[#F7F5E4]/30 px-4 py-3.5 font-hud text-[11px] font-medium tracking-[0.18em] text-[#F7F5E4] uppercase transition-colors hover:border-[#F7F5E4] hover:bg-[#F7F5E4] hover:text-[#170204] cursor-pointer xl:px-6 xl:py-4 xl:text-xs xl:tracking-[0.22em] max-md:py-3.5'
+                      : 'inline-flex items-center justify-center gap-2 rounded-full border border-[#F7F5E4]/30 px-6 py-4 font-hud text-xs font-medium tracking-[0.22em] text-[#F7F5E4] uppercase transition-colors hover:border-[#F7F5E4] hover:bg-[#F7F5E4] hover:text-[#170204] cursor-pointer max-md:py-3.5'
+                  }
                 >
                   <Download className="h-4 w-4" />
                   <span>BROCHURE PDF</span>
